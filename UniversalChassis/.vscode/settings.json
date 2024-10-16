@@ -1,0 +1,25 @@
+{
+    "files.associations": {
+        "header.h": "c",
+        "robotconfig.h": "c",
+        "universalcan.h": "c",
+        "universalmotor.h": "c",
+        "stm32f4xx_hal.h": "c",
+        "gm6020.h": "c",
+        "m3508.h": "c",
+        "cmsis_os.h": "c",
+        "boardcommtask.h": "c",
+        "arm_math.h": "c",
+        "chassistask.h": "c",
+        "math.h": "c",
+        "bmi088driver.h": "c",
+        "rc_vtm.h": "c",
+        "stdint.h": "c",
+        "quaternionekf.h": "c",
+        "rc_dbus.h": "c",
+        "gimbal.h": "c",
+        "universalpid.h": "c",
+        "djimotor.h": "c",
+        "universal.h": "c"
+    }
+}
