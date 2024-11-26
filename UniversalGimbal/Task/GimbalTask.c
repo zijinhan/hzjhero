@@ -86,7 +86,7 @@ void GimbalTask(void const* argument)
             Gimbal_Disable();
             continue;
         }
-
+				
         PID_AngleCalc(&Gimbal.YawPositionPID, Inertial.Yaw, Controller.View.Yaw);
         PID_Calc(&Gimbal.YawSpeedPID, Inertial.Gyro[AZ], Gimbal.YawPositionPID.Output);
 
@@ -95,7 +95,7 @@ void GimbalTask(void const* argument)
         PID_AngleCalc(&Gimbal.PitchPositionPID, Inertial.Pitch, Controller.View.Pitch);
         PID_Calc(&Gimbal.PitchSpeedPID, Inertial.Gyro[AX], Gimbal.PitchPositionPID.Output);
         Gimbal.MotorPitch.Current.Set = -Gimbal.PitchSpeedPID.Output;
-
+				
         ChassisBoard_SendYawOutput(Gimbal.YawSpeedPID.Output);
         DM4310_MitOutput(&Gimbal.MotorPitch);
     }

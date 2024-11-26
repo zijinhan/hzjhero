@@ -297,31 +297,30 @@ uint8_t mpu_read_bytes(uint8_t const regAddr, uint8_t *pData, uint8_t len)
 void mpu_get_data()
 {
 	mpu_read_bytes(MPU6500_ACCEL_XOUT_H, mpu_buff, 14);
-	int16_t data_temp;
 
-	MPU6500.Accel[0] = (int)(mpu_buff[0] << 8) | mpu_buff[1];
+	MPU6500.Accel[0] = (int16_t)(mpu_buff[0] << 8) | mpu_buff[1];
 	MPU6500.Accel[0] *= MPU6500_ACCEL_8G_SEN;
-	MPU6500.Accel[1] = (int)(mpu_buff[2] << 8) | mpu_buff[3];
+	MPU6500.Accel[1] = (int16_t)(mpu_buff[2] << 8) | mpu_buff[3];
 	MPU6500.Accel[1] *= MPU6500_ACCEL_8G_SEN;
-	MPU6500.Accel[2] = (int)(mpu_buff[4] << 8) | mpu_buff[5];
+	MPU6500.Accel[2] = (int16_t)(mpu_buff[4] << 8) | mpu_buff[5];
 	MPU6500.Accel[2] *= MPU6500_ACCEL_8G_SEN;
 
-	MPU6500.Temperature = (int)(mpu_buff[6] << 8) | mpu_buff[7];
+	MPU6500.Temperature = (int16_t)(mpu_buff[6] << 8) | mpu_buff[7];
 	MPU6500.Temperature = 21 + MPU6500.Temperature / 333.87f;
 
 	if (caliOffset){
-		MPU6500.Gyro[0] = (int)(mpu_buff[8] << 8) | mpu_buff[9];
+		MPU6500.Gyro[0] = (int16_t)(mpu_buff[8] << 8) | mpu_buff[9];
 		MPU6500.Gyro[0] = MPU6500.Gyro[0] * MPU6500_GYRO_2000_SEN - MPU6500.GyroOffset[0];
-		MPU6500.Gyro[1] = (int)(mpu_buff[10] << 8) | mpu_buff[11];
+		MPU6500.Gyro[1] = (int16_t)(mpu_buff[10] << 8) | mpu_buff[11];
 		MPU6500.Gyro[1] = MPU6500.Gyro[1] * MPU6500_GYRO_2000_SEN - MPU6500.GyroOffset[1];
-		MPU6500.Gyro[2] = (int)(mpu_buff[12] << 8) | mpu_buff[13];
+		MPU6500.Gyro[2] = (int16_t)(mpu_buff[12] << 8) | mpu_buff[13];
 		MPU6500.Gyro[2] = MPU6500.Gyro[2] * MPU6500_GYRO_2000_SEN - MPU6500.GyroOffset[2];
 	}else{
-		MPU6500.Gyro[0] = (int)(mpu_buff[8] << 8) | mpu_buff[9];
+		MPU6500.Gyro[0] = (int16_t)(mpu_buff[8] << 8) | mpu_buff[9];
 		MPU6500.Gyro[0] = MPU6500.Gyro[0] * MPU6500_GYRO_2000_SEN;
-		MPU6500.Gyro[1] = (int)(mpu_buff[10] << 8) | mpu_buff[11];
+		MPU6500.Gyro[1] = (int16_t)(mpu_buff[10] << 8) | mpu_buff[11];
 		MPU6500.Gyro[1] = MPU6500.Gyro[1] * MPU6500_GYRO_2000_SEN;
-		MPU6500.Gyro[2] = (int)(mpu_buff[12] << 8) | mpu_buff[13];
+		MPU6500.Gyro[2] = (int16_t)(mpu_buff[12] << 8) | mpu_buff[13];
 		MPU6500.Gyro[2] = MPU6500.Gyro[2] * MPU6500_GYRO_2000_SEN;
 	}
 

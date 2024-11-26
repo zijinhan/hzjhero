@@ -106,8 +106,8 @@ int main(void)
   /* USER CODE BEGIN 2 */
   HAL_Delay(500);
   Gimbal_Init();
- CAN1_UniversalInit();
- CAN2_UniversalInit();
+  CAN1_UniversalInit();
+  CAN2_UniversalInit();
   /* USER CODE END 2 */
 
   /* Call init function for freertos objects (in cmsis_os2.c) */
