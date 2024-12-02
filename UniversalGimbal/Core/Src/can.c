@@ -1,23 +1,23 @@
 /* USER CODE BEGIN Header */
 /**
- ******************************************************************************
- * @file    can.c
- * @brief   This file provides code for the configuration
- *          of the CAN instances.
- ******************************************************************************
- * @attention
- *
- * Copyright (c) 2024 STMicroelectronics.
- * All rights reserved.
- *
- * This software is licensed under terms that can be found in the LICENSE file
- * in the root directory of this software component.
- * If no LICENSE file comes with this software, it is provided AS-IS.
- *
- ******************************************************************************
- */
-/* USER CODE END Header */
-/* Includes ------------------------------------------------------------------*/
+  ******************************************************************************
+  * @file    can.c
+  * @brief   This file provides code for the configuration
+  *          of the CAN instances.
+  ******************************************************************************
+  * @attention
+  *
+  * Copyright (c) 2024 STMicroelectronics.
+  * All rights reserved.
+  *
+  * This software is licensed under terms that can be found in the LICENSE file
+  * in the root directory of this software component.
+  * If no LICENSE file comes with this software, it is provided AS-IS.
+  *
+  ******************************************************************************
+  */
+  /* USER CODE END Header */
+  /* Includes ------------------------------------------------------------------*/
 #include "can.h"
 
 /* USER CODE BEGIN 0 */
@@ -57,6 +57,7 @@ void MX_CAN1_Init(void)
   /* USER CODE BEGIN CAN1_Init 2 */
 
   /* USER CODE END CAN1_Init 2 */
+
 }
 /* CAN2 init function */
 void MX_CAN2_Init(void)
@@ -88,20 +89,21 @@ void MX_CAN2_Init(void)
   /* USER CODE BEGIN CAN2_Init 2 */
 
   /* USER CODE END CAN2_Init 2 */
+
 }
 
 static uint32_t HAL_RCC_CAN1_CLK_ENABLED = 0;
 
-void HAL_CAN_MspInit(CAN_HandleTypeDef *canHandle)
+void HAL_CAN_MspInit(CAN_HandleTypeDef* canHandle)
 {
 
-  GPIO_InitTypeDef GPIO_InitStruct = {0};
+  GPIO_InitTypeDef GPIO_InitStruct = { 0 };
   if (canHandle->Instance == CAN1)
   {
     /* USER CODE BEGIN CAN1_MspInit 0 */
 
     /* USER CODE END CAN1_MspInit 0 */
-    /* CAN1 clock enable */
+      /* CAN1 clock enable */
     HAL_RCC_CAN1_CLK_ENABLED++;
     if (HAL_RCC_CAN1_CLK_ENABLED == 1)
     {
@@ -132,7 +134,7 @@ void HAL_CAN_MspInit(CAN_HandleTypeDef *canHandle)
     /* USER CODE BEGIN CAN2_MspInit 0 */
 
     /* USER CODE END CAN2_MspInit 0 */
-    /* CAN2 clock enable */
+      /* CAN2 clock enable */
     __HAL_RCC_CAN2_CLK_ENABLE();
     HAL_RCC_CAN1_CLK_ENABLED++;
     if (HAL_RCC_CAN1_CLK_ENABLED == 1)
@@ -161,7 +163,7 @@ void HAL_CAN_MspInit(CAN_HandleTypeDef *canHandle)
   }
 }
 
-void HAL_CAN_MspDeInit(CAN_HandleTypeDef *canHandle)
+void HAL_CAN_MspDeInit(CAN_HandleTypeDef* canHandle)
 {
 
   if (canHandle->Instance == CAN1)
@@ -169,7 +171,7 @@ void HAL_CAN_MspDeInit(CAN_HandleTypeDef *canHandle)
     /* USER CODE BEGIN CAN1_MspDeInit 0 */
 
     /* USER CODE END CAN1_MspDeInit 0 */
-    /* Peripheral clock disable */
+      /* Peripheral clock disable */
     HAL_RCC_CAN1_CLK_ENABLED--;
     if (HAL_RCC_CAN1_CLK_ENABLED == 0)
     {
@@ -193,7 +195,7 @@ void HAL_CAN_MspDeInit(CAN_HandleTypeDef *canHandle)
     /* USER CODE BEGIN CAN2_MspDeInit 0 */
 
     /* USER CODE END CAN2_MspDeInit 0 */
-    /* Peripheral clock disable */
+      /* Peripheral clock disable */
     __HAL_RCC_CAN2_CLK_DISABLE();
     HAL_RCC_CAN1_CLK_ENABLED--;
     if (HAL_RCC_CAN1_CLK_ENABLED == 0)
@@ -217,12 +219,12 @@ void HAL_CAN_MspDeInit(CAN_HandleTypeDef *canHandle)
 
 /* USER CODE BEGIN 1 */
 /**
- * @attention   ï¿½ï¿½ï¿½ï¿½GB2312ï¿½Ö·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
- * @brief       CANï¿½ï¿½Ê¼ï¿½ï¿½ ï¿½Øµï¿½
- * @authors     ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½PIPÕ½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+ * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
+ * @brief       CAN³õÊ¼»¯ »Øµ÷
+ * @authors     ±±¹¤´óPIPÕ½¶Ó ·®¿¤½Ý
  * @version     v1.0
  * @date        2024-10-14
- * @details
+ * @details     
  */
 
 #include "header.h"
@@ -231,18 +233,18 @@ void CAN1_UniversalInit(void)
 {
   HAL_CAN_Start(&hcan1);
 
-  // ï¿½ï¿½ï¿½ï¿½ï¿½Çµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë±ï¿½ï¿½ï¿½ ï¿½ï¿½Ë³ï¿½Ê¼ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½Ð±ï¿½ï¿½ï¿½Í¨ï¿½ï¿½ï¿½Ä¹ï¿½ï¿½ï¿½ï¿½ï¿½
+  //ÔÚÎÒÃÇµÄÐèÇóÖÐÎÞÐè¹ýÂË±¨ÎÄ Òò´Ë³õÊ¼»¯Ò»¸öÔÊÐíÒ»ÇÐ±¨ÎÄÍ¨¹ýµÄ¹ýÂËÆ÷
   CAN_FilterTypeDef FilterConfig;
-  FilterConfig.FilterBank = 0;                      // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
-  FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  // ï¿½ï¿½ï¿½ï¿½Ä£Ê½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î»Ä£Ê½/ï¿½Ð±ï¿½Ä£Ê½
-  FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î»ï¿½ï¿½ï¿½ï¿½32Î»
-  FilterConfig.FilterIdHigh = 0x0000;               // 32Î»ID
+  FilterConfig.FilterBank = 0;                      //¹ýÂËÆ÷×éºÅ
+  FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  //¹ýÂËÄ£Ê½£ºÆÁ±ÎÎ»Ä£Ê½/ÁÐ±íÄ£Ê½
+  FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //¹ýÂËÆ÷Î»¿í£º32Î»
+  FilterConfig.FilterIdHigh = 0x0000;               //32Î»ID
   FilterConfig.FilterIdLow = 0x0000;
-  FilterConfig.FilterMaskIdHigh = 0x0000; // 32Î»MASK
+  FilterConfig.FilterMaskIdHigh = 0x0000;           //32Î»MASK
   FilterConfig.FilterMaskIdLow = 0x0000;
-  FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO0; // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½0ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½FIFO0
-  FilterConfig.FilterActivation = ENABLE;           // ï¿½ï¿½ï¿½ï¿½ï¿½Ë²ï¿½ï¿½ï¿½0
-  FilterConfig.SlaveStartFilterBank = 14;           // Ê¹ï¿½Ãµï¿½ï¿½ï¿½CANï¿½ï¿½ï¿½ï¿½Ê±ï¿½Ë²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+  FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO0; //¹ýÂËÆ÷0¹ØÁªµ½FIFO0
+  FilterConfig.FilterActivation = ENABLE;           //¼¤»îÂË²¨Æ÷0
+  FilterConfig.SlaveStartFilterBank = 14;           //Ê¹ÓÃµ¥¸öCANÍâÉèÊ±´Ë²ÎÊýÎÞÒâÒå
   HAL_CAN_ConfigFilter(&hcan1, &FilterConfig);
 
   HAL_CAN_ActivateNotification(&hcan1, CAN_IT_RX_FIFO0_MSG_PENDING);
@@ -252,27 +254,27 @@ void CAN2_UniversalInit(void)
 {
   HAL_CAN_Start(&hcan2);
 
-  // ï¿½ï¿½ï¿½ï¿½ï¿½Çµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë±ï¿½ï¿½ï¿½ ï¿½ï¿½Ë³ï¿½Ê¼ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½Ð±ï¿½ï¿½ï¿½Í¨ï¿½ï¿½ï¿½Ä¹ï¿½ï¿½ï¿½ï¿½ï¿½
+  //ÔÚÎÒÃÇµÄÐèÇóÖÐÎÞÐè¹ýÂË±¨ÎÄ Òò´Ë³õÊ¼»¯Ò»¸öÔÊÐíÒ»ÇÐ±¨ÎÄÍ¨¹ýµÄ¹ýÂËÆ÷
   CAN_FilterTypeDef FilterConfig;
-  FilterConfig.FilterBank = 15;                     // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
-  FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  // ï¿½ï¿½ï¿½ï¿½Ä£Ê½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î»Ä£Ê½/ï¿½Ð±ï¿½Ä£Ê½
-  FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î»ï¿½ï¿½ï¿½ï¿½32Î»
-  FilterConfig.FilterIdHigh = 0x0000;               // 32Î»ID
+  FilterConfig.FilterBank = 15;                     //¹ýÂËÆ÷×éºÅ
+  FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  //¹ýÂËÄ£Ê½£ºÆÁ±ÎÎ»Ä£Ê½/ÁÐ±íÄ£Ê½
+  FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //¹ýÂËÆ÷Î»¿í£º32Î»
+  FilterConfig.FilterIdHigh = 0x0000;               //32Î»ID
   FilterConfig.FilterIdLow = 0x0000;
-  FilterConfig.FilterMaskIdHigh = 0x0000; // 32Î»MASK
+  FilterConfig.FilterMaskIdHigh = 0x0000;           //32Î»MASK
   FilterConfig.FilterMaskIdLow = 0x0000;
-  FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO1; // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½15ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½FIFO1
-  FilterConfig.FilterActivation = ENABLE;           // ï¿½ï¿½ï¿½ï¿½ï¿½Ë²ï¿½ï¿½ï¿½15
-  FilterConfig.SlaveStartFilterBank = 14;           // Ê¹ï¿½Ãµï¿½ï¿½ï¿½CANï¿½ï¿½ï¿½ï¿½Ê±ï¿½Ë²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+  FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO1; //¹ýÂËÆ÷15¹ØÁªµ½FIFO1
+  FilterConfig.FilterActivation = ENABLE;           //¼¤»îÂË²¨Æ÷15
+  FilterConfig.SlaveStartFilterBank = 14;           //Ê¹ÓÃµ¥¸öCANÍâÉèÊ±´Ë²ÎÊýÎÞÒâÒå
   HAL_CAN_ConfigFilter(&hcan2, &FilterConfig);
 
   HAL_CAN_ActivateNotification(&hcan2, CAN_IT_RX_FIFO1_MSG_PENDING);
 }
 
-void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
+void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef* hcan)
 {
   CAN_RxHeaderTypeDef RxMessage;
-  uint8_t Data[8] = {0};
+  uint8_t Data[8] = { 0 };
   HAL_CAN_GetRxMessage(hcan, CAN_RX_FIFO0, &RxMessage, Data);
 
   if (hcan->Instance == CAN1)
@@ -283,20 +285,20 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
     case 0x202:
     case 0x203:
     case 0x204:
-      if (DjiMotor_CanID_0x200_List[RxMessage.StdId - 0x201] != NULL) // ID1-4ï¿½ï¿½M3508/M2006
+      if (DjiMotor_CanID_0x200_List[RxMessage.StdId - 0x201] != NULL) //ID1-4µÄM3508/M2006
         DjiMotor_Update(DjiMotor_CanID_0x200_List[RxMessage.StdId - 0x201], Data);
       break;
     case 0x205:
     case 0x206:
     case 0x207:
     case 0x208:
-      if (DjiMotor_CanID_0x1FF_List[RxMessage.StdId - 0x205] != NULL) // ID5-8ï¿½ï¿½M3508/M2006 ID1-4ï¿½ï¿½GM6020
+      if (DjiMotor_CanID_0x1FF_List[RxMessage.StdId - 0x205] != NULL) //ID5-8µÄM3508/M2006 ID1-4µÄGM6020
         DjiMotor_Update(DjiMotor_CanID_0x1FF_List[RxMessage.StdId - 0x205], Data);
       break;
     case 0x209:
     case 0x20A:
     case 0x20B:
-      if (DjiMotor_CanID_0x2FF_List[RxMessage.StdId - 0x209] != NULL) // ID5-7ï¿½ï¿½GM6020
+      if (DjiMotor_CanID_0x2FF_List[RxMessage.StdId - 0x209] != NULL) //ID5-7µÄGM6020
         DjiMotor_Update(DjiMotor_CanID_0x2FF_List[RxMessage.StdId - 0x209], Data);
       break;
     default:
@@ -306,10 +308,10 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
   }
 }
 
-void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef *hcan)
+void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef* hcan)
 {
   CAN_RxHeaderTypeDef RxMessage;
-  uint8_t Data[8] = {0};
+  uint8_t Data[8] = { 0 };
   HAL_CAN_GetRxMessage(hcan, CAN_RX_FIFO1, &RxMessage, Data);
 
   if (hcan->Instance == CAN2)

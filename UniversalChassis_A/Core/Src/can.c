@@ -218,7 +218,7 @@ void HAL_CAN_MspDeInit(CAN_HandleTypeDef* canHandle)
 
 void CAN1_UniversalInit(void)
 {
-    HAL_CAN_Start(&hcan1);
+    //HAL_CAN_Start(&hcan1);
 
     //在我们的需求中无需过滤报文 因此初始化一个允许一切报文通过的过滤器
     CAN_FilterTypeDef FilterConfig;
@@ -239,7 +239,7 @@ void CAN1_UniversalInit(void)
 
 void CAN2_UniversalInit(void)
 {
-    HAL_CAN_Start(&hcan2);
+    //HAL_CAN_Start(&hcan2);
 
     //在我们的需求中无需过滤报文 因此初始化一个允许一切报文通过的过滤器
     CAN_FilterTypeDef FilterConfig;

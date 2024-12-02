@@ -18,8 +18,7 @@ DjiMotor_t* DjiMotor_CanID_0x2FF_List[3] = { NULL };
 
 void M3508_Init(M3508_t* motor, int ID)
 {
-//    motor->isEnable = SET;
-//    motor->ErrorFlag = 0;
+
     motor->Type = MOTOR_TYPE_M3508;
     motor->EncoderResolution = 8192;
     motor->GearRatio = 3591.f / 187.f;
@@ -45,8 +44,7 @@ void M3508_Init(M3508_t* motor, int ID)
 
 void M2006_Init(M2006_t* motor, int ID)
 {
-//		motor->isEnable = SET;
-//		motor->ErrorFlag = 0;
+ 
     motor->Type = MOTOR_TYPE_M2006;
     motor->EncoderResolution = 8192;
     motor->GearRatio = 36.f;
@@ -72,8 +70,7 @@ void M2006_Init(M2006_t* motor, int ID)
 
 void GM6020_Init(GM6020_t* motor, int ID)
 {
-//    motor->isEnable = SET;
-//    motor->ErrorFlag = 0;
+
     motor->Type = MOTOR_TYPE_GM6020;
     motor->EncoderResolution = 8192;
     motor->GearRatio = 1;
