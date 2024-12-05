@@ -13,7 +13,7 @@ Gimbal_t Gimbal;
 
 void Gimbal_Init(void)
 {
-    GM6020_Init(&Gimbal.MotorYaw, 4);
+    GM6020_Init(&Gimbal.MotorYaw, 1);
     
     Gimbal.LastOnlineTick = 0;
 }
