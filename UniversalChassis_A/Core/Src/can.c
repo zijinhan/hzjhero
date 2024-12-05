@@ -233,7 +233,10 @@ void CAN1_UniversalInit(void)
     FilterConfig.FilterActivation = ENABLE;           //激活滤波器0
     FilterConfig.SlaveStartFilterBank = 14;           //使用单个CAN外设时此参数无意义
     HAL_CAN_ConfigFilter(&hcan1, &FilterConfig);
-
+//		FilterConfig.FilterIdHigh = (0x205 << 5) >> 16;
+//		FilterConfig.FilterIdLow = (0x205 << 5) & 0xFFFF;
+//		FilterConfig.FilterMaskIdHigh = (0x7FF << 5) >> 16;
+//		FilterConfig.FilterMaskIdLow = (0x7FF << 5) & 0xFFFF;
     HAL_CAN_ActivateNotification(&hcan1, CAN_IT_RX_FIFO0_MSG_PENDING);
 }
 
