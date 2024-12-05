@@ -27,10 +27,10 @@ void ChassisTask(void const* argument)
     PID_InitStruct_t PID_InitParam = { 0 };
     PID_InitParam.DeltaTime = CHASSIS_TASK_UPDATE_TICK / 1000.f;
 
-    M3508_Init(&Chassis.Motor[CM_FL], 1);
-    M3508_Init(&Chassis.Motor[CM_FR], 2);
-    M3508_Init(&Chassis.Motor[CM_RL], 3);
-    M3508_Init(&Chassis.Motor[CM_RR], 4);
+    M3508_Init(&Chassis.Motor[CM_FL], 5);
+    M3508_Init(&Chassis.Motor[CM_FR], 6);
+    M3508_Init(&Chassis.Motor[CM_RL], 7);
+    M3508_Init(&Chassis.Motor[CM_RR], 8);
 
     //轮组电机速度环PID
     PID_InitParam.kP = 13;
@@ -177,6 +177,8 @@ void Chassis_McknumWithMoveConstrain(void)
 void Chassis_MotorOutput(void)
 {
     DjiMotor_CanID_0x200_Output();
+		//DjiMotor_CanID_0x1FF_Output();
+		//DjiMotor_CanID_0x1FF_Output();
 }
 
 void Chassis_Disable(void)
