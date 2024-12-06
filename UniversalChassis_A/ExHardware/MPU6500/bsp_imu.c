@@ -365,13 +365,13 @@ uint8_t id;
  * @retval
  * @usage  call in main() function
  */
-uint8_t mpu_device_init(void)
+uint8_t mpu_device_init(int calibrate)
 {
 	MPU_DELAY(100);
 
 	id = mpu_read_byte(MPU6500_WHO_AM_I);
 	uint8_t i = 0;
-	uint8_t MPU6500_Init_Data[10][2] = {
+	uint8_t MPU6500_Init_Data[8][2] = {
 		{MPU6500_PWR_MGMT_1, 0x80},		/* Reset Device */
 		{MPU6500_PWR_MGMT_1, 0x03},		/* Clock Source - Gyro-Z */
 		{MPU6500_PWR_MGMT_2, 0x00},		/* Enable Acc & Gyro */
@@ -381,18 +381,24 @@ uint8_t mpu_device_init(void)
 		{MPU6500_ACCEL_CONFIG_2, 0x02}, /* enable LowPassFilter  Set Acc LPF */
 		{MPU6500_USER_CTRL, 0x20},
 	}; /* Enable AUX */
-	for (i = 0; i < 10; i++)
+	for (i = 0; i < 8; i++)
 	{
 		mpu_write_byte(MPU6500_Init_Data[i][0], MPU6500_Init_Data[i][1]);
 		MPU_DELAY(1);
 	}
-
-	mpu_set_gyro_fsr(3);
-	mpu_set_accel_fsr(2);
-
+    
 	// ist8310_init();
-	// mpu_offset_call();
-	Calibrate_MPU_Offset(&MPU6500);
+    if (calibrate)
+        Calibrate_MPU_Offset(&MPU6500);
+    else
+    {
+        MPU6500.GyroOffset[0] = GxOFFSET;
+        MPU6500.GyroOffset[1] = GyOFFSET;
+        MPU6500.GyroOffset[2] = GzOFFSET;
+        MPU6500.gNorm = gNORM;
+        MPU6500.AccelScale = 9.81f / BMI088.gNorm;
+        MPU6500.TempWhenCali = 42;
+    }
 	return 0;
 }
 
@@ -456,7 +462,10 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
 
         for (uint16_t i = 0; i < CaliTimes; i++)
         {
-						mpu_get_data();
+			mpu_get_data();
+            bmi088->GyroOffset[0] += bmi088->Gyro[0];
+            bmi088->GyroOffset[1] += bmi088->Gyro[1];
+            bmi088->GyroOffset[2] += bmi088->Gyro[2];
             gNormTemp = sqrtf(bmi088->Accel[0] * bmi088->Accel[0] +
                               bmi088->Accel[1] * bmi088->Accel[1] +
                               bmi088->Accel[2] * bmi088->Accel[2]);
@@ -505,16 +514,9 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
         for (uint8_t i = 0; i < 3; i++)
             bmi088->GyroOffset[i] /= (float)CaliTimes;
 
-        // 记录标定时IMU温度
-        // BMI088_accel_read_muli_reg(MPU6500_TEMP_M, buf, 2);
-        // bmi088_raw_temp = (int16_t)((buf[0] << 3) | (buf[1] >> 5));
-        // if (bmi088_raw_temp > 1023)
-        //     bmi088_raw_temp -= 2048;
-        // bmi088->TempWhenCali = bmi088_raw_temp * MPU6500_TEMP_FACTOR + MPU6500_TEMP_OFFSET;
-
         caliCount++;
     } while (gNormDiff > 0.5f ||
-             fabsf(bmi088->gNorm - 9.8f) > 0.5f ||
+             fabsf(bmi088->gNorm - 9.81f) > 0.5f ||
              gyroDiff[0] > 0.15f ||
              gyroDiff[1] > 0.15f ||
              gyroDiff[2] > 0.15f ||

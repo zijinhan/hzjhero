@@ -60,8 +60,7 @@ void InertialCalibrateTask(void const* argument)
             break;
     }
 
-    //while (BMI088_init(&hspi1, 1) != BMI088_NO_ERROR);  //���³�ʼ�� ��ִ��У׼
-    mpu_device_init();
+    mpu_device_init(1);
 
     Inertial.IMU->TempWhenCali = IMU_HEATER_TEMP_SET;   //作为温度PID的设置值
 
@@ -103,16 +102,16 @@ void InertialCalibrateTask(void const* argument)
 }
 
 /// @brief 初始化惯导的IMU部分 尝试从Flash中读取校准参数 若出错则重新校准并保存到Flash
-/// @param  
-void Inertial_ImuInit(void)
+/// @param
+void Inertial_ImuInit(int calibrate)
 {
     SET_BIT(Daemon.ErrorFlag, ERR_CHASSIS_INERTIAL_INIT);
 
     Inertial.IMU = &MPU6500;
 
-    mpu_device_init();
+    mpu_device_init(0);
 
-    if (IMU_FlashCaliData->TimeStamp == IMU_CALI_TIMESTAMP)
+    if (IMU_FlashCaliData->TimeStamp == IMU_CALI_TIMESTAMP && !calibrate)
     {
         Inertial.IMU->TempWhenCali = Constrain(IMU_FlashCaliData->TempWhenCali, 70, 40);
         for (int i = 0; i < 3; i++)
@@ -129,7 +128,7 @@ void Inertial_ImuInit(void)
         SET_BIT(Daemon.ErrorFlag, ERR_CHASSIS_INERTIAL_INIT);
     }
 }
-        float gravity_b[3];
+float gravity_b[3];
 
 void InertialTask(void const* argument)
 {
@@ -153,7 +152,7 @@ void InertialTask(void const* argument)
     PID_Init(&Inertial.ImuHeaterPID, &PID_InitParam);
     HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_2);
 
-    Inertial_ImuInit();
+    Inertial_ImuInit(1); //1校准，以这次校准数据为准；0不校准，使用flash中数据
 
     for (int i = 0; i < 3; i++)
     {
