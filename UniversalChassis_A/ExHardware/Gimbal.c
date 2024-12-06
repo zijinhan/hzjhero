@@ -1,10 +1,10 @@
 /**
- * @attention   采用GB2312字符集编码
- * @brief       云台接口
- * @authors     北工大PIP战队 樊郡捷
+ * @attention   閲囩敤UTF-8瀛楃?﹂泦缂栫爜
+ * @brief       浜戝彴鎺ュ彛
+ * @authors     鍖楀伐澶?PIP鎴橀槦 妯婇儭鎹?
  * @version     v1.0
  * @date        2024-10-14
- * @details     负责实现上下板通信逻辑
+ * @details     璐熻矗瀹炵幇涓婁笅鏉块�氫俊閫昏緫
  */
 
 #include "header.h"
@@ -18,12 +18,12 @@ void Gimbal_Init(void)
     Gimbal.LastOnlineTick = 0;
 }
 
-/// @brief 接收云台转发的DBUS数据 将其重组成完整数据包后 交由DBUS模块进行解析
-/// @param canHeader    CAN报文头
-/// @param data         数据
+/// @brief 鎺ユ敹浜戝彴杞?鍙戠殑DBUS鏁版嵁 灏嗗叾閲嶇粍鎴愬畬鏁存暟鎹?鍖呭悗 浜ょ敱DBUS妯″潡杩涜?岃В鏋?
+/// @param canHeader    CAN鎶ユ枃澶?
+/// @param data         鏁版嵁
 void GimbalBoard_ReceiveDBUS(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
 {
-    static unsigned DbusCanMessageFlag = 0; //CAN标准报文只能传输8个字节 上下板通信将DBUS数据拆分为三个包
+    static unsigned DbusCanMessageFlag = 0; //CAN鏍囧噯鎶ユ枃鍙?鑳戒紶杈?8涓?瀛楄妭 涓婁笅鏉块�氫俊灏咲BUS鏁版嵁鎷嗗垎涓轰笁涓?鍖?
 
     switch (canHeader->StdId)
     {
@@ -51,6 +51,34 @@ void GimbalBoard_ReceiveDBUS(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
     }
 }
 
+/// @brief 鎺ユ敹浜戝彴杞?鍙戠殑瑙嗚?夐仴鎺ф暟鎹? 灏嗗叾閲嶇粍鎴愬畬鏁存暟鎹?鍖呭悗 浜ょ敱瑙嗚?夐仴鎺фā鍧楄繘琛岃В鏋?
+/// @param canHeader    CAN鎶ユ枃澶?
+/// @param data         鏁版嵁
+void GimbalBoard_ReceiveRcVision(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
+{
+    static unsigned RcVisionCanMessageFlag = 0;
+
+    switch (canHeader->StdId)
+    {
+    case BOARD_COMM_RC_VISION_MOUSE_CANID:
+        memcpy(&RC_Vision_RxBuf[0], &data[0], 8);
+        RcVisionCanMessageFlag |= (1 << 0);
+        break;
+    case BOARD_COMM_RC_VISION_KEY_CANID:
+        memcpy(&RC_Vision_RxBuf[8], &data[0], 2);
+        RcVisionCanMessageFlag |= (1 << 1);
+        break;
+    default:
+        break;
+    }
+
+    if (RcVisionCanMessageFlag == 0x3)
+    {
+        RcVisionCanMessageFlag = 0;
+        RC_Vision_RxCallback();
+    }
+}
+
 void GimbalBoard_ReceiveYawOutput(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
 {
     switch (canHeader->StdId)
@@ -69,9 +97,24 @@ void GimbalBoard_ReceiveError(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
     switch (canHeader->StdId)
     {
     case BOARD_COMM_GIMBAL_ERROR_CANID:
-        Controller.ErrorFlag &= ~0xFFFF0000;    //清空高16位
-        Controller.ErrorFlag |= ((data[0] << 8) | data[1]) << 16;
+        Daemon.ErrorFlag &= ~0xFFFF0000;    //娓呯┖楂?16浣?
+        Daemon.ErrorFlag |= ((data[0] << 8) | data[1]) << 16;
         Gimbal.LastOnlineTick = HAL_GetTick();
+        break;
+    default:
+        break;
+    }
+}
+
+void GimbalBoard_ReceiveFusionInsSpeed(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
+{
+    switch (canHeader->StdId)
+    {
+    case BOARD_COMM_GIMBAL_FUSION_INS_SPEED_CANID:
+        FusionINS.Robot.Speed.FB = (int16_t)((data[0] << 8) | data[1]) / 32768.f * 4.f;
+        FusionINS.Robot.Speed.LR = (int16_t)((data[2] << 8) | data[3]) / 32768.f * 4.f;
+        FusionINS.World.Speed.X = (int16_t)((data[4] << 8) | data[5]) / 32768.f * 4.f;
+        FusionINS.World.Speed.Y = (int16_t)((data[6] << 8) | data[7]) / 32768.f * 4.f;
         break;
     default:
         break;
@@ -85,9 +128,22 @@ void GimbalBoard_SendError(void)
     {
         ErrorMail->ID = BOARD_COMM_CHASSIS_ERROR_CANID;
         ErrorMail->DLC = 2;
-        ErrorMail->Data[0] = (uint8_t)(Controller.ErrorFlag >> 8);
-        ErrorMail->Data[1] = (uint8_t)(Controller.ErrorFlag);
+        ErrorMail->Data[0] = (uint8_t)(Daemon.ErrorFlag >> 8);
+        ErrorMail->Data[1] = (uint8_t)(Daemon.ErrorFlag);
         osMailPut(BoardCommTxMailQueue, ErrorMail);
+    }
+}
+
+void GimbalBoard_SendSpeed(void)
+{
+    BoardCommCanMail_t* SpeedMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
+    if (SpeedMail != NULL)
+    {
+        SpeedMail->ID = BOARD_COMM_CHASSIS_ODOMETER_SPEED_CANID;
+        SpeedMail->DLC = 8;
+        memcpy(&SpeedMail->Data[0], (uint8_t*)&Controller.Move.FB.Real, 4);
+        memcpy(&SpeedMail->Data[4], (uint8_t*)&Controller.Move.LR.Real, 4);
+        osMailPut(BoardCommTxMailQueue, SpeedMail);
     }
 }
 

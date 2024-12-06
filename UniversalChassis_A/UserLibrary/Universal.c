@@ -1,7 +1,7 @@
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
- * @brief       Í¨ÓÃº¯Êý¿â
- * @authors     ±±¹¤´óPIPÕ½¶Ó ·®¿¤½Ý
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
+ * @brief       é€šç”¨å‡½æ•°åº“
+ * @authors     åŒ—å·¥å¤§PIPæˆ˜é˜Ÿ æ¨Šéƒ¡æ·
  * @version     v1.0
  * @date        2024-10-14
  * @details     
@@ -19,29 +19,29 @@ float ConstrainF(float val, float max, float min)
     return val > max ? max : val < min ? min : val;
 }
 
-/// @brief ÏàÎ»¾íÈÆ
-/// @param val ½Ç¶ÈÖµ
-/// @param max Ò»È¦¶ÔÓ¦µÄÖµ
-/// @return ¾íÈÆºóµÄ½Ç¶ÈÖµ Àý:AngleWrap(361, 360)=>1
+/// @brief ç›¸ä½å·ç»•
+/// @param val è§’åº¦å€¼
+/// @param max ä¸€åœˆå¯¹åº”çš„å€¼
+/// @return å·ç»•åŽçš„è§’åº¦å€¼ ä¾‹:AngleWrap(361, 360)=>1
 int AngleWrap(int val, int max)
 {
     return val > max ? val % max : (val < 0 ? val % max + max : val);
 }
 
-/// @brief ÏàÎ»¾íÈÆ
-/// @param val ½Ç¶ÈÖµ
-/// @param max Ò»È¦¶ÔÓ¦µÄÖµ
-/// @return ¾íÈÆºóµÄ½Ç¶ÈÖµ Àý:AngleWrap(361, 360)=>1
+/// @brief ç›¸ä½å·ç»•
+/// @param val è§’åº¦å€¼
+/// @param max ä¸€åœˆå¯¹åº”çš„å€¼
+/// @return å·ç»•åŽçš„è§’åº¦å€¼ ä¾‹:AngleWrap(361, 360)=>1
 float AngleWrapF(float val, float max)
 {
     return val > max ? fmodf(val, max) : (val < 0 ? fmodf(val, max) + max : val);
 }
 
-/// @brief ¼ÆËãÁ½½ÇÖ®¼äµÄ½Ç¶È²îa-b ·µ»ØÁÓ»¡
-/// @param a    ±»¼õÊý
-/// @param b    ¼õÊý
-/// @param max  Ò»È¦¶ÔÓ¦µÄÖµ
-/// @return a-b ÁÓ»¡
+/// @brief è®¡ç®—ä¸¤è§’ä¹‹é—´çš„è§’åº¦å·®a-b è¿”å›žåŠ£å¼§
+/// @param a    è¢«å‡æ•°
+/// @param b    å‡æ•°
+/// @param max  ä¸€åœˆå¯¹åº”çš„å€¼
+/// @return a-b åŠ£å¼§
 int AngleDiff(int a, int b, int max)
 {
     int err = AngleWrap(a, max) - AngleWrap(b, max);
@@ -53,11 +53,11 @@ int AngleDiff(int a, int b, int max)
     return err;
 }
 
-/// @brief ¼ÆËãÁ½½ÇÖ®¼äµÄ½Ç¶È²îa-b ·µ»ØÁÓ»¡
-/// @param a    ±»¼õÊý
-/// @param b    ¼õÊý
-/// @param max  Ò»È¦¶ÔÓ¦µÄÖµ
-/// @return a-b ÁÓ»¡
+/// @brief è®¡ç®—ä¸¤è§’ä¹‹é—´çš„è§’åº¦å·®a-b è¿”å›žåŠ£å¼§
+/// @param a    è¢«å‡æ•°
+/// @param b    å‡æ•°
+/// @param max  ä¸€åœˆå¯¹åº”çš„å€¼
+/// @return a-b åŠ£å¼§
 float AngleDiffF(float a, float b, float max)
 {
     float err = AngleWrapF(a, max) - AngleWrapF(b, max);

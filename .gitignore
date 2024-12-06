@@ -11,4 +11,5 @@
 *.sct
 *.iex
 *.log
+*.DS_Store
 ~$*

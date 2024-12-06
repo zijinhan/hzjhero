@@ -1,15 +1,15 @@
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
- * @brief       ¹ßĞÔµ¼º½ÈÎÎñ
- * @authors     ±±¹¤´óPIPÕ½¶Ó ·®¿¤½İ
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
+ * @brief       æƒ¯æ€§å¯¼èˆªä»»åŠ¡
+ * @authors     åŒ—å·¥å¤§PIPæˆ˜é˜Ÿ æ¨Šéƒ¡æ·
  * @version     v1.0
  * @date        2024-10-14
- * @details     ÊµÏÖÁËÍÓÂİÒÇÎÂ¶È±Õ»·¿ØÖÆ
- *              ÊµÏÖÁËÍÓÂİÒÇĞ£×¼
- *              ÊµÏÖÁËÍÓÂİÒÇĞ£×¼Êı¾İÔÚFlashÖĞµÄ±£´æºÍ¶ÁÈ¡(Í¨¹ıĞŞ¸Äheader.hÖĞµÄĞ£×¼Ê±¼ä´ÁÀ´´¥·¢Ğ£×¼)
- *              Ä¿Ç°Ö»ÊµÏÖÁËEKFÀ©Õ¹¿¨¶ûÂü×ËÌ¬½âËã(çôÀĞµÄ¿ªÔ´)
- * @cite        ¾Â²ËµÄ²Ë(Íõºéçô) - ËÄÔªÊı&ÏòÁ¿Íâ»ı²¹³¥IMU×ËÌ¬½âËã: https://bbs.robomaster.com/article/7419
- * @todo        C°åÉÏÓĞ´ÅÁ¦¼Æ µ«ÊÇÔÛÃÇÒ»Ö±Ã»ÓÃ¹ı çôÀĞºóÀ´µÄÕâÆª¿ªÔ´ÀïÓĞ9ÖáÈÚºÏËã·¨: https://bbs.robomaster.com/wiki/4574/7420
+ * @details     å®ç°äº†é™€èºä»ªæ¸©åº¦é—­ç¯æ§åˆ¶
+ *              å®ç°äº†é™€èºä»ªæ ¡å‡†
+ *              å®ç°äº†é™€èºä»ªæ ¡å‡†æ•°æ®åœ¨Flashä¸­çš„ä¿å­˜å’Œè¯»å–(é€šè¿‡ä¿®æ”¹header.hä¸­çš„æ ¡å‡†æ—¶é—´æˆ³æ¥è§¦å‘æ ¡å‡†)
+ *              ç›®å‰åªå®ç°äº†EKFæ‰©å±•å¡å°”æ›¼å§¿æ€è§£ç®—(çºä½¬çš„å¼€æº)
+ * @cite        éŸ­èœçš„èœ(ç‹æ´ªçº) - å››å…ƒæ•°&å‘é‡å¤–ç§¯è¡¥å¿IMUå§¿æ€è§£ç®—: https://bbs.robomaster.com/article/7419
+ * @todo        Cæ¿ä¸Šæœ‰ç£åŠ›è®¡ ä½†æ˜¯å’±ä»¬ä¸€ç›´æ²¡ç”¨è¿‡ çºä½¬åæ¥çš„è¿™ç¯‡å¼€æºé‡Œæœ‰9è½´èåˆç®—æ³•: https://bbs.robomaster.com/wiki/4574/7420
  */
 
 #include "header.h"
@@ -21,8 +21,8 @@ void EarthFrameToBodyFrame(const float* vecEF, float* vecBF, float* q);
 
 typedef struct
 {
-    uint32_t TimeStamp;     //Ğ£×¼Ê±µÄÊ±¼ä´Á
-    uint32_t TempWhenCali;  //Ğ£×¼Ê±µÄÎÂ¶È 4×Ö½Ú¶ÔÆë
+    uint32_t TimeStamp;     //æ ¡å‡†æ—¶çš„æ—¶é—´æˆ³
+    uint32_t TempWhenCali;  //æ ¡å‡†æ—¶çš„æ¸©åº¦ 4å­—èŠ‚å¯¹é½
     union
     {
         uint32_t Raw;
@@ -32,7 +32,7 @@ typedef struct
     {
         uint32_t Raw;
         float Value;
-    } AccelScale;   //ºÍ9.81±ê×¼ÖØÁ¦¼ÓËÙ¶ÈÏà²îµÄÏµÊı
+    } AccelScale;   //å’Œ9.81æ ‡å‡†é‡åŠ›åŠ é€Ÿåº¦ç›¸å·®çš„ç³»æ•°
 } IMU_CaliData_t;
 
 Inertial_t Inertial = { 0 };
@@ -44,14 +44,14 @@ void InertialCalibrateTask(void const* argument)
     float TempErrorFadingFilter = 10;
     const float FadingFactor = 0.9f;
 
-    Inertial.IMU->TempWhenCali = IMU_HEATER_TEMP_SET;   //×÷ÎªÎÂ¶ÈPIDµÄÉèÖÃÖµ
-    osDelay(4000);  //ÏÈµÈ´ıÎÂ¶È»ù±¾ÎÈ¶¨
+    Inertial.IMU->TempWhenCali = IMU_HEATER_TEMP_SET;   //ä½œä¸ºæ¸©åº¦PIDçš„è®¾ç½®å€¼
+    osDelay(4000);  //å…ˆç­‰å¾…æ¸©åº¦åŸºæœ¬ç¨³å®š
 
     while (1)
     {
         osDelay(100);
 
-        //¼ÆËãÒ»¶ÎÊ±¼äÄÚÎó²î·ÇÏßĞÔÀÛ¼ÆÖµ
+        //è®¡ç®—ä¸€æ®µæ—¶é—´å†…è¯¯å·®éçº¿æ€§ç´¯è®¡å€¼
         TempErrorFadingFilter *= FadingFactor;
         TempErrorFadingFilter += fabsf(Inertial.ImuHeaterPID.Error[0]) * (1 - FadingFactor);
 
@@ -59,9 +59,9 @@ void InertialCalibrateTask(void const* argument)
             break;
     }
 
-    while (BMI088_init(&hspi1, 1) != BMI088_NO_ERROR);  //ÖØĞÂ³õÊ¼»¯ ²¢Ö´ĞĞĞ£×¼
+    while (BMI088_init(&hspi1, 1) != BMI088_NO_ERROR);  //é‡æ–°åˆå§‹åŒ– å¹¶æ‰§è¡Œæ ¡å‡†
 
-    Inertial.IMU->TempWhenCali = IMU_HEATER_TEMP_SET;   //×÷ÎªÎÂ¶ÈPIDµÄÉèÖÃÖµ
+    Inertial.IMU->TempWhenCali = IMU_HEATER_TEMP_SET;   //ä½œä¸ºæ¸©åº¦PIDçš„è®¾ç½®å€¼
 
     IMU_CaliData_t IMU_CaliData;
     IMU_CaliData.TimeStamp = IMU_CALI_TIMESTAMP;
@@ -76,12 +76,12 @@ void InertialCalibrateTask(void const* argument)
 
     FLASH_EraseInitTypeDef FlashEraseInit = { 0 };
     FlashEraseInit.Banks = FLASH_BANK_1;
-    FlashEraseInit.Sector = FLASH_SECTOR_11;    //1MB Flash¿Õ¼äÖĞµÄ×îºó128kB ¼ûF4²Î¿¼ÊÖ²áP75
+    FlashEraseInit.Sector = FLASH_SECTOR_11;    //1MB Flashç©ºé—´ä¸­çš„æœ€å128kB è§F4å‚è€ƒæ‰‹å†ŒP75
     FlashEraseInit.TypeErase = FLASH_TYPEERASE_SECTORS;
     FlashEraseInit.VoltageRange = FLASH_VOLTAGE_RANGE_3;
     FlashEraseInit.NbSectors = 1;
     uint32_t SectorError;
-    HAL_FLASHEx_Erase(&FlashEraseInit, &SectorError);   //FlashĞ´Èë²Ù×÷Ö»ÄÜ°Ñ1±äÎª0 Òò´ËĞèÒªÏÈ²Á³ı(È«²¿ÖÃ1)
+    HAL_FLASHEx_Erase(&FlashEraseInit, &SectorError);   //Flashå†™å…¥æ“ä½œåªèƒ½æŠŠ1å˜ä¸º0 å› æ­¤éœ€è¦å…ˆæ“¦é™¤(å…¨éƒ¨ç½®1)
     FLASH_WaitForLastOperation(3000);
 
     HAL_FLASH_Program(FLASH_TYPEPROGRAM_WORD, IMU_CALI_DATA_FLASH_ADDR, IMU_CaliData.TimeStamp);
@@ -95,19 +95,19 @@ void InertialCalibrateTask(void const* argument)
     HAL_FLASH_Lock();
     FLASH_WaitForLastOperation(3000);
 
-    CLEAR_BIT(Controller.ErrorFlag, ERR_GIMBAL_INERTIAL_INIT);
+    CLEAR_BIT(Daemon.ErrorFlag, ERR_GIMBAL_INERTIAL_INIT);
 
     osThreadTerminate(osThreadGetId());
 }
 
-/// @brief ³õÊ¼»¯¹ßµ¼µÄIMU²¿·Ö ³¢ÊÔ´ÓFlashÖĞ¶ÁÈ¡Ğ£×¼²ÎÊı Èô³ö´íÔòÖØĞÂĞ£×¼²¢±£´æµ½Flash
+/// @brief åˆå§‹åŒ–æƒ¯å¯¼çš„IMUéƒ¨åˆ† å°è¯•ä»Flashä¸­è¯»å–æ ¡å‡†å‚æ•° è‹¥å‡ºé”™åˆ™é‡æ–°æ ¡å‡†å¹¶ä¿å­˜åˆ°Flash
 /// @param  
 void Inertial_ImuInit(void)
 {
-    SET_BIT(Controller.ErrorFlag, ERR_GIMBAL_INERTIAL_INIT);
+    SET_BIT(Daemon.ErrorFlag, ERR_GIMBAL_INERTIAL_INIT);
 
     Inertial.IMU = &BMI088;
-    while (BMI088_init(&hspi1, 0) != BMI088_NO_ERROR);  //¼´Ê¹ĞèÒªĞ£×¼ Ò²ĞèÒªÏÈ³õÊ¼»¯Ğ¾Æ¬²ÅÄÜ¶ÁÈ¡Ğ¾Æ¬ÎÂ¶È
+    while (BMI088_init(&hspi1, 0) != BMI088_NO_ERROR);  //å³ä½¿éœ€è¦æ ¡å‡† ä¹Ÿéœ€è¦å…ˆåˆå§‹åŒ–èŠ¯ç‰‡æ‰èƒ½è¯»å–èŠ¯ç‰‡æ¸©åº¦
 
     if (IMU_FlashCaliData->TimeStamp == IMU_CALI_TIMESTAMP)
     {
@@ -116,16 +116,17 @@ void Inertial_ImuInit(void)
             Inertial.IMU->GyroOffset[i] = IMU_FlashCaliData->GyroOffset[i].Value;
         Inertial.IMU->AccelScale = IMU_FlashCaliData->AccelScale.Value;
 
-        CLEAR_BIT(Controller.ErrorFlag, ERR_GIMBAL_INERTIAL_INIT);
+        CLEAR_BIT(Daemon.ErrorFlag, ERR_GIMBAL_INERTIAL_INIT);
     }
     else
     {
-        osThreadDef(InertialCalibrate, InertialCalibrateTask, osPriorityAboveNormal, 0, 128);
+        osThreadDef(InertialCalibrate, InertialCalibrateTask, osPriorityAboveNormal, 0, 256);
         osThreadCreate(osThread(InertialCalibrate), NULL);
 
-        SET_BIT(Controller.ErrorFlag, ERR_GIMBAL_INERTIAL_INIT);
+        SET_BIT(Daemon.ErrorFlag, ERR_GIMBAL_INERTIAL_INIT);
     }
 }
+        float gravity_b[3];
 
 void InertialTask(void const* argument)
 {
@@ -151,8 +152,14 @@ void InertialTask(void const* argument)
 
     Inertial_ImuInit();
 
+    for (int i = 0; i < 3; i++)
+    {
+        LPF_1stOrderIIR_Init(&Inertial.AccelLPF[i], INERTIAL_TASK_UPDATE_TICK / 1000.f, 20);
+        LPF_1stOrderIIR_Init(&Inertial.GyroLPF[i], INERTIAL_TASK_UPDATE_TICK / 1000.f, 10);
+        LPF_1stOrderIIR_Init(&Inertial.dGyroLPF[i], INERTIAL_TASK_UPDATE_TICK / 1000.f, 50);
+    }
+
     IMU_QuaternionEKF_Init(10, 0.001f, 1000000, 0.9996, 0);
-    Inertial.AccelLPF = 0.0085;
 
     while (1)
     {
@@ -163,7 +170,7 @@ void InertialTask(void const* argument)
         PID_Calc(&Inertial.ImuHeaterPID, Inertial.IMU->Temperature, Inertial.IMU->TempWhenCali);
         __HAL_TIM_SetCompare(&htim10, TIM_CHANNEL_1, Constrain(Inertial.ImuHeaterPID.Output, 2000, 0));
 
-        if (READ_BIT(Controller.ErrorFlag, ERR_GIMBAL_INERTIAL_INIT))  //ÍÓÂİÒÇĞ£×¼ºÃÖ®Ç°Ö»¼ÆËãÎÂ¶È±Õ»·PID
+        if (READ_BIT(Daemon.ErrorFlag, ERR_GIMBAL_INERTIAL_INIT))  //é™€èºä»ªæ ¡å‡†å¥½ä¹‹å‰åªè®¡ç®—æ¸©åº¦é—­ç¯PID
             continue;
 
         float DeltaTime = INERTIAL_TASK_UPDATE_TICK / 1000.f;
@@ -175,33 +182,41 @@ void InertialTask(void const* argument)
         Inertial.Gyro[AY] = Inertial.IMU->Gyro[AY];
         Inertial.Gyro[AZ] = Inertial.IMU->Gyro[AZ];
 
-        // demo function,ÓÃÓÚĞŞÕı°²×°Îó²î,¿ÉÒÔ²»¹Ü,±¾demoÔİÊ±Ã»ÓÃ
+        // demo function,ç”¨äºä¿®æ­£å®‰è£…è¯¯å·®,å¯ä»¥ä¸ç®¡,æœ¬demoæš‚æ—¶æ²¡ç”¨
         // IMU_Param_Correction(&Inertial_Param, Inertial.Gyro, Inertial.Accel);
 
-        // ¼ÆËãÖØÁ¦¼ÓËÙ¶ÈÊ¸Á¿ºÍbÏµµÄXYÁ½ÖáµÄ¼Ğ½Ç,¿ÉÓÃ×÷¹¦ÄÜÀ©Õ¹,±¾demoÔİÊ±Ã»ÓÃ
+        // è®¡ç®—é‡åŠ›åŠ é€Ÿåº¦çŸ¢é‡å’Œbç³»çš„XYä¸¤è½´çš„å¤¹è§’,å¯ç”¨ä½œåŠŸèƒ½æ‰©å±•,æœ¬demoæš‚æ—¶æ²¡ç”¨
         // Inertial.atanxz = -atan2f(Inertial.Accel[AX], Inertial.Accel[AZ]) * 180 / PI;
         // Inertial.atanyz = atan2f(Inertial.Accel[AY], Inertial.Accel[AZ]) * 180 / PI;
 
-        // ºËĞÄº¯Êı,EKF¸üĞÂËÄÔªÊı
+        // æ ¸å¿ƒå‡½æ•°,EKFæ›´æ–°å››å…ƒæ•°
         IMU_QuaternionEKF_Update(Inertial.Gyro[AX], Inertial.Gyro[AY], Inertial.Gyro[AZ], Inertial.Accel[AX], Inertial.Accel[AY], Inertial.Accel[AZ], DeltaTime);
 
         memcpy(Inertial.Q, QEKF_INERTIAL.q, sizeof(QEKF_INERTIAL.q));
 
-        // »úÌåÏµ»ùÏòÁ¿×ª»»µ½µ¼º½×ø±êÏµ£¬±¾ÀıÑ¡È¡¹ßĞÔÏµÎªµ¼º½Ïµ
+        // æœºä½“ç³»åŸºå‘é‡è½¬æ¢åˆ°å¯¼èˆªåæ ‡ç³»ï¼Œæœ¬ä¾‹é€‰å–æƒ¯æ€§ç³»ä¸ºå¯¼èˆªç³»
         BodyFrameToEarthFrame(xb, Inertial.xn, Inertial.Q);
         BodyFrameToEarthFrame(yb, Inertial.yn, Inertial.Q);
         BodyFrameToEarthFrame(zb, Inertial.zn, Inertial.Q);
 
-        // ½«ÖØÁ¦´Óµ¼º½×ø±êÏµn×ª»»µ½»úÌåÏµb,Ëæºó¸ù¾İ¼ÓËÙ¶È¼ÆÊı¾İ¼ÆËãÔË¶¯¼ÓËÙ¶È
-        float gravity_b[3];
+        // å°†é‡åŠ›ä»å¯¼èˆªåæ ‡ç³»nè½¬æ¢åˆ°æœºä½“ç³»b,éšåæ ¹æ®åŠ é€Ÿåº¦è®¡æ•°æ®è®¡ç®—è¿åŠ¨åŠ é€Ÿåº¦
         EarthFrameToBodyFrame(Gravity, gravity_b, Inertial.Q);
-        for (uint8_t i = 0; i < 3; i++) // Í¬Ñù¹ıÒ»¸öµÍÍ¨ÂË²¨
+        for (uint8_t i = 0; i < 3; i++) // åŒæ ·è¿‡ä¸€ä¸ªä½é€šæ»¤æ³¢
         {
-            Inertial.MotionAccel_b[i] = (Inertial.Accel[i] - gravity_b[i]) * DeltaTime / (Inertial.AccelLPF + DeltaTime) + Inertial.MotionAccel_b[i] * Inertial.AccelLPF / (Inertial.AccelLPF + DeltaTime);
+            LPF_1stOrderIIR_Update(&Inertial.AccelLPF[i], Inertial.Accel[i] - gravity_b[i]);
+            Inertial.MotionAccel_b[i] = Inertial.AccelLPF[i].Output;
         }
-        BodyFrameToEarthFrame(Inertial.MotionAccel_b, Inertial.MotionAccel_n, Inertial.Q);// ×ª»»»Øµ¼º½Ïµn
+        BodyFrameToEarthFrame(Inertial.MotionAccel_b, Inertial.MotionAccel_n, Inertial.Q);// è½¬æ¢å›å¯¼èˆªç³»n
 
-        // »ñÈ¡×îÖÕÊı¾İ
+        for (int i = 0; i < 3; i++)
+        {
+            float GypoLpfPrev = Inertial.GyroLPF[i].Output;
+            LPF_1stOrderIIR_Update(&Inertial.GyroLPF[i], Inertial.Gyro[i]);
+            Inertial.dGyro[i] = (Inertial.GyroLPF[i].Output - GypoLpfPrev) / DeltaTime;
+            LPF_1stOrderIIR_Update(&Inertial.dGyroLPF[i], Inertial.dGyro[i]);
+        }
+
+        // è·å–æœ€ç»ˆæ•°æ®
         Inertial.Yaw = QEKF_INERTIAL.Yaw;
         Inertial.Pitch = QEKF_INERTIAL.Pitch;
         Inertial.Roll = QEKF_INERTIAL.Roll;

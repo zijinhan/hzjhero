@@ -1,13 +1,13 @@
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
- * @brief       »úÆ÷ÈËÒ£¿ØÈÎÎñ
- * @authors     ±±¹¤´óPIPÕ½¶Ó ·®¿¤½İ
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
+ * @brief       æœºå™¨äººé¥æ§ä»»åŠ¡
+ * @authors     åŒ—å·¥å¤§PIPæˆ˜é˜Ÿ æ¨Šéƒ¡æ·
  * @version     v1.0
  * @date        2024-10-14
- * @details     ²ÉÓÃÍ³Ò»µÄ¸üĞÂÆµÂÊ Í³Ò»ÁË²»Í¬½ÓÊÕ»úµÄ²»Í¬»Ø´«ÆµÂÊ
- *              ÊµÏÖÁËÕû³µÊ¹ÄÜºÍÊ§ÄÜµÄ¹éÒ»»¯
- *              ÊµÏÖÁË²»Í¬¿ØÖÆÄ£Ê½µÄÊä³öÁ¿µÄÍ³Ò»
- *              ÊµÏÖÁË¿ØÖÆÁ¿µ¥Î»µÄÍ³Ò»
+ * @details     é‡‡ç”¨ç»Ÿä¸€çš„æ›´æ–°é¢‘ç‡ ç»Ÿä¸€äº†ä¸åŒæ¥æ”¶æœºçš„ä¸åŒå›ä¼ é¢‘ç‡
+ *              å®ç°äº†æ•´è½¦ä½¿èƒ½å’Œå¤±èƒ½çš„å½’ä¸€åŒ–
+ *              å®ç°äº†ä¸åŒæ§åˆ¶æ¨¡å¼çš„è¾“å‡ºé‡çš„ç»Ÿä¸€
+ *              å®ç°äº†æ§åˆ¶é‡å•ä½çš„ç»Ÿä¸€
  */
 
 #include "header.h"
@@ -27,12 +27,17 @@ void ControllerTask(void const* argument)
     Keyboard_Init();
     RC_DBUS_Init();
     RC_VTM_Init();
+    RC_Vision_Init();
 
     Controller.isEnable = RESET;
-    Controller.ErrorFlag = 0;
+    Daemon.ErrorFlag = 0;
     Controller.isSpinMode = RESET;
-    Controller.Move.FB = 0;
-    Controller.Move.LR = 0;
+    Controller.Move.FB.Set.Raw = 0;
+    Controller.Move.LR.Set.Raw = 0;
+    Controller.Move.FB.Set.Limited = 0;
+    Controller.Move.LR.Set.Limited = 0;
+    Controller.Move.FB.Real = 0;
+    Controller.Move.LR.Real = 0;
 
     while (1)
     {
@@ -40,40 +45,72 @@ void ControllerTask(void const* argument)
 
         uint32_t NowTick = HAL_GetTick();
 
-        if ((RC_DBUS.Pad.S2 == 1 || RC_DBUS.Pad.S2 == 2) && //S2²¦¸Ë²»ÔÚÖĞÎ»
-            (NowTick - RC_DBUS.LastOnlineTick < 100) &&     //DBUSÔÚÏß
-            !Controller.ErrorFlag)                          //µ×ÅÌºÍÔÆÌ¨¾ùÎŞ´íÎó±ê¼Ç
+        if ((RC_DBUS.Pad.S2 == 1 || RC_DBUS.Pad.S2 == 2) && //S2æ‹¨æ†ä¸åœ¨ä¸­ä½
+            (NowTick - RC_DBUS.LastOnlineTick < 100) &&     //DBUSåœ¨çº¿
+            !Daemon.ErrorFlag)                          //åº•ç›˜å’Œäº‘å°å‡æ— é”™è¯¯æ ‡è®°
             Controller.isEnable = SET;
         else
             Controller.isEnable = RESET;
 
         switch (RC_DBUS.Pad.S2)
         {
-        case RC_DBUS_S2_PAD_CTRL:       //ÉÏ
+        case RC_DBUS_S2_PAD_CTRL:       //ä¸Š
             Controller_Pad();
             break;
-        case RC_DBUS_S2_COMPUTER_CTRL:  //ÏÂ
+        case RC_DBUS_S2_COMPUTER_CTRL:  //ä¸‹
             Controller_MouseKeyboard();
             break;
-        case RC_DBUS_S2_DISABLE_CTRL:   //ÖĞ
+        case RC_DBUS_S2_DISABLE_CTRL:   //ä¸­
         default:
-            Controller.Move.FB = 0;
-            Controller.Move.LR = 0;
+            Controller.Move.FB.Set.Raw = 0;
+            Controller.Move.LR.Set.Raw = 0;
+            Controller.Move.FB.Set.Limited = 0;
+            Controller.Move.LR.Set.Limited = 0;
             Controller.isSpinMode = RESET;
             break;
         }
+
+        Controller.Move.FB.Set.Limited = ConstrainF(Controller.Move.FB.Set.Raw, FusionINS.Robot.Speed.FB + CHASSIS_SLIDE_CONSTRAIN_INTERVAL, FusionINS.Robot.Speed.FB - CHASSIS_SLIDE_CONSTRAIN_INTERVAL);
+        Controller.Move.LR.Set.Limited = ConstrainF(Controller.Move.LR.Set.Raw, FusionINS.Robot.Speed.LR + CHASSIS_SLIDE_CONSTRAIN_INTERVAL, FusionINS.Robot.Speed.LR - CHASSIS_SLIDE_CONSTRAIN_INTERVAL);
+        // Controller.Move.FB.Set.Limited = Controller.Move.FB.Set.Raw;
+        // Controller.Move.LR.Set.Limited = Controller.Move.LR.Set.Raw;
     }
 }
 
 void Controller_Pad(void)
 {
-    Controller.Move.FB = (RC_DBUS.Pad.CH1 - 1024) / 660.f * CHASSIS_SPEED;  // m/s
-    Controller.Move.LR = -(RC_DBUS.Pad.CH0 - 1024) / 660.f * CHASSIS_SPEED;
+    Controller.Move.FB.Set.Raw = (RC_DBUS.Pad.CH1 - 1024) / 660.f * CHASSIS_SPEED;  // m/s
+    Controller.Move.LR.Set.Raw = -(RC_DBUS.Pad.CH0 - 1024) / 660.f * CHASSIS_SPEED;
 
     Controller.isSpinMode = (RC_DBUS.Pad.CH4 - 1024) > 600 ? SET : RESET;
 }
 
 void Controller_MouseKeyboard(void)
 {
+    float MoveFB = 0, MoveLR = 0;
+    if (Key_Update(&Keyboard.W) == KEY_PRESSED)
+        MoveFB += CHASSIS_SPEED * 0.5f;
+    if (Key_Update(&Keyboard.S) == KEY_PRESSED)
+        MoveFB += -CHASSIS_SPEED * 0.5f;
+    if (Key_Update(&Keyboard.A) == KEY_PRESSED)
+        MoveLR += CHASSIS_SPEED * 0.5f;
+    if (Key_Update(&Keyboard.D) == KEY_PRESSED)
+        MoveLR += -CHASSIS_SPEED * 0.5f;
+    if (MoveFB != 0 && MoveLR != 0)
+    {
+        MoveFB /= SQRT2;
+        MoveLR /= SQRT2;
+    }
+    if (Key_Update(&Keyboard.Shift) == KEY_PRESSED)
+    {
+        MoveFB *= 2;
+        MoveLR *= 2;
+    }
+    Controller.Move.FB.Set.Raw = MoveFB;
+    Controller.Move.LR.Set.Raw = MoveLR;
 
+    if (Key_Update(&Keyboard.G) == KEY_LONG_PRESS)
+    {
+        Controller.isSpinMode = !Controller.isSpinMode;
+    }
 }

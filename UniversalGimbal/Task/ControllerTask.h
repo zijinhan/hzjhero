@@ -2,7 +2,7 @@
 #define _CONTROLLER_TASK_H_
 
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
  */
 
 #include "stdint.h"
@@ -11,14 +11,31 @@
 typedef struct
 {
     int isEnable;
-    uint32_t ErrorFlag; //µ×ÅÌºÍÔÆÌ¨¸÷16¸ö´íÎó±ê¼ÇÎ» µ×ÅÌµÍ8Î» Í¨¹ıÉÏÏÂ°åÍ¨ĞÅ´«µİ È¡ÖµÎªERR_xxx(RobotConfig.h)
 
     int isSpinMode;
 
     struct
     {
-        float FB; //Front Back
-        float LR; //Left Right
+        Key_t Up;
+        Key_t Down;
+    } PadS1;
+    int FrictionOn;
+    int ShootingOn;
+
+    int AimingOn;
+
+    struct
+    {
+        struct
+        {
+            float Set;
+            float Real;
+        } FB;   //Front Back
+        struct
+        {
+            float Set;
+            float Real;
+        } LR;   //Left Right
     } Move; // m/s
 
     struct
@@ -26,7 +43,6 @@ typedef struct
         float Yaw;
         float Pitch;
     } View; // degree
-    
 } Controller_t;
 
 void ControllerTask(void const* argument);

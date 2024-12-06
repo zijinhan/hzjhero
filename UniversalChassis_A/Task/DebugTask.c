@@ -1,17 +1,22 @@
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
- * @brief       µ÷ÊÔÈÎÎñ
- * @authors     ±±¹¤´óPIPÕ½¶Ó ·®¿¤½Ý
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
+ * @brief       è°ƒè¯•ä»»åŠ¡
+ * @authors     åŒ—å·¥å¤§PIPæˆ˜é˜Ÿ æ¨Šéƒ¡æ·
  * @version     v1.0
  * @date        2024-10-14
- * @details     ·¢ËÍÊý¾Ý¹©ÉÏÎ»»ú»æÖÆÇúÏß
+ * @details     å‘é€æ•°æ®ä¾›ä¸Šä½æœºç»˜åˆ¶æ›²çº¿
  */
 
 #include "header.h"
 
 #define DEBUG_TASK_UPDATE_TICK 10
 
-DebugData_t DebugData = { 0 };
+struct
+{
+    uint32_t Head;
+    float Value[6];
+    uint32_t Tail;
+} DebugData = { 0 };
 
 void DebugTask(void const* argument)
 {
@@ -24,6 +29,13 @@ void DebugTask(void const* argument)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
 
-        HAL_UART_Transmit_DMA(&huart6, (uint8_t*)&DebugData, sizeof(DebugData));
+        DebugData.Value[0] = FusionINS.Robot.Speed.FB;
+        DebugData.Value[1] = PowerControl.TotalEnergy;
+        DebugData.Value[2] = PowerControl.Cap->OutputVoltage.Set;
+        DebugData.Value[3] = SuperCap.InputPower.Real;
+        DebugData.Value[4] = PowerControl.Cap->OutputVoltage.Real;
+        DebugData.Value[5] = SuperCap.OutputVoltage.Real;
+
+        HAL_UART_Transmit_DMA(&huart1, (uint8_t*)&DebugData, sizeof(DebugData));
     }
 }

@@ -2,7 +2,7 @@
 #define _KEYBOARD_H_
 
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
  */
 
 #include "stdint.h"
@@ -15,17 +15,17 @@ typedef enum
     KEY_LONG_PRESS = 3,
 } KeyState_t;
 
-/// @brief ÓÃÀ´±£´æ°´¼üµÄ×´Ì¬
+/// @brief ç”¨æ¥ä¿å­˜æŒ‰é”®çš„çŠ¶æ€
 typedef struct
 {
-    KeyState_t State;      	//°´¼ü×´Ì¬
-    int Value;      		//°´¼üÊÇ·ñ°´ÏÂ
-    int PrevValue;  		//ÉÏ´Î¸üĞÂÊ±°´¼üÊÇ·ñ°´ÏÂ
-    uint32_t ClickDownTick; //°´ÏÂÊ±µÄÊ±¼ä´Á
-    unsigned LongPressTick;	//³¤°´Ê±³¤
+    KeyState_t State;      	//æŒ‰é”®çŠ¶æ€
+    int Value;      		//æŒ‰é”®æ˜¯å¦æŒ‰ä¸‹
+    int PrevValue;  		//ä¸Šæ¬¡æ›´æ–°æ—¶æŒ‰é”®æ˜¯å¦æŒ‰ä¸‹
+    uint32_t ClickDownTick; //æŒ‰ä¸‹æ—¶çš„æ—¶é—´æˆ³
+    unsigned LongPressTick;	//é•¿æŒ‰æ—¶é•¿
 } Key_t;
 
-/// @brief ±£´æÊó±ê×´Ì¬µÄ½á¹¹Ìå
+/// @brief ä¿å­˜é¼ æ ‡çŠ¶æ€çš„ç»“æ„ä½“
 typedef struct
 {
     int X;
@@ -35,7 +35,7 @@ typedef struct
     Key_t R;
 } Mouse_t;
 
-/// @brief ±£´æ¼üÅÌ×´Ì¬µÄ½á¹¹Ìå
+/// @brief ä¿å­˜é”®ç›˜çŠ¶æ€çš„ç»“æ„ä½“
 typedef struct
 {
     Key_t W;

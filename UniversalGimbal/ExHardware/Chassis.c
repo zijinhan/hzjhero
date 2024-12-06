@@ -1,10 +1,10 @@
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
- * @brief       µ×ÅÌ½Ó¿Ú
- * @authors     ±±¹¤´óPIPÕ½¶Ó ·®¿¤½Ý
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
+ * @brief       åº•ç›˜æŽ¥å£
+ * @authors     åŒ—å·¥å¤§PIPæˆ˜é˜Ÿ æ¨Šéƒ¡æ·
  * @version     v1.0
  * @date        2024-10-14
- * @details     ¸ºÔðÊµÏÖÉÏÏÂ°åÍ¨ÐÅÂß¼­
+ * @details     è´Ÿè´£å®žçŽ°ä¸Šä¸‹æ¿é€šä¿¡é€»è¾‘
  */
 
 #include "header.h"
@@ -21,8 +21,8 @@ void ChassisBoard_ReceiveError(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
     switch (canHeader->StdId)
     {
     case BOARD_COMM_CHASSIS_ERROR_CANID:
-        Controller.ErrorFlag &= ~0x0000FFFF;    //Çå¿ÕµÍ16Î»
-        Controller.ErrorFlag |= ((data[0] << 8) | data[1]);
+        Daemon.ErrorFlag &= ~0x0000FFFF;    //æ¸…ç©ºä½Ž16ä½
+        Daemon.ErrorFlag |= ((data[0] << 8) | data[1]);
         Chassis.LastOnlineTick = HAL_GetTick();
         break;
     default:
@@ -30,7 +30,21 @@ void ChassisBoard_ReceiveError(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
     }
 }
 
-/// @brief Ã¿µ±ÔÆÌ¨½ÓÊÕµ½DBUSÊý¾ÝµÄÊ±ºò ½«Æä×ª·¢ÖÁµ×ÅÌ
+void ChassisBoard_ReceiveSpeed(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
+{
+    switch (canHeader->StdId)
+    {
+    case BOARD_COMM_CHASSIS_ODOMETER_SPEED_CANID:
+        memcpy(&Controller.Move.FB.Real, &data[0], 4);
+        memcpy(&Controller.Move.LR.Real, &data[4], 4);
+        FusionKF_UpdateMeasurement(&FusionINS.KF, Controller.Move.FB.Real, Controller.Move.LR.Real);
+        break;
+    default:
+        break;
+    }
+}
+
+/// @brief æ¯å½“äº‘å°æŽ¥æ”¶åˆ°DBUSæ•°æ®çš„æ—¶å€™ å°†å…¶è½¬å‘è‡³åº•ç›˜
 void ChassisBoard_SendDBUS(void)
 {
     BoardCommCanMail_t* PadMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
@@ -62,13 +76,13 @@ void ChassisBoard_SendDBUS(void)
     }
 }
 
-/// @brief Ã¿µ±ÔÆÌ¨½ÓÊÕµ½Í¼´«Á´Â·µÄ¿ØÖÆÊý¾ÝµÄÊ±ºò ½«Æä×ª·¢ÖÁµ×ÅÌ
+/// @brief æ¯å½“äº‘å°æŽ¥æ”¶åˆ°å›¾ä¼ é“¾è·¯çš„æŽ§åˆ¶æ•°æ®çš„æ—¶å€™ å°†å…¶è½¬å‘è‡³åº•ç›˜
 void ChassisBoard_SendVTM(void)
 {
     BoardCommCanMail_t* MouseMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
     if (MouseMail != NULL)
     {
-        MouseMail->ID = BOARD_COMM_DBUS_MOUSE_CANID;
+        MouseMail->ID = BOARD_COMM_VTM_MOUSE_CANID;
         MouseMail->DLC = 8;
         memcpy(&MouseMail->Data[0], &DbusBuf[6], 8);    //x y z l r
         osMailPut(BoardCommTxMailQueue, MouseMail);
@@ -77,9 +91,31 @@ void ChassisBoard_SendVTM(void)
     BoardCommCanMail_t* KeyMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
     if (KeyMail != NULL)
     {
-        KeyMail->ID = BOARD_COMM_DBUS_KEY_CANID;
+        KeyMail->ID = BOARD_COMM_VTM_KEY_CANID;
         KeyMail->DLC = 2;
         memcpy(&KeyMail->Data[0], &DbusBuf[14], 2);     //key raw
+        osMailPut(BoardCommTxMailQueue, KeyMail);
+    }
+}
+
+/// @brief æ¯å½“äº‘å°æŽ¥æ”¶åˆ°è§†è§‰æŽ§åˆ¶é“¾è·¯çš„æŽ§åˆ¶æ•°æ®çš„æ—¶å€™ å°†å…¶è½¬å‘è‡³åº•ç›˜
+void ChassisBoard_SendRcVision(void)
+{
+    BoardCommCanMail_t* MouseMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
+    if (MouseMail != NULL)
+    {
+        MouseMail->ID = BOARD_COMM_RC_VISION_MOUSE_CANID;
+        MouseMail->DLC = 8;
+        memcpy(&MouseMail->Data[0], &NucRxBuf[22], 8);  //x y z l r
+        osMailPut(BoardCommTxMailQueue, MouseMail);
+    }
+
+    BoardCommCanMail_t* KeyMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
+    if (KeyMail != NULL)
+    {
+        KeyMail->ID = BOARD_COMM_RC_VISION_KEY_CANID;
+        KeyMail->DLC = 2;
+        memcpy(&KeyMail->Data[0], &NucRxBuf[30], 2);    //key raw
         osMailPut(BoardCommTxMailQueue, KeyMail);
     }
 }
@@ -105,8 +141,31 @@ void ChassisBoard_SendError(void)
     {
         ErrorMail->ID = BOARD_COMM_GIMBAL_ERROR_CANID;
         ErrorMail->DLC = 2;
-        ErrorMail->Data[0] = (uint8_t)(Controller.ErrorFlag >> 8 >> 16);
-        ErrorMail->Data[1] = (uint8_t)(Controller.ErrorFlag >> 16);
+        ErrorMail->Data[0] = (uint8_t)(Daemon.ErrorFlag >> 8 >> 16);
+        ErrorMail->Data[1] = (uint8_t)(Daemon.ErrorFlag >> 16);
         osMailPut(BoardCommTxMailQueue, ErrorMail);
+    }
+}
+
+void ChassisBoard_SendFusionInsSpeed(void)
+{
+    BoardCommCanMail_t* SpeedMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
+    if (SpeedMail != NULL)
+    {
+        SpeedMail->ID = BOARD_COMM_GIMBAL_FUSION_INS_SPEED_CANID;
+        SpeedMail->DLC = 8;
+        int16_t RobotFB = FusionINS.Robot.Speed.FB / 4.f * 32768;
+        SpeedMail->Data[0] = (uint8_t)(RobotFB >> 8);
+        SpeedMail->Data[1] = (uint8_t)(RobotFB);
+        int16_t RobotLR = FusionINS.Robot.Speed.LR / 4.f * 32768;
+        SpeedMail->Data[2] = (uint8_t)(RobotLR >> 8);
+        SpeedMail->Data[3] = (uint8_t)(RobotLR);
+        int16_t WorldX = FusionINS.World.Speed.X / 4.f * 32768;
+        SpeedMail->Data[4] = (uint8_t)(WorldX >> 8);
+        SpeedMail->Data[5] = (uint8_t)(WorldX);
+        int16_t WorldY = FusionINS.World.Speed.Y / 4.f * 32768;
+        SpeedMail->Data[6] = (uint8_t)(WorldY >> 8);
+        SpeedMail->Data[7] = (uint8_t)(WorldY);
+        osMailPut(BoardCommTxMailQueue, SpeedMail);
     }
 }

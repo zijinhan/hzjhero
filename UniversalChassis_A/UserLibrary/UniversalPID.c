@@ -1,18 +1,18 @@
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
- * @brief       Í¨ÓÃPID¿â
- * @authors     ±±¹¤´óPIPÕ½¶Ó ·®¿¤½Ý
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
+ * @brief       é€šç”¨PIDåº“
+ * @authors     åŒ—å·¥å¤§PIPæˆ˜é˜Ÿ æ¨Šéƒ¡æ·
  * @version     v1.0
  * @date        2024-10-14
- * @details     ÊµÏÖÁËÍ¨ÓÃµÄPID¿ØÖÆÆ÷
- *              ½Ç¶ÈÁ¿µÄÎ»ÖÃ»·ÊµÏÖÁË½â¾íÈÆºó×ªÁÓ»¡
+ * @details     å®žçŽ°äº†é€šç”¨çš„PIDæŽ§åˆ¶å™¨
+ *              è§’åº¦é‡çš„ä½ç½®çŽ¯å®žçŽ°äº†è§£å·ç»•åŽè½¬åŠ£å¼§
  */
 
 #include "header.h"
 
-/// @brief PID¿ØÖÆÆ÷½á¹¹Ìå³õÊ¼»¯
-/// @param pid      Òª³õÊ¼»¯µÄPID¿ØÖÆÆ÷
-/// @param param    PID¿ØÖÆÆ÷²ÎÊý
+ /// @brief PIDæŽ§åˆ¶å™¨ç»“æž„ä½“åˆå§‹åŒ–
+ /// @param pid      è¦åˆå§‹åŒ–çš„PIDæŽ§åˆ¶å™¨
+ /// @param param    PIDæŽ§åˆ¶å™¨å‚æ•°
 void PID_Init(PID_t* pid, PID_InitStruct_t* pidParam)
 {
     pid->kP = pidParam->kP;
@@ -37,67 +37,77 @@ void PID_Init(PID_t* pid, PID_InitStruct_t* pidParam)
     pid->Output = 0;
 }
 
-/// @brief PID¿ØÖÆÆ÷¸üÐÂ¼ÆËã
-/// @param pid  PID¿ØÖÆÆ÷
-/// @param real ±»¿ØÁ¿µ±Ç°µÄÕæÊµÖµ
-/// @param set  Ä¿±êÖµ
+/// @brief PIDæŽ§åˆ¶å™¨æ›´æ–°è®¡ç®—
+/// @param pid  PIDæŽ§åˆ¶å™¨
+/// @param real è¢«æŽ§é‡å½“å‰çš„çœŸå®žå€¼
+/// @param set  ç›®æ ‡å€¼
 void PID_Calc(PID_t* pid, float real, float set)
 {
     pid->Error[0] = ConstrainF(set - real, pid->MaxError, -pid->MaxError);
 
-    if (fabsf(pid->Error[0]) > pid->DeadBand)
+    if (fabsf(pid->Error[0]) < pid->DeadBand)
     {
-        pid->P = pid->kP * pid->Error[0];
-        if (fabsf(pid->Error[0]) <= pid->IntegralBand)
-        {
-            pid->I += pid->kI_mdt * pid->Error[0];
-            pid->I = ConstrainF(pid->I, pid->I_Max, -pid->I_Max);
-        }
-        pid->D = pid->kD_ddt * (pid->Error[0] - pid->Error[1]);
-
-        pid->Output = pid->P + pid->I + pid->D;
-        pid->Output = ConstrainF(pid->Output, pid->MaxOut, -pid->MaxOut);
-    }
-    else
-    {
+        pid->Error[1] = 0;
         pid->Output = 0;
+        return;
     }
+
+    if (pid->Error[0] > pid->DeadBand)
+        pid->Error[0] -= pid->DeadBand;
+    else if (pid->Error[0] < -pid->DeadBand)
+        pid->Error[0] += pid->DeadBand;
+
+    pid->P = pid->kP * pid->Error[0];
+    if (fabsf(pid->Error[0]) <= pid->IntegralBand)
+    {
+        pid->I += pid->kI_mdt * pid->Error[0];
+        pid->I = ConstrainF(pid->I, pid->I_Max, -pid->I_Max);
+    }
+    pid->D = pid->kD_ddt * (pid->Error[0] - pid->Error[1]);
+
+    pid->Output = pid->P + pid->I + pid->D;
+    pid->Output = ConstrainF(pid->Output, pid->MaxOut, -pid->MaxOut);
 
     pid->Error[1] = pid->Error[0];
 }
 
-/// @brief ½Ç¶ÈÁ¿´æÔÚ¹ýÁãµãÎÊÌâÊ±(´æÔÚ¾íÈÆÊ±)Ê¹ÓÃÓÅÏÈ×ªÁÓ»¡µÄPID¿ØÖÆÆ÷¸üÐÂ¼ÆËã
-/// @param pid  PID¿ØÖÆÆ÷
-/// @param real ±»¿ØÁ¿µ±Ç°µÄÕæÊµÖµ
-/// @param set  Ä¿±êÖµ
+/// @brief è§’åº¦é‡å­˜åœ¨è¿‡é›¶ç‚¹é—®é¢˜æ—¶(å­˜åœ¨å·ç»•æ—¶)ä½¿ç”¨ä¼˜å…ˆè½¬åŠ£å¼§çš„PIDæŽ§åˆ¶å™¨æ›´æ–°è®¡ç®—
+/// @param pid  PIDæŽ§åˆ¶å™¨
+/// @param real è¢«æŽ§é‡å½“å‰çš„çœŸå®žå€¼
+/// @param set  ç›®æ ‡å€¼
 void PID_AngleCalc(PID_t* pid, float real, float set)
 {
-    //¹ýÁãµãÊ±ÓÅÏÈ×ªÁÓ»¡
+    //è¿‡é›¶ç‚¹æ—¶ä¼˜å…ˆè½¬åŠ£å¼§
     pid->Error[0] = ConstrainF(AngleDiffF(set, real, pid->CircleResolution), pid->MaxError, -pid->MaxError);
 
-    if (fabsf(pid->Error[0]) > pid->DeadBand)
+    if (fabsf(pid->Error[0]) < pid->DeadBand)
     {
-        pid->P = pid->kP * pid->Error[0];
-        if (fabsf(pid->Error[0]) <= pid->IntegralBand)
-        {
-            pid->I += pid->kI_mdt * pid->Error[0];
-            pid->I = ConstrainF(pid->I, pid->I_Max, -pid->I_Max);
-        }
-        pid->D = pid->kD_ddt * (pid->Error[0] - pid->Error[1]);
-
-        pid->Output = pid->P + pid->I + pid->D;
-        pid->Output = ConstrainF(pid->Output, pid->MaxOut, -pid->MaxOut);
-    }
-    else
-    {
+        pid->Error[1] = 0;
         pid->Output = 0;
+        return;
     }
+
+    if (pid->Error[0] > pid->DeadBand)
+        pid->Error[0] -= pid->DeadBand;
+    else if (pid->Error[0] < -pid->DeadBand)
+        pid->Error[0] += pid->DeadBand;
+
+    pid->P = pid->kP * pid->Error[0];
+    if (fabsf(pid->Error[0]) <= pid->IntegralBand)
+    {
+        pid->I += pid->kI_mdt * pid->Error[0];
+        pid->I = ConstrainF(pid->I, pid->I_Max, -pid->I_Max);
+    }
+    pid->D = pid->kD_ddt * (pid->Error[0] - pid->Error[1]);
+
+    pid->Output = pid->P + pid->I + pid->D;
+    pid->Output = ConstrainF(pid->Output, pid->MaxOut, -pid->MaxOut);
 
     pid->Error[1] = pid->Error[0];
 }
 
-/// @brief Çå³ýPID¿ØÖÆÆ÷ÔËËã¹ý³ÌÖÐµÄÊ±¼äÏà¹Ø²ÎÁ¿
-/// @param pid PID¿ØÖÆÆ÷½á¹¹Ìå
+/// @brief æ¸…é™¤PIDæŽ§åˆ¶å™¨è¿ç®—è¿‡ç¨‹ä¸­çš„æ—¶é—´ç›¸å…³å‚é‡
+/// @param pid PIDæŽ§åˆ¶å™¨ç»“æž„ä½“
 void PID_Clear(PID_t* pid)
 {
     pid->Error[0] = 0;

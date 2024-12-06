@@ -2,16 +2,16 @@
 #define _INERTIAL_TASK_H_
 
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
  */
 
 #include "stdint.h"
 #include "cmsis_os.h"
 #include "header.h"
 
-#define AX 0    //´¹Ö±ÓÚPitchÆ½Ãæ
-#define AY 1    //´¹Ö±ÓÚRollÆ½Ãæ
-#define AZ 2    //´¹Ö±ÓÚYawÆ½Ãæ
+#define AX 0    //å‚ç›´äºPitchå¹³é¢
+#define AY 1    //å‚ç›´äºRollå¹³é¢
+#define AZ 2    //å‚ç›´äºYawå¹³é¢
 #define PITCH 0
 #define YAW 1
 
@@ -20,15 +20,20 @@ typedef struct
     IMU_Data_t* IMU;
     PID_t ImuHeaterPID;
 
-    float Q[4]; // ËÄÔªÊı¹À¼ÆÖµ
+    float Q[4]; // å››å…ƒæ•°ä¼°è®¡å€¼
 
-    float Gyro[3];  // ½ÇËÙ¶È
-    float Accel[3]; // ¼ÓËÙ¶È
-    float MotionAccel_b[3]; // »úÌå×ø±ê¼ÓËÙ¶È
-    float MotionAccel_n[3]; // ¾ø¶ÔÏµ¼ÓËÙ¶È
-    float AccelLPF; // ¼ÓËÙ¶ÈµÍÍ¨ÂË²¨ÏµÊı
+    float Gyro[3];  // è§’é€Ÿåº¦
+    float Accel[3]; // åŠ é€Ÿåº¦
 
-    // ¼ÓËÙ¶ÈÔÚ¾ø¶ÔÏµµÄÏòÁ¿±íÊ¾
+    LPF_1stOrderIIR_t AccelLPF[3];
+    float MotionAccel_b[3]; // æœºä½“åæ ‡åŠ é€Ÿåº¦
+    float MotionAccel_n[3]; // ç»å¯¹ç³»åŠ é€Ÿåº¦
+
+    LPF_1stOrderIIR_t GyroLPF[3];
+    float dGyro[3];
+    LPF_1stOrderIIR_t dGyroLPF[3];
+
+    // åŠ é€Ÿåº¦åœ¨ç»å¯¹ç³»çš„å‘é‡è¡¨ç¤º
     float xn[3];
     float yn[3];
     float zn[3];
@@ -36,7 +41,7 @@ typedef struct
     // float atanxz;
     // float atanyz;
 
-    // Î»×Ë
+    // ä½å§¿
     float Roll;
     float Pitch;
     float Yaw;

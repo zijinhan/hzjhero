@@ -1,11 +1,11 @@
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
- * @brief       ´ïÃî4310µç»ú½Ó¿Ú
- * @authors     ±±¹¤´óPIPÕ½¶Ó ·®¿¤½İ
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
+ * @brief       è¾¾å¦™4310ç”µæœºæ¥å£
+ * @authors     åŒ—å·¥å¤§PIPæˆ˜é˜Ÿ æ¨Šéƒ¡æ·
  * @version     v1.0
  * @date        2024-10-14
- * @details     DM4310µç»úµÄÎ¬»¤º¯Êı
- *              ²ÉÓÃMotorµÄSpecialDataÖ¸ÏòË³Ğò±íµÄ²»Í¬³ÉÔ± ½ø¶ø´æ´¢ÁË´ïÃîµç»úÌØÊâµÄÊı¾İ ½ø¶øÍ³Ò»ÁË²»Í¬µç»ú
+ * @details     DM4310ç”µæœºçš„ç»´æŠ¤å‡½æ•°
+ *              é‡‡ç”¨Motorçš„SpecialDataæŒ‡å‘é¡ºåºè¡¨çš„ä¸åŒæˆå‘˜ è¿›è€Œå­˜å‚¨äº†è¾¾å¦™ç”µæœºç‰¹æ®Šçš„æ•°æ® è¿›è€Œç»Ÿä¸€äº†ä¸åŒç”µæœº
  */
 
 #include "header.h"
@@ -27,15 +27,15 @@ typedef struct
 int DM4310_ListCounter = 0;
 DM4310_Special_t DM4310_List[DM4310_LIST_MAX_LENGTH] = { 0 };
 
-/// @brief DM4310³õÊ¼»¯
-/// @param motor    µç»ú½á¹¹Ìå
-/// @param RxID     DM4310·´À¡±¨ÎÄµÄCANID ¶ÔÓ¦ÉÏÎ»»úÖĞµÄMasterID
-/// @param TxID     DM4310¿ØÖÆ±¨ÎÄµÄCANID ¶ÔÓ¦ÉÏÎ»»úÖĞµÄCANID
+/// @brief DM4310åˆå§‹åŒ–
+/// @param motor    ç”µæœºç»“æ„ä½“
+/// @param RxID     DM4310åé¦ˆæŠ¥æ–‡çš„CANID å¯¹åº”ä¸Šä½æœºä¸­çš„MasterID
+/// @param TxID     DM4310æ§åˆ¶æŠ¥æ–‡çš„CANID å¯¹åº”ä¸Šä½æœºä¸­çš„CANID
 void DM4310_Init(DM4310_t* motor, int RxID, int TxID, float kP, float kD)
 {
     motor->Type = MOTOR_TYPE_DM4310;
-    motor->EncoderResolution = 65536;   //4310µÄÎ»ÖÃ·´À¡Îª0-65536¶ÔÓ¦-12.5rad - 12.5rad (-1.9894 - 1.9894È¦) Õâ¸öÖµ¿ÉÒÔÔÚÉÏÎ»»úÖĞµ÷ µ«µ÷Îª2¦Ğ radºóÒ²²»¶Ô ºÜÆæ¹Ö
-    motor->GearRatio = 1 / 1.9894f / 2;     //ËäÈ»4310ÓĞ¼õËÙÏä µ«ÊÇ±àÂëÆ÷¶ÁÈ¡µÄÊÇÊä³öÖáµÄ½Ç¶È Í¨¹ıÉèÖÃÕâ¸öÖµÎª¶àÈ¦±àÂëÆ÷È¦ÊıµÄµ¼Êı Ç¡ºÃ¿ÉÒÔÔÚ½â¾íÈÆÊ±ÊµÏÖ¼ÆËã×ª×Óµ±Ç°½Ç¶È
+    motor->EncoderResolution = 65536;   //4310çš„ä½ç½®åé¦ˆä¸º0-65536å¯¹åº”-12.5rad - 12.5rad (-1.9894 - 1.9894åœˆ) è¿™ä¸ªå€¼å¯ä»¥åœ¨ä¸Šä½æœºä¸­è°ƒ ä½†è°ƒä¸º2Ï€ radåä¹Ÿä¸å¯¹ å¾ˆå¥‡æ€ª
+    motor->GearRatio = 1 / 1.9894f / 2;     //è™½ç„¶4310æœ‰å‡é€Ÿç®± ä½†æ˜¯ç¼–ç å™¨è¯»å–çš„æ˜¯è¾“å‡ºè½´çš„è§’åº¦ é€šè¿‡è®¾ç½®è¿™ä¸ªå€¼ä¸ºå¤šåœˆç¼–ç å™¨åœˆæ•°çš„å¯¼æ•° æ°å¥½å¯ä»¥åœ¨è§£å·ç»•æ—¶å®ç°è®¡ç®—è½¬å­å½“å‰è§’åº¦
 
     motor->Current.Set = 0;
     motor->Current.Real = 0;
@@ -45,7 +45,8 @@ void DM4310_Init(DM4310_t* motor, int RxID, int TxID, float kP, float kD)
     motor->Position.Real = 0;
     motor->Position.PrevReal = 0;
     motor->Position.Unwraped = 0;
-    motor->Position.UnwrapedAfterGear = 0;
+    motor->Position.UnwrapedAfterGear.Set = 0;
+    motor->Position.UnwrapedAfterGear.Real = 0;
     motor->Temperature = 0;
 
     motor->LastOnlineTick = 0;
@@ -65,14 +66,14 @@ void DM4310_Init(DM4310_t* motor, int RxID, int TxID, float kP, float kD)
     }
 }
 
-/// @brief ÓÉÓÚDM4310µÄIDĞèÒªÊÖ¶¯ÉèÖÃ ²»¾ßÓĞÒ»ÖÂĞÔ Òò´Ëµ÷ÓÃ´Ëº¯ÊıÀ´²éÕÒÓĞÎŞ¶ÔÓ¦IDµÄDM4310 ÔÙ½øÒ»²½½øĞĞ¸üĞÂ
-/// @param ID   ±¨ÎÄµÄCANID
-/// @param data ±¨ÎÄÊı¾İ
+/// @brief ç”±äºDM4310çš„IDéœ€è¦æ‰‹åŠ¨è®¾ç½® ä¸å…·æœ‰ä¸€è‡´æ€§ å› æ­¤è°ƒç”¨æ­¤å‡½æ•°æ¥æŸ¥æ‰¾æœ‰æ— å¯¹åº”IDçš„DM4310 å†è¿›ä¸€æ­¥è¿›è¡Œæ›´æ–°
+/// @param ID   æŠ¥æ–‡çš„CANID
+/// @param data æŠ¥æ–‡æ•°æ®
 void DM4310_TryUpdate(int ID, uint8_t data[8])
 {
     for (int i = 0; i < DM4310_LIST_MAX_LENGTH; i++)
     {
-        if (DM4310_List[i].Parent != NULL)
+        if (DM4310_List[i].Parent != NULL && DM4310_List[i].RxID == ID)
         {
             DM4310_Update(DM4310_List[i].Parent, data);
             return;
@@ -93,13 +94,13 @@ void DM4310_Update(DM4310_t* motor, uint8_t data[8])
     motor->LastOnlineTick = HAL_GetTick();
 }
 
-/// @brief ¿ØÖÆMITÄ£Ê½µÄDM4310 Ö±½Ó·¢ËÍPosition.Set
-/// @param motor µç»ú½á¹¹Ìå
+/// @brief æ§åˆ¶MITæ¨¡å¼çš„DM4310 ç›´æ¥å‘é€Position.Set
+/// @param motor ç”µæœºç»“æ„ä½“
 void DM4310_MitOutput(DM4310_t* motor)
 {
     DM4310_Special_t* DM4310_Special = motor->SpecialData;
     
-    if (DM4310_Special->isEnable == RESET)
+    if (!DM4310_Special->isEnable)
         DM4310_Enable(motor);
 
     uint16_t SpeedSet = 0xFFF / 2 + motor->Speed.Set;

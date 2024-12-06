@@ -2,7 +2,7 @@
 #define _CHASSIS_H_
 
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
  */
 
 #include "stm32f4xx_hal.h"
@@ -14,10 +14,13 @@ typedef struct
 } Chassis_t;
 
 void ChassisBoard_ReceiveError(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8]);
+void ChassisBoard_ReceiveSpeed(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8]);
 void ChassisBoard_SendDBUS(void);
 void ChassisBoard_SendVTM(void);
+void ChassisBoard_SendRcVision(void);
 void ChassisBoard_SendYawOutput(float YawCurrentSet);
 void ChassisBoard_SendError(void);
+void ChassisBoard_SendFusionInsSpeed(void);
 
 extern Chassis_t Chassis;
 

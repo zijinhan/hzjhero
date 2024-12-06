@@ -1,12 +1,12 @@
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
- * @brief       µ×ÅÌÈÎÎñ
- * @authors     ±±¹¤´óPIPÕ½¶Ó ·®¿¤½İ
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
+ * @brief       åº•ç›˜ä»»åŠ¡
+ * @authors     åŒ—å·¥å¤§PIPæˆ˜é˜Ÿ æ¨Šéƒ¡æ·
  * @version     v1.0
  * @date        2024-10-14
- * @details     µ×ÅÌ¿ØÖÆÆ÷µÄ¸üĞÂÈÎÎñ
- *              ÊµÏÖÁËÂóÂÖÆ½Ì¨ÔË¶¯Ñ§ºÍĞ¡ÍÓÂİ
- *              ÊµÏÖÁËÁ¿¸ÙµÄ¹éÒ»»¯
+ * @details     åº•ç›˜æ§åˆ¶å™¨çš„æ›´æ–°ä»»åŠ¡
+ *              å®ç°äº†éº¦è½®å¹³å°è¿åŠ¨å­¦å’Œå°é™€èº
+ *              å®ç°äº†é‡çº²çš„å½’ä¸€åŒ–
  */
 
 #include "header.h"
@@ -16,7 +16,8 @@
 Chassis_t Chassis;
 
 void Chassis_FollowPID_Calc(PID_t* pid, float real, float set);
-void Chassis_McknumWithMoveConstrain(void);
+void Chassis_Mecanum(void);
+void Chassis_InvMecanumWithMoveConstrain(void);
 void Chassis_MotorOutput(void);
 void Chassis_Disable(void);
 
@@ -24,15 +25,17 @@ void ChassisTask(void const* argument)
 {
     uint32_t PreviousWakeTime = osKernelSysTick();
 
+    float FB, LR, CCW_CW;
+
     PID_InitStruct_t PID_InitParam = { 0 };
     PID_InitParam.DeltaTime = CHASSIS_TASK_UPDATE_TICK / 1000.f;
 
-    M3508_Init(&Chassis.Motor[CM_FL], 1);
-    M3508_Init(&Chassis.Motor[CM_FR], 2);
-    M3508_Init(&Chassis.Motor[CM_RL], 3);
-    M3508_Init(&Chassis.Motor[CM_RR], 4);
+    M3508_Init(&Chassis.Wheel[WHEEL_FL].Motor, 1);
+    M3508_Init(&Chassis.Wheel[WHEEL_FR].Motor, 2);
+    M3508_Init(&Chassis.Wheel[WHEEL_RL].Motor, 3);
+    M3508_Init(&Chassis.Wheel[WHEEL_RR].Motor, 4);
 
-    //ÂÖ×éµç»úËÙ¶È»·PID
+    //è½®ç»„ç”µæœºé€Ÿåº¦ç¯PID
     PID_InitParam.kP = 13;
     PID_InitParam.kI = 0.03;
     PID_InitParam.kD = 0;
@@ -41,20 +44,20 @@ void ChassisTask(void const* argument)
     PID_InitParam.I_Max = 2000;
     PID_InitParam.DeadBand = 0;
     PID_InitParam.IntegralBand = CHASSIS_MOTOR_MAX_RPM;
-    PID_Init(&Chassis.MotorSpeedPID[CM_FL], &PID_InitParam);
-    PID_Init(&Chassis.MotorSpeedPID[CM_FR], &PID_InitParam);
-    PID_Init(&Chassis.MotorSpeedPID[CM_RL], &PID_InitParam);
-    PID_Init(&Chassis.MotorSpeedPID[CM_RR], &PID_InitParam);
+    PID_Init(&Chassis.Wheel[WHEEL_FL].SpeedPID, &PID_InitParam);
+    PID_Init(&Chassis.Wheel[WHEEL_FR].SpeedPID, &PID_InitParam);
+    PID_Init(&Chassis.Wheel[WHEEL_RL].SpeedPID, &PID_InitParam);
+    PID_Init(&Chassis.Wheel[WHEEL_RR].SpeedPID, &PID_InitParam);
 
-    //µ×ÅÌ¸úËæÎ»ÖÃ»·PID
-    //¸úËæ»·²ÉÓÃ·Ö¶Î²ÎÊı PID²ÎÊıÔÚ¼ÆËãº¯ÊıÖĞ¸ù¾İÎó²î´óĞ¡¸³Öµ
+    //åº•ç›˜è·Ÿéšä½ç½®ç¯PID
+    //è·Ÿéšç¯é‡‡ç”¨åˆ†æ®µå‚æ•° PIDå‚æ•°åœ¨è®¡ç®—å‡½æ•°ä¸­æ ¹æ®è¯¯å·®å¤§å°èµ‹å€¼
     PID_InitParam.kP = 0;
     PID_InitParam.kI = 0;
     PID_InitParam.kD = 0;
     PID_InitParam.CircleResolution = 360;
     PID_InitParam.MaxError = 180;
     PID_InitParam.MaxOutput = 360;
-    PID_InitParam.DeadBand = 1; //×óÓÒ¸÷1¶ÈµÄËÀÇø
+    PID_InitParam.DeadBand = 1; //å·¦å³å„1åº¦çš„æ­»åŒº
     PID_Init(&Chassis.FollowPID, &PID_InitParam);
 
     osDelay(1000);
@@ -63,26 +66,35 @@ void ChassisTask(void const* argument)
     {
         osDelayUntil(&PreviousWakeTime, CHASSIS_TASK_UPDATE_TICK);
 
-        if (Controller.isEnable == RESET)
-        {
-            Chassis_Disable();
-            continue;
-        }
-
-        float FB, LR, CCW_CW;
-
-        //»ñÈ¡µ×ÅÌºÍÔÆÌ¨¼ä½Ç¶È²îºÍÆäÕıÓàÏÒ
+        //è·å–åº•ç›˜å’Œäº‘å°é—´è§’åº¦å·®å’Œå…¶æ­£ä½™å¼¦
         float MotorYawPosDegree = Motor_GetPositionDegree(&Gimbal.MotorYaw);
         float YawInitPosDegree = YAW_INIT_ENCODER * 360.f / Gimbal.MotorYaw.EncoderResolution;
         float ChassisGimbalAngle = AngleDiffF(YawInitPosDegree, MotorYawPosDegree, Gimbal.MotorYaw.EncoderResolution);
         float ChassisGimbalAngleSin, ChassisGimbalAngleCos;
         arm_sin_cos_f32(ChassisGimbalAngle, &ChassisGimbalAngleSin, &ChassisGimbalAngleCos);
 
-        //ÔÆÌ¨×ø±êÏµ×ª»»Îªµ×ÅÌ×ø±êÏµ
-        FB = Controller.Move.FB * ChassisGimbalAngleCos + Controller.Move.LR * ChassisGimbalAngleSin;
-        LR = Controller.Move.FB * -ChassisGimbalAngleSin + Controller.Move.LR * ChassisGimbalAngleCos;
+        //éº¦ä¼¦æ­£è¿åŠ¨å­¦ è¯¥æ•°æ®å°†æä¾›ç»™æƒ¯å¯¼
+        Chassis_Mecanum();
+        //åº•ç›˜åæ ‡ç³»è½¬æ¢ä¸ºäº‘å°åæ ‡ç³»
+        FB = Chassis.Move.FB.Real * ChassisGimbalAngleCos + Chassis.Move.LR.Real * -ChassisGimbalAngleSin;
+        LR = Chassis.Move.FB.Real * ChassisGimbalAngleSin + Chassis.Move.LR.Real * ChassisGimbalAngleCos;
+        //è®¡ç®—åœ¨æ°´å¹³é¢å†…æŠ•å½±çš„é€Ÿåº¦
+        Controller.Move.FB.Real = FB / 60.f / Chassis.Wheel->Motor.GearRatio * (2 * PI * WHEEL_RADIUS) * arm_cos_f32(DEG2RAD(Inertial.Pitch));
+        Controller.Move.LR.Real = LR / 60.f / Chassis.Wheel->Motor.GearRatio * (2 * PI * WHEEL_RADIUS) * arm_cos_f32(DEG2RAD(Inertial.Roll));
+        GimbalBoard_SendSpeed();
 
-        //µ×ÅÌ¸úËæ»·
+        //ä½¿èƒ½æ§åˆ¶
+        if (Controller.isEnable == RESET)
+        {
+            Chassis_Disable();
+            continue;
+        }
+
+        //éº¦ä¼¦é€†è¿åŠ¨å­¦
+        //äº‘å°åæ ‡ç³»è½¬æ¢ä¸ºåº•ç›˜åæ ‡ç³»
+        FB = Controller.Move.FB.Set.Limited * ChassisGimbalAngleCos + Controller.Move.LR.Set.Limited * ChassisGimbalAngleSin;
+        LR = Controller.Move.FB.Set.Limited * -ChassisGimbalAngleSin + Controller.Move.LR.Set.Limited * ChassisGimbalAngleCos;
+        //åº•ç›˜è·Ÿéšç¯
         if (Controller.isSpinMode == RESET)
         {
             Chassis_FollowPID_Calc(&Chassis.FollowPID, MotorYawPosDegree, YawInitPosDegree);
@@ -92,16 +104,17 @@ void ChassisTask(void const* argument)
         {
             CCW_CW = CHASSIS_SPIN_SPEED;
         }
+        Chassis.Move.FB.Set = FB / (2 * PI * WHEEL_RADIUS) * Chassis.Wheel->Motor.GearRatio * 60.f;
+        Chassis.Move.LR.Set = LR / (2 * PI * WHEEL_RADIUS) * Chassis.Wheel->Motor.GearRatio * 60.f;
+        Chassis.Move.CCW_CW.Set = DEG2RAD(CCW_CW) * MECANUM_RADIUS / (2 * PI * WHEEL_RADIUS) * Chassis.Wheel->Motor.GearRatio * 60.f;
+        Chassis_InvMecanumWithMoveConstrain();
 
-        Chassis.Move.FB = FB / (2 * PI * WHEEL_RADIUS) * Chassis.Motor->GearRatio * 60.f;
-        Chassis.Move.LR = LR / (2 * PI * WHEEL_RADIUS) * Chassis.Motor->GearRatio * 60.f;
-        Chassis.Move.CCW_CW = DEG2RAD(CCW_CW) * MCKNUM_RADIUS / (2 * PI * WHEEL_RADIUS) * Chassis.Motor->GearRatio * 60.f;
-        Chassis_McknumWithMoveConstrain();
-
-        Motor_SpeedPID_Calc(&Chassis.Motor[CM_FL], &Chassis.MotorSpeedPID[CM_FL]);
-        Motor_SpeedPID_Calc(&Chassis.Motor[CM_FR], &Chassis.MotorSpeedPID[CM_FR]);
-        Motor_SpeedPID_Calc(&Chassis.Motor[CM_RL], &Chassis.MotorSpeedPID[CM_RL]);
-        Motor_SpeedPID_Calc(&Chassis.Motor[CM_RR], &Chassis.MotorSpeedPID[CM_RR]);
+        // float SpeedError = powf(powf(Controller.Move.FB.Real - FusionINS.Robot.Speed.FB, 2) + powf(Controller.Move.LR.Real - FusionINS.Robot.Speed.LR, 2), 0.5);
+        for (int i = 0; i < 4; i++)
+        {
+            // Chassis.Wheel[i].SpeedPID.MaxOut = 14000 - Constrain(SpeedError * f1, 12800, 0);
+            Motor_SpeedPID_Calc(&Chassis.Wheel[i].Motor, &Chassis.Wheel[i].SpeedPID);
+        }
 
         Chassis_MotorOutput();
     }
@@ -109,10 +122,9 @@ void ChassisTask(void const* argument)
 
 void Chassis_FollowPID_Calc(PID_t* pid, float real, float set)
 {
-    //¹ıÁãµãÊ±ÓÅÏÈ×ªÁÓ»¡
+    //è¿‡é›¶ç‚¹æ—¶ä¼˜å…ˆè½¬åŠ£å¼§
     float error = AngleDiffF(set, real, 360);
     float AbsError = fabsf(error);
-
 
     if (AbsError > 120)
     {
@@ -135,34 +147,53 @@ void Chassis_FollowPID_Calc(PID_t* pid, float real, float set)
         pid->kD_ddt = 0.58f / pid->DeltaTime;
     }
 
-    //½«Îó²î¿ØÖÆÎª0 Ïàµ±ÓÚ½«µç»ú½Ç¶È¿ØÖÆÎªYAW_INIT_ENCODER ÇÒerrorÒÑ¾­ÎªÁÓ»¡Òò´ËÎŞĞèµ÷ÓÃPID_AngleCalc
+    //å°†è¯¯å·®æ§åˆ¶ä¸º0 ç›¸å½“äºå°†ç”µæœºè§’åº¦æ§åˆ¶ä¸ºYAW_INIT_ENCODER ä¸”errorå·²ç»ä¸ºåŠ£å¼§å› æ­¤æ— éœ€è°ƒç”¨PID_AngleCalc
     PID_Calc(pid, error, 0);
 }
 
-/// @brief ÎªÁË±£Ö¤ÔË¶¯ºÏ³ÉºóÈÎºÎÂÖ×é¶¼²»³¬ËÙÔË×ª ÔÚÓÅÏÈ±£Ö¤Ğ¡ÍÓÂİ×ªËÙµÄÇé¿öÏÂÏŞÖÆÆ½ÒÆËÙ¶È
-/// @param  
-void Chassis_McknumWithMoveConstrain(void)
+void Chassis_Mecanum(void)
 {
-    //ÂöÂÖÔË¶¯Ñ§µÄÆ½ÒÆ·ÖÁ¿
+    Chassis.Move.FB.Real = (
+        Chassis.Wheel[WHEEL_FL].Motor.Speed.Real +
+        Chassis.Wheel[WHEEL_RL].Motor.Speed.Real +
+        (-Chassis.Wheel[WHEEL_RR].Motor.Speed.Real) +
+        (-Chassis.Wheel[WHEEL_FR].Motor.Speed.Real)) / 4;
+    Chassis.Move.LR.Real = (
+        -Chassis.Wheel[WHEEL_FL].Motor.Speed.Real +
+        Chassis.Wheel[WHEEL_RL].Motor.Speed.Real +
+        -(-Chassis.Wheel[WHEEL_RR].Motor.Speed.Real) +
+        (-Chassis.Wheel[WHEEL_FR].Motor.Speed.Real)) / 4;
+    Chassis.Move.CCW_CW.Real = (
+        -Chassis.Wheel[WHEEL_FL].Motor.Speed.Real +
+        -Chassis.Wheel[WHEEL_RL].Motor.Speed.Real +
+        (-Chassis.Wheel[WHEEL_RR].Motor.Speed.Real) +
+        (-Chassis.Wheel[WHEEL_FR].Motor.Speed.Real)) / 4;
+}
+
+/// @brief ä¸ºäº†ä¿è¯è¿åŠ¨åˆæˆåä»»ä½•è½®ç»„éƒ½ä¸è¶…é€Ÿè¿è½¬ åœ¨ä¼˜å…ˆä¿è¯å°é™€èºè½¬é€Ÿçš„æƒ…å†µä¸‹é™åˆ¶å¹³ç§»é€Ÿåº¦
+/// @param  
+void Chassis_InvMecanumWithMoveConstrain(void)
+{
+    //è„‰è½®è¿åŠ¨å­¦çš„å¹³ç§»åˆ†é‡
     int MoveFbLr[4];
-    MoveFbLr[CM_FL] = Chassis.Move.FB - Chassis.Move.LR;
-    MoveFbLr[CM_RL] = Chassis.Move.FB + Chassis.Move.LR;
-    MoveFbLr[CM_RR] = Chassis.Move.FB - Chassis.Move.LR;
-    MoveFbLr[CM_FR] = Chassis.Move.FB + Chassis.Move.LR;
+    MoveFbLr[WHEEL_FL] = Chassis.Move.FB.Set - Chassis.Move.LR.Set;
+    MoveFbLr[WHEEL_RL] = Chassis.Move.FB.Set + Chassis.Move.LR.Set;
+    MoveFbLr[WHEEL_RR] = Chassis.Move.FB.Set - Chassis.Move.LR.Set;
+    MoveFbLr[WHEEL_FR] = Chassis.Move.FB.Set + Chassis.Move.LR.Set;
 
     int MaxRPM = 0;
     do
     {
-        Chassis.Motor[CM_FL].Speed.Set = (MoveFbLr[CM_FL] - Chassis.Move.CCW_CW);
-        Chassis.Motor[CM_RL].Speed.Set = (MoveFbLr[CM_RL] - Chassis.Move.CCW_CW);
-        Chassis.Motor[CM_RR].Speed.Set = -(MoveFbLr[CM_RR] + Chassis.Move.CCW_CW);
-        Chassis.Motor[CM_FR].Speed.Set = -(MoveFbLr[CM_FR] + Chassis.Move.CCW_CW);
+        Chassis.Wheel[WHEEL_FL].Motor.Speed.Set = (MoveFbLr[WHEEL_FL] - Chassis.Move.CCW_CW.Set);
+        Chassis.Wheel[WHEEL_RL].Motor.Speed.Set = (MoveFbLr[WHEEL_RL] - Chassis.Move.CCW_CW.Set);
+        Chassis.Wheel[WHEEL_RR].Motor.Speed.Set = -(MoveFbLr[WHEEL_RR] + Chassis.Move.CCW_CW.Set);
+        Chassis.Wheel[WHEEL_FR].Motor.Speed.Set = -(MoveFbLr[WHEEL_FR] + Chassis.Move.CCW_CW.Set);
 
         MaxRPM = 0;
         for (int i = 0; i < 4; i++)
         {
-            if (abs(Chassis.Motor[i].Speed.Set) > MaxRPM)
-                MaxRPM = abs(Chassis.Motor[i].Speed.Set);
+            if (abs(Chassis.Wheel[i].Motor.Speed.Set) > MaxRPM)
+                MaxRPM = abs(Chassis.Wheel[i].Motor.Speed.Set);
         }
 
         if (MaxRPM > CHASSIS_MOTOR_MAX_RPM)
@@ -181,15 +212,15 @@ void Chassis_MotorOutput(void)
 
 void Chassis_Disable(void)
 {
-    Chassis.Motor[CM_FL].Current.Set = 0;
-    Chassis.Motor[CM_FR].Current.Set = 0;
-    Chassis.Motor[CM_RL].Current.Set = 0;
-    Chassis.Motor[CM_RR].Current.Set = 0;
+    Chassis.Wheel[WHEEL_FL].Motor.Current.Set = 0;
+    Chassis.Wheel[WHEEL_FR].Motor.Current.Set = 0;
+    Chassis.Wheel[WHEEL_RL].Motor.Current.Set = 0;
+    Chassis.Wheel[WHEEL_RR].Motor.Current.Set = 0;
     Chassis_MotorOutput();
 
-    PID_Clear(&Chassis.MotorSpeedPID[CM_FL]);
-    PID_Clear(&Chassis.MotorSpeedPID[CM_FR]);
-    PID_Clear(&Chassis.MotorSpeedPID[CM_RL]);
-    PID_Clear(&Chassis.MotorSpeedPID[CM_RR]);
+    PID_Clear(&Chassis.Wheel[WHEEL_FL].SpeedPID);
+    PID_Clear(&Chassis.Wheel[WHEEL_FR].SpeedPID);
+    PID_Clear(&Chassis.Wheel[WHEEL_RL].SpeedPID);
+    PID_Clear(&Chassis.Wheel[WHEEL_RR].SpeedPID);
     PID_Clear(&Chassis.FollowPID);
 }

@@ -2,7 +2,7 @@
 #define _UNIVERSAL_MOTOR_H_
 
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
  */
 
 #include "stm32f4xx_hal.h"
@@ -19,35 +19,40 @@ typedef enum
 } MotorType_t;
 
 typedef struct
-{    
-    MotorType_t Type;		//µç»úÀàĞÍ
-    int EncoderResolution;	//±àÂëÆ÷Ğı×ªÒ»È¦Ëù¶ÔÓ¦µÄÊıÖµ´óĞ¡
-    float GearRatio;		//¼õËÙ±È
+{
+    MotorType_t Type;		//ç”µæœºç±»å‹
+    int EncoderResolution;	//ç¼–ç å™¨æ—‹è½¬ä¸€åœˆæ‰€å¯¹åº”çš„æ•°å€¼å¤§å°
+    float GearRatio;		//å‡é€Ÿæ¯”
 
     struct
     {
-        int Set;	//µçÁ÷Êä³öÖµ
-        int Real;	//µçÁ÷ÕæÊµÖµ
+        int Set;	//ç”µæµè¾“å‡ºå€¼
+        int Real;	//ç”µæµçœŸå®å€¼
     } Current;
 
     struct
     {
-        int Set;	//ËÙ¶ÈÉè¶¨Öµ
-        int Real;	//ËÙ¶ÈÕæÊµÖµ
+        int Set;	//é€Ÿåº¦è®¾å®šå€¼
+        int Real;	//é€Ÿåº¦çœŸå®å€¼
     } Speed;
 
     struct
     {
-        int Set;		//Î»ÖÃÉè¶¨Öµ
-        int Real;		//Î»ÖÃÕæÊµÖµ
+        int Set;		//ä½ç½®è®¾å®šå€¼
+        int Real;		//ä½ç½®çœŸå®å€¼
 
-        //ÒÔÏÂ²ÎÊıµ÷ÓÃMotor_UpdateUnwrapº¯Êı¸üĞÂ½â¾íÈÆ
-        int PrevReal;	//ÉÏ´ÎÎ»ÖÃÕæÊµÖµ
-        int Unwraped;	//½â¾íÈÆºóµÄ×ÜĞı×ª
-        float UnwrapedAfterGear;	//¾­¹ı¼õËÙÏäºóµÄÊä³öÖá×ÜĞı×ª½Ç¶È µ¥Î»:¶È
+        //ä»¥ä¸‹å‚æ•°è°ƒç”¨Motor_UpdateUnwrapå‡½æ•°æ›´æ–°è§£å·ç»•
+        int PrevReal;	//ä¸Šæ¬¡ä½ç½®çœŸå®å€¼
+        int Unwraped;	//è§£å·ç»•åçš„æ€»æ—‹è½¬
+        struct
+        {
+            float Set;  //è¾“å‡ºè½´è§’åº¦å€¼è®¾å®šå€¼
+            float Real; //è¾“å‡ºè½´è§’åº¦å€¼çœŸå®å€¼
+        } UnwrapedAfterGear;    //ç»è¿‡å‡é€Ÿç®±åçš„è¾“å‡ºè½´æ€»æ—‹è½¬è§’åº¦ å•ä½:åº¦
+
     } Position;
 
-    int Temperature;	//Êµ¼ÊÎÂ¶ÈÖµ
+    int Temperature;	//å®é™…æ¸©åº¦å€¼
 
     void* SpecialData;
 
@@ -58,6 +63,6 @@ void Motor_UpdateUnwrap(Motor_t* motor);
 float Motor_GetPositionDegree(Motor_t* motor);
 void Motor_SpeedPID_Calc(Motor_t* motor, PID_t* speedPID);
 void Motor_PositionPID_Calc(Motor_t* motor, PID_t* positionPID, PID_t* speedPID);
-void Motor_UnwrapedPositionPID_Calc(Motor_t* motor, PID_t* positionPID, PID_t* speedPID);
+void Motor_UnwrapedAfterGearPositionPID_Calc(Motor_t* motor, PID_t* positionPID, PID_t* speedPID);
 
 #endif

@@ -2,44 +2,44 @@
 #define _PID_H_
 
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
  */
 
 #include "stdint.h"
 
-/// @brief Ê¹³õÊ¼»¯²ÎÊıÊéĞ´¸ñÊ½¸ü¼ÓÇåÎú
+/// @brief ä½¿åˆå§‹åŒ–å‚æ•°ä¹¦å†™æ ¼å¼æ›´åŠ æ¸…æ™°
 typedef struct
 {
-    float kP;           //±ÈÀıÏîÏµÊı
-    float kI;           //»ı·ÖÏîÏµÊı
-    float kD;           //Î¢·ÖÏîÏµÊı
-    float DeltaTime;    //¿ØÖÆÆ÷¸üĞÂÊ±¼ä µ¥Î»:s
+    float kP;           //æ¯”ä¾‹é¡¹ç³»æ•°
+    float kI;           //ç§¯åˆ†é¡¹ç³»æ•°
+    float kD;           //å¾®åˆ†é¡¹ç³»æ•°
+    float DeltaTime;    //æ§åˆ¶å™¨æ›´æ–°æ—¶é—´ å•ä½:s
 
-    float CircleResolution; //Î»ÖÃ»·´æÔÚ½Ç¶ÈÁ¿¹ıÁãµãÎÊÌâÊ± ½Ç¶ÈÒ»È¦Ëù¶ÔÓ¦µÄÊıÖµ´óĞ¡
+    float CircleResolution; //ä½ç½®ç¯å­˜åœ¨è§’åº¦é‡è¿‡é›¶ç‚¹é—®é¢˜æ—¶ è§’åº¦ä¸€åœˆæ‰€å¯¹åº”çš„æ•°å€¼å¤§å°
 
-    float MaxError;     //Îó²îÏŞ·ù
-    float MaxOutput;    //Êä³öÏŞ·ù
-    float I_Max;        //»ı·ÖÏŞ·ù
+    float MaxError;     //è¯¯å·®é™å¹…
+    float MaxOutput;    //è¾“å‡ºé™å¹…
+    float I_Max;        //ç§¯åˆ†é™å¹…
 
-    float DeadBand;     //¿ØÖÆËÀÇø
-    float IntegralBand; //»ı·ÖÇø¼ä
+    float DeadBand;     //æ§åˆ¶æ­»åŒº
+    float IntegralBand; //ç§¯åˆ†åŒºé—´
 } PID_InitStruct_t;
 
-/// @brief PID½á¹¹Ìå
+/// @brief PIDç»“æ„ä½“
 typedef struct
 {
     float kP;
-    float kI_mdt;       //mdt: Multiplied by Delta Time -> Ò»°ã»áÊ¡ÂÔ
-    float kD_ddt;       //ddt: Divided by Delta Time    -> Ò»°ã»áÊ¡ÂÔ
+    float kI_mdt;       //mdt: Multiplied by Delta Time -> ä¸€èˆ¬ä¼šçœç•¥
+    float kD_ddt;       //ddt: Divided by Delta Time    -> ä¸€èˆ¬ä¼šçœç•¥
     float DeltaTime;
 
-    float Error[2];     //0:±¾´ÎÎó²î 1:ÉÏ´ÎÎó²î
+    float Error[2];     //0:æœ¬æ¬¡è¯¯å·® 1:ä¸Šæ¬¡è¯¯å·®
 
-    float P;            //±ÈÀıÏî
-    float I;            //»ı·ÖÏî
-    float D;            //Î¢·ÖÏî
+    float P;            //æ¯”ä¾‹é¡¹
+    float I;            //ç§¯åˆ†é¡¹
+    float D;            //å¾®åˆ†é¡¹
 
-    float CircleResolution; //Î»ÖÃ»·´æÔÚ½Ç¶ÈÁ¿¹ıÁãµãÎÊÌâÊ± ½Ç¶ÈÒ»È¦Ëù¶ÔÓ¦µÄÊıÖµ´óĞ¡
+    float CircleResolution; //ä½ç½®ç¯å­˜åœ¨è§’åº¦é‡è¿‡é›¶ç‚¹é—®é¢˜æ—¶ è§’åº¦ä¸€åœˆæ‰€å¯¹åº”çš„æ•°å€¼å¤§å°
 
     float MaxError;
     float MaxOut;

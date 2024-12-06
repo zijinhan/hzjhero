@@ -1,13 +1,13 @@
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
- * @brief       »úÆ÷ÈËÒ£¿ØÈÎÎñ
- * @authors     ±±¹¤´óPIPÕ½¶Ó ·®¿¤½İ
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
+ * @brief       æœºå™¨äººé¥æ§ä»»åŠ¡
+ * @authors     åŒ—å·¥å¤§PIPæˆ˜é˜Ÿ æ¨Šéƒ¡æ·
  * @version     v1.0
  * @date        2024-10-14
- * @details     ²ÉÓÃÍ³Ò»µÄ¸üĞÂÆµÂÊ Í³Ò»ÁË²»Í¬½ÓÊÕ»úµÄ²»Í¬»Ø´«ÆµÂÊ
- *              ÊµÏÖÁËÕû³µÊ¹ÄÜºÍÊ§ÄÜµÄ¹éÒ»»¯
- *              ÊµÏÖÁË²»Í¬¿ØÖÆÄ£Ê½µÄÊä³öÁ¿µÄÍ³Ò»
- *              ÊµÏÖÁË¿ØÖÆÁ¿µ¥Î»µÄÍ³Ò»
+ * @details     é‡‡ç”¨ç»Ÿä¸€çš„æ›´æ–°é¢‘ç‡ ç»Ÿä¸€äº†ä¸åŒæ¥æ”¶æœºçš„ä¸åŒå›ä¼ é¢‘ç‡
+ *              å®ç°äº†æ•´è½¦ä½¿èƒ½å’Œå¤±èƒ½çš„å½’ä¸€åŒ–
+ *              å®ç°äº†ä¸åŒæ§åˆ¶æ¨¡å¼çš„è¾“å‡ºé‡çš„ç»Ÿä¸€
+ *              å®ç°äº†æ§åˆ¶é‡å•ä½çš„ç»Ÿä¸€
  */
 
 #include "header.h"
@@ -29,12 +29,20 @@ void ControllerTask(void const* argument)
     RC_VTM_Init();
 
     Controller.isEnable = RESET;
-    Controller.ErrorFlag = 0;
+    Daemon.ErrorFlag = 0;
     Controller.isSpinMode = RESET;
-    Controller.Move.FB = 0;
-    Controller.Move.LR = 0;
+    Controller.FrictionOn = RESET;
+    Controller.ShootingOn = RESET;
+    Controller.AimingOn = RESET;
+    Controller.Move.FB.Set = 0;
+    Controller.Move.LR.Set = 0;
+    Controller.Move.FB.Real = 0;
+    Controller.Move.LR.Real = 0;
     Controller.View.Pitch = 0;
     Controller.View.Yaw = 0;
+
+    Key_Init(&Controller.PadS1.Up, 0);
+    Key_Init(&Controller.PadS1.Down, 0);
 
     while (1)
     {
@@ -42,28 +50,31 @@ void ControllerTask(void const* argument)
 
         uint32_t NowTick = HAL_GetTick();
 
-        if ((RC_DBUS.Pad.S2 == 1 || RC_DBUS.Pad.S2 == 2) && //S2²¦¸Ë²»ÔÚÖĞÎ»
-            (NowTick - RC_DBUS.LastOnlineTick < 100) &&     //DBUSÔÚÏß
-            !Controller.ErrorFlag)                          //µ×ÅÌºÍÔÆÌ¨¾ùÎŞ´íÎó±ê¼Ç
+        if ((RC_DBUS.Pad.S2 == 1 || RC_DBUS.Pad.S2 == 2) && //S2æ‹¨æ†ä¸åœ¨ä¸­ä½
+            (NowTick - RC_DBUS.LastOnlineTick < 100) &&     //DBUSåœ¨çº¿
+            !Daemon.ErrorFlag)                          //åº•ç›˜å’Œäº‘å°å‡æ— é”™è¯¯æ ‡è®°
             Controller.isEnable = SET;
         else
             Controller.isEnable = RESET;
 
         switch (RC_DBUS.Pad.S2)
         {
-        case RC_DBUS_S2_PAD_CTRL:       //ÉÏ
+        case RC_DBUS_S2_PAD_CTRL:       //ä¸Š
             Controller_Pad();
             break;
-        case RC_DBUS_S2_COMPUTER_CTRL:  //ÖĞ
+        case RC_DBUS_S2_COMPUTER_CTRL:  //ä¸­
             Controller_MouseKeyboard();
             break;
-        case RC_DBUS_S2_DISABLE_CTRL:   //ÏÂ
+        case RC_DBUS_S2_DISABLE_CTRL:   //ä¸‹
         default:
-            Controller.Move.FB = 0;
-            Controller.Move.LR = 0;
+            Controller.Move.FB.Set = 0;
+            Controller.Move.LR.Set = 0;
             Controller.View.Pitch = 0;
             Controller.View.Yaw = Inertial.Yaw;
             Controller.isSpinMode = RESET;
+            Controller.FrictionOn = RESET;
+            Controller.ShootingOn = RESET;
+            Controller.AimingOn = RESET;
             break;
         }
     }
@@ -71,22 +82,74 @@ void ControllerTask(void const* argument)
 
 void Controller_Pad(void)
 {
-    Controller.Move.FB = (RC_DBUS.Pad.CH1 - 1024) / 660.f * CHASSIS_SPEED;  // m/s
-    Controller.Move.LR = -(RC_DBUS.Pad.CH0 - 1024) / 660.f * CHASSIS_SPEED;
+    Controller.Move.FB.Set = (RC_DBUS.Pad.CH1 - 1024) / 660.f * CHASSIS_SPEED;  // m/s
+    Controller.Move.LR.Set = -(RC_DBUS.Pad.CH0 - 1024) / 660.f * CHASSIS_SPEED;
 
-    Controller.View.Yaw += -(RC_DBUS.Pad.CH2 - 1024) / 660.f * YAW_SENSITY_PAD * (CONTROLLER_TASK_UPDATE_TICK / 1000.f);
-    Controller.View.Pitch =
-        PITCH_INIT_DEGREE +
-        (((RC_DBUS.Pad.CH3 - 1024) > 0) ?
-            ((RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MAX_DEGREE) :
-            (-(RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MIN_DEGREE));
+    if (!Controller.AimingOn)
+    {
+        Controller.View.Yaw += -(RC_DBUS.Pad.CH2 - 1024) / 660.f * YAW_SENSITY_PAD * (CONTROLLER_TASK_UPDATE_TICK / 1000.f);
+        Controller.View.Pitch =
+            PITCH_INIT_DEGREE +
+            (((RC_DBUS.Pad.CH3 - 1024) > 0) ?
+                ((RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MAX_DEGREE) :
+                (-(RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MIN_DEGREE));
+    }
 
-    Controller.isSpinMode = (RC_DBUS.Pad.CH4 - 1024) > 1600 ? SET : RESET;
+    Controller.isSpinMode = ((int)RC_DBUS.Pad.CH4 - 1024) > 500;
+    Controller.AimingOn = ((int)RC_DBUS.Pad.CH4 - 1024) < -500;
+
+    Controller.PadS1.Up.Value = RC_DBUS.Pad.S1 == 1;
+    if (Key_Update(&Controller.PadS1.Up) == KEY_LONG_PRESS)
+        Controller.FrictionOn = !Controller.FrictionOn;
+
+    Controller.PadS1.Down.Value = RC_DBUS.Pad.S1 == 2;
+    if (Key_Update(&Controller.PadS1.Down) == KEY_PRESSED && Controller.FrictionOn == SET)
+        Controller.ShootingOn = SET;
+    else
+        Controller.ShootingOn = RESET;
 }
 
 void Controller_MouseKeyboard(void)
 {
     Controller.View.Yaw += -Mouse.X * YAW_SENSITY_MOUSE;
-    if (Gimbal.MotorPitch.Position.Real <= PITCH_MAX_ENCODER && Gimbal.MotorPitch.Position.Real >= PITCH_MIN_ENCODER)
+    if (Gimbal.Pitch.Motor.Position.Real <= PITCH_MAX_ENCODER && Gimbal.Pitch.Motor.Position.Real >= PITCH_MIN_ENCODER)
         Controller.View.Pitch += -Mouse.Y * PITCH_SENSITY_MOUSE;
+
+    if (Key_Update(&Mouse.R) == KEY_PRESSED)
+        Controller.AimingOn = SET;
+    else
+        Controller.AimingOn = RESET;
+
+    float MoveFB = 0, MoveLR = 0;
+    if (Key_Update(&Keyboard.W) == KEY_PRESSED)
+        MoveFB += CHASSIS_SPEED * 0.5f;
+    if (Key_Update(&Keyboard.S) == KEY_PRESSED)
+        MoveFB += -CHASSIS_SPEED * 0.5f;
+    if (Key_Update(&Keyboard.A) == KEY_PRESSED)
+        MoveLR += CHASSIS_SPEED * 0.5f;
+    if (Key_Update(&Keyboard.D) == KEY_PRESSED)
+        MoveLR += -CHASSIS_SPEED * 0.5f;
+    if (MoveFB != 0 && MoveLR != 0)
+    {
+        MoveFB /= SQRT2;
+        MoveLR /= SQRT2;
+    }
+    if (Key_Update(&Keyboard.Shift) == KEY_PRESSED)
+    {
+        MoveFB *= 2;
+        MoveLR *= 2;
+    }
+    Controller.Move.FB.Set = MoveFB;
+    Controller.Move.LR.Set = MoveLR;
+
+    if (Key_Update(&Keyboard.F) == KEY_LONG_PRESS)
+        Controller.FrictionOn = !Controller.FrictionOn;
+
+    if (Key_Update(&Mouse.L) == KEY_PRESSED && Controller.FrictionOn == SET)
+        Controller.ShootingOn = SET;
+    else
+        Controller.ShootingOn = RESET;
+
+    if (Key_Update(&Keyboard.G) == KEY_LONG_PRESS)
+        Controller.isSpinMode = !Controller.isSpinMode;
 }

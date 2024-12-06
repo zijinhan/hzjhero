@@ -1,17 +1,15 @@
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
- * @brief       µ÷ÊÔÈÎÎñ
- * @authors     ±±¹¤´óPIPÕ½¶Ó ·®¿¤½İ
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
+ * @brief       è°ƒè¯•ä»»åŠ¡
+ * @authors     åŒ—å·¥å¤§PIPæˆ˜é˜Ÿ æ¨Šéƒ¡æ·
  * @version     v1.0
  * @date        2024-10-14
- * @details     ·¢ËÍÊı¾İ¹©ÉÏÎ»»ú»æÖÆÇúÏß
+ * @details     å‘é€æ•°æ®ä¾›ä¸Šä½æœºç»˜åˆ¶æ›²çº¿
  */
 
 #include "header.h"
 
 #define DEBUG_TASK_UPDATE_TICK 10
-
-float* DebugValueList[6];
 
 struct
 {
@@ -25,26 +23,20 @@ void DebugTask(void const* argument)
     uint32_t PreviousWakeTime = osKernelSysTick();
 
     DebugData.Head = 0x55AA55AA;
-    DebugValueList[0] = &Controller.View.Pitch;
-    DebugValueList[1] = &Inertial.Pitch;
-    DebugValueList[2] = &Gimbal.PitchPositionPID.Output;
-    DebugValueList[3] = &Inertial.Gyro[AX];
-    DebugValueList[4] = &Gimbal.PitchSpeedPID.Output;
-    DebugValueList[5] = NULL;
     DebugData.Tail = 0xAA55AA55;
 
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
 
-        for (int i = 0; i < 6; i++)
-        {
-            if (DebugValueList[i] != NULL)
-                DebugData.Value[i] = *(DebugValueList[i]);
-            else
-                DebugData.Value[i] = 0;
-        }    
+        DebugData.Value[0] = Controller.Move.FB.Real;
+        DebugData.Value[1] = Controller.Move.LR.Real;
+        DebugData.Value[2] = FusionINS.Robot.Speed.FB;
+        DebugData.Value[3] = FusionINS.Robot.Speed.LR;
+        DebugData.Value[4] = -Inertial.GyroLPF[AZ].Output * Controller.Move.FB.Real;
+        DebugData.Value[5] = powf(Inertial.GyroLPF[AZ].Output, 2) * GIMBAL_BOARD_OFFSET_X;
 
         HAL_UART_Transmit_DMA(&huart6, (uint8_t*)&DebugData, sizeof(DebugData));
+        // CDC_Transmit_FS((uint8_t*)&DebugData, sizeof(DebugData));
     }
 }

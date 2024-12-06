@@ -1,21 +1,21 @@
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
- * @brief       Í¨ÓÃµç»ú½Ó¿Ú
- * @authors     ±±¹¤´óPIPÕ½¶Ó ·®¿¤½Ý
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
+ * @brief       é€šç”¨ç”µæœºæŽ¥å£
+ * @authors     åŒ—å·¥å¤§PIPæˆ˜é˜Ÿ æ¨Šéƒ¡æ·
  * @version     v1.0
  * @date        2024-10-14
- * @details     Í³Ò»ÁË²»Í¬µç»ú Ìá¹©²»Í¬µç»úµÄÍ¨ÓÃÎ¬»¤º¯Êý
+ * @details     ç»Ÿä¸€äº†ä¸åŒç”µæœº æä¾›ä¸åŒç”µæœºçš„é€šç”¨ç»´æŠ¤å‡½æ•°
  */
 
 #include "header.h"
 
-/// @brief Èç¹ûÓÐ¼ÆËãÊä³öÖá×ÜÐý×ª½Ç¶ÈµÄÐèÇó ÔòÔÚÃ¿´Îµç»ú¸üÐÂÊ±µ÷ÓÃ´Ëº¯ÊýÀ´½â¾íÈÆ
-/// @param motor µç»ú
+ /// @brief å¦‚æžœæœ‰è®¡ç®—è¾“å‡ºè½´æ€»æ—‹è½¬è§’åº¦çš„éœ€æ±‚ åˆ™åœ¨æ¯æ¬¡ç”µæœºæ›´æ–°æ—¶è°ƒç”¨æ­¤å‡½æ•°æ¥è§£å·ç»•
+ /// @param motor ç”µæœº
 void Motor_UpdateUnwrap(Motor_t* motor)
 {
     int DeltaAngle = motor->Position.Real - motor->Position.PrevReal;
 
-    //¹ýÁãµãÊ±¼ÆËãÁÓ»¡
+    //è¿‡é›¶ç‚¹æ—¶è®¡ç®—åŠ£å¼§
     float HalfCircle = motor->EncoderResolution / 2;
     if (DeltaAngle > HalfCircle)
         DeltaAngle -= motor->EncoderResolution;
@@ -23,30 +23,30 @@ void Motor_UpdateUnwrap(Motor_t* motor)
         DeltaAngle += motor->EncoderResolution;
 
     motor->Position.Unwraped += DeltaAngle;
-    motor->Position.UnwrapedAfterGear = (float)motor->Position.Unwraped / (float)motor->EncoderResolution / motor->GearRatio * 360.f;
+    motor->Position.UnwrapedAfterGear.Real = (float)motor->Position.Unwraped / (float)motor->EncoderResolution / motor->GearRatio * 360.f;
     motor->Position.PrevReal = motor->Position.Real;
 }
 
-/// @brief Í¨¹ý±àÂëÆ÷·Ö±æÂÊºÍ±àÂëÆ÷Öµ¼ÆËãµç»ú×ª×Ó½Ç¶È
-/// @param motor µç»ú
+/// @brief é€šè¿‡ç¼–ç å™¨åˆ†è¾¨çŽ‡å’Œç¼–ç å™¨å€¼è®¡ç®—ç”µæœºè½¬å­è§’åº¦
+/// @param motor ç”µæœº
 float Motor_GetPositionDegree(Motor_t* motor)
 {
     return motor->Position.Real * 360.f / motor->EncoderResolution;
 }
 
-/// @brief ½«µç»úËÙ¶È»·PID¼ÆËã¼¯³Éµ½Ò»Æð
-/// @param motor    µç»ú
-/// @param speedPID Î¬»¤¸Ãµç»úËÙ¶È»·µÄPID½á¹¹Ìå
+/// @brief å°†ç”µæœºé€Ÿåº¦çŽ¯PIDè®¡ç®—é›†æˆåˆ°ä¸€èµ·
+/// @param motor    ç”µæœº
+/// @param speedPID ç»´æŠ¤è¯¥ç”µæœºé€Ÿåº¦çŽ¯çš„PIDç»“æž„ä½“
 void Motor_SpeedPID_Calc(Motor_t* motor, PID_t* speedPID)
 {
     PID_Calc(speedPID, motor->Speed.Real, motor->Speed.Set);
     motor->Current.Set = speedPID->Output;
 }
 
-/// @brief ½«µç»úÎ»ÖÃË«»·PID¼ÆËã¼¯³Éµ½Ò»Æð
-/// @param motor        µç»ú
-/// @param positionPID  Î¬»¤¸Ãµç»úÎ»ÖÃ»·µÄPID½á¹¹Ìå
-/// @param speedPID     Î¬»¤¸Ãµç»úËÙ¶È»·µÄPID½á¹¹Ìå
+/// @brief å°†ç”µæœºä½ç½®åŒçŽ¯PIDè®¡ç®—é›†æˆåˆ°ä¸€èµ·
+/// @param motor        ç”µæœº
+/// @param positionPID  ç»´æŠ¤è¯¥ç”µæœºä½ç½®çŽ¯çš„PIDç»“æž„ä½“
+/// @param speedPID     ç»´æŠ¤è¯¥ç”µæœºé€Ÿåº¦çŽ¯çš„PIDç»“æž„ä½“
 void Motor_PositionPID_Calc(Motor_t* motor, PID_t* positionPID, PID_t* speedPID)
 {
     PID_AngleCalc(positionPID, motor->Position.Real, motor->Position.Set);
@@ -54,13 +54,14 @@ void Motor_PositionPID_Calc(Motor_t* motor, PID_t* positionPID, PID_t* speedPID)
     motor->Current.Set = speedPID->Output;
 }
 
-/// @brief ½«µç»úÎ»ÖÃË«»·PID¼ÆËã¼¯³Éµ½Ò»Æð (¿ØÖÆÊä³öÖá×ÜÐý×ª½Ç¶È)
-/// @param motor        µç»ú
-/// @param positionPID  Î¬»¤¸Ãµç»úÎ»ÖÃ»·µÄPID½á¹¹Ìå
-/// @param speedPID     Î¬»¤¸Ãµç»úËÙ¶È»·µÄPID½á¹¹Ìå
-void Motor_UnwrapedPositionPID_Calc(Motor_t* motor, PID_t* positionPID, PID_t* speedPID)
+/// @brief å°†ç”µæœºä½ç½®åŒçŽ¯PIDè®¡ç®—é›†æˆåˆ°ä¸€èµ· (æŽ§åˆ¶è¾“å‡ºè½´æ€»æ—‹è½¬è§’åº¦)
+/// @param motor        ç”µæœº
+/// @param positionPID  ç»´æŠ¤è¯¥ç”µæœºä½ç½®çŽ¯çš„PIDç»“æž„ä½“
+/// @param speedPID     ç»´æŠ¤è¯¥ç”µæœºé€Ÿåº¦çŽ¯çš„PIDç»“æž„ä½“
+void Motor_UnwrapedAfterGearPositionPID_Calc(Motor_t* motor, PID_t* positionPID, PID_t* speedPID)
 {
-    PID_Calc(positionPID, motor->Position.Unwraped, motor->Position.Set);
+    PID_Calc(positionPID, motor->Position.UnwrapedAfterGear.Real, motor->Position.UnwrapedAfterGear.Set);
+    motor->Speed.Set = positionPID->Output;
     PID_Calc(speedPID, motor->Speed.Real, motor->Speed.Set);
     motor->Current.Set = speedPID->Output;
 }

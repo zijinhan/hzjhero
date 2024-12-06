@@ -2,7 +2,7 @@
 #define _BOARD_COMM_TASK_H_
 
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
  */
 
 #include "stdint.h"
@@ -10,11 +10,12 @@
 
 typedef struct
 {
-    int ID;     //±¨ÎÄID
-    int DLC;    //Êı¾İ³¤¶È
-    uint8_t Data[8];    //Êı¾İ
+    int ID;     //æŠ¥æ–‡ID
+    int DLC;    //æ•°æ®é•¿åº¦
+    uint8_t Data[8];    //æ•°æ®
 } BoardCommCanMail_t;
 
+void BoardComm_Init(void);
 void BoardCommTask(void const* argument);
 
 extern osMailQId BoardCommTxMailQueue;

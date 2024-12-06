@@ -2,7 +2,7 @@
 #define _RC_VTM_H_
 
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
  */
 
 #include "stm32f4xx_hal.h"
@@ -14,7 +14,7 @@ typedef struct
     {
         int X;
         int Y;
-        int Z;  //Êó±ê¹öÂÖ Ê®·Ö²»ÁéÃô
+        int Z;  //é¼ æ ‡æ»šè½® ååˆ†ä¸çµæ•
         int L;
         int R;
     } Mouse;

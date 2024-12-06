@@ -1,10 +1,10 @@
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
- * @brief       ÉÏÏÂ°åÍ¨ĞÅÈÎÎñ
- * @authors     ±±¹¤´óPIPÕ½¶Ó ·®¿¤½İ
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
+ * @brief       ä¸Šä¸‹æ¿é€šä¿¡ä»»åŠ¡
+ * @authors     åŒ—å·¥å¤§PIPæˆ˜é˜Ÿ æ¨Šéƒ¡æ·
  * @version     v1.0
  * @date        2024-10-14
- * @details     ²ÉÓÃRTOSµÄÓÊÏä»úÖÆ À©Õ¹ÁËCANÍâÉèÔ­±¾Ö»ÓĞ3¸öµÄÓ²¼ş·¢ËÍ»º³åÇø
+ * @details     é‡‡ç”¨RTOSçš„é‚®ç®±æœºåˆ¶ æ‰©å±•äº†CANå¤–è®¾åŸæœ¬åªæœ‰3ä¸ªçš„ç¡¬ä»¶å‘é€ç¼“å†²åŒº
  */
 
 #include "header.h"
@@ -12,7 +12,7 @@
 osMailQId BoardCommTxMailQueue = NULL;
 osMailQDef(BoardCommTx, 8, BoardCommCanMail_t);
 
-/// @brief CANµÄ·¢ËÍÓÊÏäÖ»ÓĞÈı¸ö»º³å ÔÚÕâ¸öÈÎÎñÖĞÍ¨¹ıÏûÏ¢¶ÓÁĞµÄ·½Ê½Ôö¼ÓÒ»¸öÍâ²¿»º³å
+/// @brief CANçš„å‘é€é‚®ç®±åªæœ‰ä¸‰ä¸ªç¼“å†² åœ¨è¿™ä¸ªä»»åŠ¡ä¸­é€šè¿‡æ¶ˆæ¯é˜Ÿåˆ—çš„æ–¹å¼å¢åŠ ä¸€ä¸ªå¤–éƒ¨ç¼“å†²
 ///        COMM. -> communication
 /// @param argument 
 void BoardCommTask(void const* argument)
@@ -24,7 +24,7 @@ void BoardCommTask(void const* argument)
         osEvent MailEvent;
         BoardCommCanMail_t* TxMail;
 
-        MailEvent = osMailGet(BoardCommTxMailQueue, osWaitForever);    //Èç¹û¶ÓÁĞÎª¿Õ Ôòµ÷ÓÃ´Ëº¯ÊıµÄÈÎÎñ½«±»¹ÒÆğ Ö±µ½¶ÓÁĞÖĞÓĞÏûÏ¢¿ÉÓÃ
+        MailEvent = osMailGet(BoardCommTxMailQueue, osWaitForever);    //å¦‚æœé˜Ÿåˆ—ä¸ºç©º åˆ™è°ƒç”¨æ­¤å‡½æ•°çš„ä»»åŠ¡å°†è¢«æŒ‚èµ· ç›´åˆ°é˜Ÿåˆ—ä¸­æœ‰æ¶ˆæ¯å¯ç”¨
         TxMail = (BoardCommCanMail_t*)MailEvent.value.p;
 
         CAN_TxHeaderTypeDef TxMessage = { 0 };

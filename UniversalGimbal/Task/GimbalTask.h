@@ -2,7 +2,7 @@
 #define _GIMBAL_TASK_H_
 
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
  */
 
 #include "stdint.h"
@@ -17,13 +17,19 @@
 
 typedef struct
 {
-    DM4310_t MotorPitch;
-    PID_t PitchPositionPID;
-    PID_t PitchSpeedPID;
-    PID_t PitchConstrainPID;
-
-    PID_t YawPositionPID;
-    PID_t YawSpeedPID;
+    struct
+    {
+        DM4310_t Motor;
+        PID_t PositionPID;
+        PID_t SpeedPID;
+        PID_t ConstrainPID;
+    } Pitch;
+    
+    struct
+    {
+        PID_t PositionPID;
+        PID_t SpeedPID;
+    } Yaw;
 } Gimbal_t;
 
 void GimbalTask(void const* argument);

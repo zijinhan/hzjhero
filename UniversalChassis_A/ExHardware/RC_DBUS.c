@@ -1,10 +1,10 @@
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
- * @brief       DT7 DBUS½ÓÊÕ
- * @authors     ±±¹¤´óPIPÕ½¶Ó ·®¿¤½Ý
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
+ * @brief       DT7 DBUSæŽ¥æ”¶
+ * @authors     åŒ—å·¥å¤§PIPæˆ˜é˜Ÿ æ¨Šéƒ¡æ·
  * @version     v1.0
  * @date        2024-10-14
- * @details     ÒÔºóÓÐÐÂÒ£¿ØÆ÷µÄ»° Ó¦¸ÃÔÙ½øÒ»²½×ö·â×° ¼Ì³ÐÕâ¸öÀàÐÍ
+ * @details     ä»¥åŽæœ‰æ–°é¥æŽ§å™¨çš„è¯ åº”è¯¥å†è¿›ä¸€æ­¥åšå°è£… ç»§æ‰¿è¿™ä¸ªç±»åž‹
  */
 
 #include "header.h"
@@ -56,7 +56,8 @@ void RC_DBUS_RxCallback(void)
     uint32_t NowTick = HAL_GetTick();
     RC_DBUS.LastOnlineTick = NowTick;
 
-    if (NowTick - RC_VTM.LastOnlineTick > 100)
+    if (NowTick - RC_VTM.LastOnlineTick > 100 &&
+        NowTick - RC_Vision.LastOnlineTick > 100)
     {
         Mouse.X = RC_DBUS.Mouse.X;
         Mouse.Y = RC_DBUS.Mouse.Y;

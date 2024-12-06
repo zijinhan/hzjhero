@@ -2,7 +2,7 @@
 #define _CHASSIS_TASK_H_
 
 /**
- * @attention   ≤…”√GB2312◊÷∑˚ºØ±‡¬Î
+ * @attention   ÈááÁî®UTF-8Â≠óÁ¨¶ÈõÜÁºñÁ†Å
  */
 
 #include "stdint.h"
@@ -11,21 +11,36 @@
 #include "UniversalPID.h"
 #include "DjiMotor.h"
 
-#define CM_FL 0 //Chassis Motor Front Left
-#define CM_FR 1 //Chassis Motor Front Right
-#define CM_RL 2 //Chassis Motor Rear Left
-#define CM_RR 3 //Chassis Motor Rear Right
+#define WHEEL_FL 0 //Wheel Front Left
+#define WHEEL_FR 1 //Wheel Front Right
+#define WHEEL_RL 2 //Wheel Rear Left
+#define WHEEL_RR 3 //Wheel Rear Right
 
 typedef struct
 {
-    M3508_t Motor[4];
-    PID_t MotorSpeedPID[4];
-
     struct
     {
-        int FB;
-        int LR;
-        int CCW_CW; //Counter clockwise  Clockwise
+        M3508_t Motor;
+        PID_t SpeedPID;
+    } Wheel[4];
+    
+    struct
+    {
+        struct
+        {
+            int Set;
+            int Real;
+        } FB;
+        struct
+        {
+            int Set;
+            int Real;
+        } LR;
+        struct
+        {
+            int Set;
+            int Real;
+        } CCW_CW;   //Counter clockwise  Clockwise
     } Move; // RPM
 
     PID_t FollowPID;

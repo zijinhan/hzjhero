@@ -1,7 +1,7 @@
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
- * @brief       RMÍ¼´«Á´Â·¿ØÖÆÆ÷(VTM) ½ÓÊÕº¯Êı
- * @authors     ±±¹¤´óPIPÕ½¶Ó ·®¿¤½İ
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
+ * @brief       RMå›¾ä¼ é“¾è·¯æ§åˆ¶å™¨(VTM) æ¥æ”¶å‡½æ•°
+ * @authors     åŒ—å·¥å¤§PIPæˆ˜é˜Ÿ æ¨Šéƒ¡æ·
  * @version     v1.0
  * @date        2024-10-14
  * @details     

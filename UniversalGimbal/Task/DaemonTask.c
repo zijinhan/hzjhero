@@ -1,38 +1,65 @@
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
- * @brief       ÊØ»¤½ø³ÌÈÎÎñ
- * @authors     ±±¹¤´óPIPÕ½¶Ó ·®¿¤½Ý
- * @version     v1.0
- * @date        2024-10-14
- * @details     ÒÔ½ÏµÍÆµÂÊ¼à¿Ø»úÆ÷ÈËÔËÐÐ×´Ì¬
- *              ³öÏÖÒâÁÏÖ®ÍâµÄÇé¿öÊ±ÖØÆô»úÆ÷ÈË
- *              ÊµÊ±¸üÐÂÉÏÏÂ°åµÄErrorFlag
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
+ * @brief       å®ˆæŠ¤è¿›ç¨‹ä»»åŠ¡
+ * @authors     åŒ—å·¥å¤§PIPæˆ˜é˜Ÿ æ¨Šéƒ¡æ·
+ * @version     v1.1
+ * @date        2024-10-25
+ * @details     ä»¥è¾ƒä½Žé¢‘çŽ‡ç›‘æŽ§æœºå™¨äººè¿è¡ŒçŠ¶æ€
+ *              å‡ºçŽ°æ„æ–™ä¹‹å¤–çš„æƒ…å†µæ—¶é‡å¯æœºå™¨äºº
+ *              å®žæ—¶æ›´æ–°ä¸Šä¸‹æ¿çš„ErrorFlag
+ *              è®¡ç®—CPUå ç”¨çŽ‡
  */
 
 #include "header.h"
+
+Daemon_t Daemon;
+
+volatile int IdleCounter = 0;
+
+void IdleTask(void const* argument)
+{
+    HAL_TIM_Base_Start(&htim7); //1MHzè®¡æ•°
+
+    while (1)
+    {
+        //è®°å½•ç©ºé—²çš„å¾®ç§’æ•°
+        int CounterVal = __HAL_TIM_GetCounter(&htim7);
+        while (CounterVal == __HAL_TIM_GetCounter(&htim7));
+        IdleCounter++;
+    }
+}
 
 void DaemonTask(void const* argument)
 {
     uint32_t PreviousWakeTime = osKernelSysTick();
 
+    Daemon.ErrorFlag = 0;
+    Daemon.CpuUsage = 0;
+
+    //USBåˆå§‹åŒ–
+    MX_USB_DEVICE_Init();
+
+    //åˆ›å»ºä¸€ä¸ªç©ºé—²ä»»åŠ¡ç”¨äºŽç»Ÿè®¡CPUå ç”¨çŽ‡
+    osThreadDef(Idle, IdleTask, osPriorityIdle, 0, 128);
+    osThreadCreate(osThread(Idle), NULL);
+
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, 100);
 
-        uint32_t NowTick = HAL_GetTick();
-        
-        ChassisBoard_SendError();   //½«µ×ÅÌ´íÎó±êÖ¾Í¬²½µ½ÔÆÌ¨
+        Daemon.CpuUsage = 100.f - (IdleCounter / 1000000.f / 0.1f * 100.f);  //1000000æ˜¯å®šæ—¶å™¨é¢‘çŽ‡ 0.1æ˜¯ç»Ÿè®¡å‘¨æœŸ 100æ˜¯ç™¾åˆ†æ¯”
+        IdleCounter = 0;
 
-        //Ò£¿ØÆ÷µôÏß³¬¹ý1Ãë ÇÒÎ´´¦ÓÚµçÄÔ¿ØÖÆÄ£Ê½»òÍ¼´«Á´Â·Ò²µôÏßÊ± ÖØÆô³ÌÐò
+        uint32_t NowTick = HAL_GetTick();
+
+        ChassisBoard_SendError();   //å°†åº•ç›˜é”™è¯¯æ ‡å¿—åŒæ­¥åˆ°äº‘å°
+
+        //é¥æŽ§å™¨æŽ‰çº¿è¶…è¿‡1ç§’ ä¸”æœªå¤„äºŽç”µè„‘æŽ§åˆ¶æ¨¡å¼æˆ–å›¾ä¼ é“¾è·¯ä¹ŸæŽ‰çº¿æ—¶ é‡å¯ç¨‹åº
         if (NowTick - RC_DBUS.LastOnlineTick > 1000)
             if (RC_DBUS.Pad.S2 != RC_DBUS_S2_COMPUTER_CTRL || NowTick - RC_VTM.LastOnlineTick > 100)
                 HAL_NVIC_SystemReset();
 
         if (RC_DBUS.Pad.CH0 < 364 || RC_DBUS.Pad.CH0 > 1684 || RC_DBUS.Pad.CH1 < 364 || RC_DBUS.Pad.CH1 > 1684)
             HAL_NVIC_SystemReset();
-
-        //ÔÆÌ¨µôÏß³¬¹ý0.5ÃëÖØÆô³ÌÐò
-//        if (NowTick - Chassis.LastOnlineTick > 500)
-//            HAL_NVIC_SystemReset();
     }
 }
