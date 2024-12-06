@@ -1,11 +1,11 @@
-//ÏµÍ³
+//ç³»ç»Ÿ
 #include "stm32f4xx_hal.h"
 #include "stdint.h"
 #include "math.h"
 #include "cmsis_os.h"
 #include "arm_math.h"
 
-//ºê
+//å®
 #include "RobotConfig.h"
 #ifndef PI
 #define PI 3.14159265358979f
@@ -20,35 +20,42 @@
 #define FLOAT_MAX_VAL 3.4028234663852886e+38
 #endif
 
-#define IMU_CALI_DATA_FLASH_ADDR (0x08000000 + (1024 * 1024) - 2048)    //1M Flash¿Õ¼äÖĞµÄ×îºóÒ»Ò³
-#define IMU_CALI_TIMESTAMP 2410122331u  //½«´ËÊı¸ÄÎªÁíÒ»¸öÖµ¼´¿É´¥·¢Ò»´ÎÍÓÂİÒÇĞ£×¼ ´Ë´¦¿ÉÒÔ½«ÆäÉèÖÃÎªÊ±¼ä´Á ×¢Òâ¸ÃÖµÒªÂú×ã32Î»¿í¶È
-#define IMU_HEATER_TEMP_SET 50  //ÉãÊÏ¶È »áÓÅÏÈÊ¹ÓÃ´ÓFlashÖĞ¶ÁÈ¡µ½µÄÊıÖµ ½öĞŞ¸Ä´Ë´¦ÎŞĞ§ ¸ÃÖµÔÚĞ£×¼ºó±»Ğ´ÈëFlash
+#define IMU_CALI_DATA_FLASH_ADDR (0x08000000 + (1024 * 1024) - 2048)    //1M Flashç©ºé—´ä¸­çš„æœ€åä¸€é¡µ
+#define IMU_CALI_TIMESTAMP 2410122331u  //å°†æ­¤æ•°æ”¹ä¸ºå¦ä¸€ä¸ªå€¼å³å¯è§¦å‘ä¸€æ¬¡é™€èºä»ªæ ¡å‡† æ­¤å¤„å¯ä»¥å°†å…¶è®¾ç½®ä¸ºæ—¶é—´æˆ³ æ³¨æ„è¯¥å€¼è¦æ»¡è¶³32ä½å®½åº¦
+#define IMU_HEATER_TEMP_SET 50  //æ‘„æ°åº¦ ä¼šä¼˜å…ˆä½¿ç”¨ä»Flashä¸­è¯»å–åˆ°çš„æ•°å€¼ ä»…ä¿®æ”¹æ­¤å¤„æ— æ•ˆ è¯¥å€¼åœ¨æ ¡å‡†åè¢«å†™å…¥Flash
 
-//Íâ²¿Ó²¼ş
+//å¤–éƒ¨ç¡¬ä»¶
 #include "RC_DBUS.h"
 #include "RC_VTM.h"
 #include "Gimbal.h"
 #include "UniversalMotor.h"
 #include "DjiMotor.h"
 #include "DM4310.h"
+#include "RC_Vision.h"
+#include "SuperCap.h"
 #include "bsp_imu.h"
 
-//ÍâÉè
+//å¤–ç¡¬è®¾
 #include "usart.h"
 #include "can.h"
 #include "tim.h"
 #include "spi.h"
+//#include "usb_device.h"
+//#include "usbd_cdc_if.h"
 
-////Èí¼ş
+//è½¯ä»¶
 #include "Universal.h"
 #include "UniversalPID.h"
+#include "UniversalFilter.h"
 #include "MouseKeyboard.h"
 #include "QuaternionEKF.h"
+#include "FusionINS.h"
 
-//ÈÎÎñ
+//ä»»åŠ¡
 #include "DaemonTask.h"
 #include "ControllerTask.h"
 #include "InertialTask.h"
 #include "DebugTask.h"
 #include "BoardCommTask.h"
 #include "ChassisTask.h"
+#include "PowerControlTask.h"

@@ -63,7 +63,7 @@ osThreadId InertialHandle;
 uint32_t InertialBuffer[ 1024 ];
 osStaticThreadDef_t InertialControlBlock;
 osThreadId DebugHandle;
-uint32_t DebugTaskBuffer[ 256 ];
+uint32_t DebugTaskBuffer[ 128 ];
 osStaticThreadDef_t DebugTaskControlBlock;
 osThreadId ControllerHandle;
 uint32_t ControllerBuffer[ 128 ];
@@ -71,6 +71,9 @@ osStaticThreadDef_t ControllerControlBlock;
 osThreadId BoardCommHandle;
 uint32_t BoardCommBuffer[ 128 ];
 osStaticThreadDef_t BoardCommControlBlock;
+osThreadId FusionINSHandle;
+uint32_t INSBuffer[ 256 ];
+osStaticThreadDef_t INSControlBlock;
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -85,6 +88,7 @@ void InertialTask(void const * argument);
 void DebugTask(void const * argument);
 void ControllerTask(void const * argument);
 void BoardCommTask(void const * argument);
+void FusionInsTask(void const * argument);
 
 extern void MX_USB_DEVICE_Init(void);
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
@@ -153,7 +157,7 @@ void MX_FREERTOS_Init(void) {
   InertialHandle = osThreadCreate(osThread(Inertial), NULL);
 
   /* definition and creation of Debug */
-  osThreadStaticDef(Debug, DebugTask, osPriorityLow, 0, 256, DebugTaskBuffer, &DebugTaskControlBlock);
+  osThreadStaticDef(Debug, DebugTask, osPriorityLow, 0, 128, DebugTaskBuffer, &DebugTaskControlBlock);
   DebugHandle = osThreadCreate(osThread(Debug), NULL);
 
   /* definition and creation of Controller */
@@ -163,6 +167,10 @@ void MX_FREERTOS_Init(void) {
   /* definition and creation of BoardComm */
   osThreadStaticDef(BoardComm, BoardCommTask, osPriorityAboveNormal, 0, 128, BoardCommBuffer, &BoardCommControlBlock);
   BoardCommHandle = osThreadCreate(osThread(BoardComm), NULL);
+
+  /* definition and creation of FusionINS */
+  osThreadStaticDef(FusionINS, FusionInsTask, osPriorityAboveNormal, 0, 256, INSBuffer, &INSControlBlock);
+  FusionINSHandle = osThreadCreate(osThread(FusionINS), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -314,6 +322,24 @@ __weak void BoardCommTask(void const * argument)
     osDelay(1);
   }
   /* USER CODE END BoardCommTask */
+}
+
+/* USER CODE BEGIN Header_FusionInsTask */
+/**
+* @brief Function implementing the FusionINS thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_FusionInsTask */
+__weak void FusionInsTask(void const * argument)
+{
+  /* USER CODE BEGIN FusionInsTask */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END FusionInsTask */
 }
 
 /* Private application code --------------------------------------------------*/

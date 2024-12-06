@@ -71,6 +71,9 @@ osStaticThreadDef_t ControllerControlBlock;
 osThreadId InertialHandle;
 uint32_t InertialBuffer[ 1024 ];
 osStaticThreadDef_t InertialControlBlock;
+osThreadId PowerControlHandle;
+uint32_t SuperCapBuffer[ 128 ];
+osStaticThreadDef_t SuperCapControlBlock;
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -85,6 +88,7 @@ void VisionTask(void const * argument);
 void DebugTask(void const * argument);
 void ControllerTask(void const * argument);
 void InertialTask(void const * argument);
+void PowerControlTaks(void const * argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
@@ -162,6 +166,10 @@ void MX_FREERTOS_Init(void) {
   /* definition and creation of Inertial */
   osThreadStaticDef(Inertial, InertialTask, osPriorityHigh, 0, 1024, InertialBuffer, &InertialControlBlock);
   InertialHandle = osThreadCreate(osThread(Inertial), NULL);
+
+  /* definition and creation of PowerControl */
+  osThreadStaticDef(PowerControl, PowerControlTaks, osPriorityNormal, 0, 128, SuperCapBuffer, &SuperCapControlBlock);
+  PowerControlHandle = osThreadCreate(osThread(PowerControl), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -311,6 +319,24 @@ __weak void InertialTask(void const * argument)
     osDelay(1);
   }
   /* USER CODE END InertialTask */
+}
+
+/* USER CODE BEGIN Header_PowerControlTaks */
+/**
+* @brief Function implementing the PowerControl thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_PowerControlTaks */
+void PowerControlTaks(void const * argument)
+{
+  /* USER CODE BEGIN PowerControlTaks */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END PowerControlTaks */
 }
 
 /* Private application code --------------------------------------------------*/

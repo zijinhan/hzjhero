@@ -36,6 +36,6 @@ void DebugTask(void const* argument)
         DebugData.Value[4] = PowerControl.Cap->OutputVoltage.Real;
         DebugData.Value[5] = SuperCap.OutputVoltage.Real;
 
-        HAL_UART_Transmit_DMA(&huart1, (uint8_t*)&DebugData, sizeof(DebugData));
+        HAL_UART_Transmit_DMA(&huart7, (uint8_t*)&DebugData, sizeof(DebugData));
     }
 }

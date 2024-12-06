@@ -218,44 +218,42 @@ void HAL_CAN_MspDeInit(CAN_HandleTypeDef* canHandle)
 
 void CAN1_UniversalInit(void)
 {
-    //HAL_CAN_Start(&hcan1);
+    HAL_CAN_MspInit(&hcan1);
+    HAL_CAN_Start(&hcan1);
 
-    //ÔÚÎÒÃÇµÄĞèÇóÖĞÎŞĞè¹ıÂË±¨ÎÄ Òò´Ë³õÊ¼»¯Ò»¸öÔÊĞíÒ»ÇĞ±¨ÎÄÍ¨¹ıµÄ¹ıÂËÆ÷
+    //åœ¨æˆ‘ä»¬çš„éœ€æ±‚ä¸­æ— éœ€è¿‡æ»¤æŠ¥æ–‡ å› æ­¤åˆå§‹åŒ–ä¸€ä¸ªå…è®¸ä¸€åˆ‡æŠ¥æ–‡é€šè¿‡çš„è¿‡æ»¤å™¨
     CAN_FilterTypeDef FilterConfig;
-    FilterConfig.FilterBank = 0;                      //¹ıÂËÆ÷×éºÅ
-    FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  //¹ıÂËÄ£Ê½£ºÆÁ±ÎÎ»Ä£Ê½/ÁĞ±íÄ£Ê½
-    FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //¹ıÂËÆ÷Î»¿í£º32Î»
-    FilterConfig.FilterIdHigh = 0x0000;               //32Î»ID
+    FilterConfig.FilterBank = 0;                      //è¿‡æ»¤å™¨ç»„å·
+    FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  //è¿‡æ»¤æ¨¡å¼ï¼šå±è”½ä½æ¨¡å¼/åˆ—è¡¨æ¨¡å¼
+    FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //è¿‡æ»¤å™¨ä½å®½ï¼š32ä½
+    FilterConfig.FilterIdHigh = 0x0000;               //32ä½ID
     FilterConfig.FilterIdLow = 0x0000;
-    FilterConfig.FilterMaskIdHigh = 0x0000;           //32Î»MASK
+    FilterConfig.FilterMaskIdHigh = 0x0000;           //32ä½MASK
     FilterConfig.FilterMaskIdLow = 0x0000;
-    FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO0; //¹ıÂËÆ÷0¹ØÁªµ½FIFO0
-    FilterConfig.FilterActivation = ENABLE;           //¼¤»îÂË²¨Æ÷0
-    FilterConfig.SlaveStartFilterBank = 14;           //Ê¹ÓÃµ¥¸öCANÍâÉèÊ±´Ë²ÎÊıÎŞÒâÒå
+    FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO0; //è¿‡æ»¤å™¨0å…³è”åˆ°FIFO0
+    FilterConfig.FilterActivation = ENABLE;           //æ¿€æ´»æ»¤æ³¢å™¨0
+    FilterConfig.SlaveStartFilterBank = 14;           //ä½¿ç”¨å•ä¸ªCANå¤–è®¾æ—¶æ­¤å‚æ•°æ— æ„ä¹‰
     HAL_CAN_ConfigFilter(&hcan1, &FilterConfig);
-//		FilterConfig.FilterIdHigh = (0x205 << 5) >> 16;
-//		FilterConfig.FilterIdLow = (0x205 << 5) & 0xFFFF;
-//		FilterConfig.FilterMaskIdHigh = (0x7FF << 5) >> 16;
-//		FilterConfig.FilterMaskIdLow = (0x7FF << 5) & 0xFFFF;
     HAL_CAN_ActivateNotification(&hcan1, CAN_IT_RX_FIFO0_MSG_PENDING);
 }
 
 void CAN2_UniversalInit(void)
 {
-    //HAL_CAN_Start(&hcan2);
+    HAL_CAN_MspInit(&hcan2);
+    HAL_CAN_Start(&hcan2);
 
-    //ÔÚÎÒÃÇµÄĞèÇóÖĞÎŞĞè¹ıÂË±¨ÎÄ Òò´Ë³õÊ¼»¯Ò»¸öÔÊĞíÒ»ÇĞ±¨ÎÄÍ¨¹ıµÄ¹ıÂËÆ÷
+    //åœ¨æˆ‘ä»¬çš„éœ€æ±‚ä¸­æ— éœ€è¿‡æ»¤æŠ¥æ–‡ å› æ­¤åˆå§‹åŒ–ä¸€ä¸ªå…è®¸ä¸€åˆ‡æŠ¥æ–‡é€šè¿‡çš„è¿‡æ»¤å™¨
     CAN_FilterTypeDef FilterConfig;
-    FilterConfig.FilterBank = 15;                     //¹ıÂËÆ÷×éºÅ
-    FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  //¹ıÂËÄ£Ê½£ºÆÁ±ÎÎ»Ä£Ê½/ÁĞ±íÄ£Ê½
-    FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //¹ıÂËÆ÷Î»¿í£º32Î»
-    FilterConfig.FilterIdHigh = 0x0000;               //32Î»ID
+    FilterConfig.FilterBank = 15;                     //è¿‡æ»¤å™¨ç»„å·
+    FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  //è¿‡æ»¤æ¨¡å¼ï¼šå±è”½ä½æ¨¡å¼/åˆ—è¡¨æ¨¡å¼
+    FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //è¿‡æ»¤å™¨ä½å®½ï¼š32ä½
+    FilterConfig.FilterIdHigh = 0x0000;               //32ä½ID
     FilterConfig.FilterIdLow = 0x0000;
-    FilterConfig.FilterMaskIdHigh = 0x0000;           //32Î»MASK
+    FilterConfig.FilterMaskIdHigh = 0x0000;           //32ä½MASK
     FilterConfig.FilterMaskIdLow = 0x0000;
-    FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO1; //¹ıÂËÆ÷15¹ØÁªµ½FIFO1
-    FilterConfig.FilterActivation = ENABLE;           //¼¤»îÂË²¨Æ÷15
-    FilterConfig.SlaveStartFilterBank = 14;           //Ê¹ÓÃµ¥¸öCANÍâÉèÊ±´Ë²ÎÊıÎŞÒâÒå
+    FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO1; //è¿‡æ»¤å™¨15å…³è”åˆ°FIFO1
+    FilterConfig.FilterActivation = ENABLE;           //æ¿€æ´»æ»¤æ³¢å™¨15
+    FilterConfig.SlaveStartFilterBank = 14;           //ä½¿ç”¨å•ä¸ªCANå¤–è®¾æ—¶æ­¤å‚æ•°æ— æ„ä¹‰
     HAL_CAN_ConfigFilter(&hcan2, &FilterConfig);
 
     HAL_CAN_ActivateNotification(&hcan2, CAN_IT_RX_FIFO1_MSG_PENDING);
@@ -275,21 +273,26 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef* hcan)
     case 0x202:
     case 0x203:
     case 0x204:
-      if (DjiMotor_CanID_0x200_List[RxMessage.StdId - 0x201] != NULL) //ID1-4µÄM3508/M2006
+      if (DjiMotor_CanID_0x200_List[RxMessage.StdId - 0x201] != NULL) //ID1-4çš„M3508/M2006
         DjiMotor_Update(DjiMotor_CanID_0x200_List[RxMessage.StdId - 0x201], Data);
       break;
     case 0x205:
     case 0x206:
     case 0x207:
     case 0x208:
-      if (DjiMotor_CanID_0x1FF_List[RxMessage.StdId - 0x205] != NULL) //ID5-8µÄM3508/M2006 ID1-4µÄGM6020
+      if (DjiMotor_CanID_0x1FF_List[RxMessage.StdId - 0x205] != NULL) //ID5-8çš„M3508/M2006 ID1-4çš„GM6020
         DjiMotor_Update(DjiMotor_CanID_0x1FF_List[RxMessage.StdId - 0x205], Data);
       break;
     case 0x209:
     case 0x20A:
     case 0x20B:
-      if (DjiMotor_CanID_0x2FF_List[RxMessage.StdId - 0x209] != NULL) //ID5-7µÄGM6020
+      if (DjiMotor_CanID_0x2FF_List[RxMessage.StdId - 0x209] != NULL) //ID5-7çš„GM6020
         DjiMotor_Update(DjiMotor_CanID_0x2FF_List[RxMessage.StdId - 0x209], Data);
+      break;
+    case 0x610:
+    case 0x611:
+    case 0x612:
+      SuperCap_RxCallback(&RxMessage, Data);
       break;
     default:
       break;
@@ -312,11 +315,18 @@ void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef* hcan)
     case BOARD_COMM_DBUS_KEY_CANID:
       GimbalBoard_ReceiveDBUS(&RxMessage, Data);
       break;
+    case BOARD_COMM_RC_VISION_MOUSE_CANID:
+    case BOARD_COMM_RC_VISION_KEY_CANID:
+      GimbalBoard_ReceiveRcVision(&RxMessage, Data);
+      break;
     case BOARD_COMM_YAW_OUTPUT_CANID:
       GimbalBoard_ReceiveYawOutput(&RxMessage, Data);
       break;
     case BOARD_COMM_GIMBAL_ERROR_CANID:
       GimbalBoard_ReceiveError(&RxMessage, Data);
+      break;
+    case BOARD_COMM_GIMBAL_FUSION_INS_SPEED_CANID:
+      GimbalBoard_ReceiveFusionInsSpeed(&RxMessage, Data);
       break;
     default:
       break;

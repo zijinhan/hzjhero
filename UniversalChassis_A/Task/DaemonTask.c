@@ -37,7 +37,7 @@ void DaemonTask(void const* argument)
     Daemon.CpuUsage = 0;
 
     //USB初始化
-    MX_USB_DEVICE_Init();
+    //MX_USB_DEVICE_Init();
 
     //创建一个空闲任务用于统计CPU占用率
     osThreadDef(Idle, IdleTask, osPriorityIdle, 0, 128);

@@ -1,7 +1,7 @@
 /**
- * @attention   采用UTF-8字�?�集编码
+ * @attention   采用UTF-8字符集编码
  * @brief       云台任务
- * @authors     北工�?PIP战队 樊郡�?
+ * @authors     北工大PIP战队 樊郡捷
  * @version     v1.0
  * @date        2024-10-14
  * @details     云台控制器的更新任务
@@ -23,8 +23,7 @@ void GimbalTask(void const* argument)
     PID_InitStruct_t PID_InitParam = { 0 };
     PID_InitParam.DeltaTime = GIMBAL_TASK_UPDATE_TICK / 1000.f;
 
-    // DM4310_Init(&Gimbal.MotorPitch, 0x000, 0x001, 0, 0);    //��ʹ��DM4310�Դ����ٶȻ�λ�û�PID
-    GM6020_Init(&Gimbal.MotorPitch, 1);
+    GM6020_Init(&Gimbal.Pitch.Motor, 2);
 
     PID_InitParam.kP = 0.364f;
     PID_InitParam.kI = 0;
@@ -64,7 +63,7 @@ void GimbalTask(void const* argument)
     PID_InitParam.MaxError = 10 / 360.f * 16384.f;
     PID_InitParam.MaxOutput = 120;  // deg/s
     PID_InitParam.DeadBand = 0;
-    PID_Init(&Gimbal.Pitch.ConstrainPID, &PID_InitParam);    //用于对采用垂直稳定的Pitch轴系统限幅的PID 限制电机的旋�?角度
+    PID_Init(&Gimbal.Pitch.ConstrainPID, &PID_InitParam);    //用于对采用垂直稳定的Pitch轴系统限幅的PID 限制电机的旋转角度
 
     PID_InitParam.kP = 100;
     PID_InitParam.kI = 100;
@@ -97,18 +96,17 @@ void GimbalTask(void const* argument)
         PID_Calc(&Gimbal.Pitch.SpeedPID, Inertial.Gyro[AX], Gimbal.Pitch.PositionPID.Output);
         Gimbal.Pitch.Motor.Current.Set = -Gimbal.Pitch.SpeedPID.Output;
 
-        ChassisBoard_SendYawOutput(Gimbal.YawSpeedPID.Output);
-        // DM4310_MitOutput(&Gimbal.MotorPitch);
+        ChassisBoard_SendYawOutput(Gimbal.Yaw.SpeedPID.Output);
         DjiMotor_CanID_0x1FF_Output();
-    }
+	}
 }
 
-/// @brief 根据Pitch轴电机编码器 计算限幅�?输出 实现超出限幅时产生一�?回转的速度
+/// @brief 根据Pitch轴电机编码器 计算限幅环输出 实现超出限幅时产生一个回转的速度
 /// @param  
 void Gimbal_PitchConstrainPID_Calc(void)
 {
     const int PitchTopEnc = PITCH_MIN_ENCODER;
-    const int PitchBottomEnc = PITCH_MAX_ENCODER;   //云台上抬对应编码器数值减�?
+    const int PitchBottomEnc = PITCH_MAX_ENCODER;   //云台上抬对应编码器数值减小
 
     if (Gimbal.Pitch.Motor.Position.Real > PITCH_MAX_ENCODER)
         PID_Calc(&Gimbal.Pitch.ConstrainPID, Gimbal.Pitch.Motor.Position.Real, PITCH_MAX_ENCODER);
@@ -123,7 +121,6 @@ void Gimbal_PitchConstrainPID_Calc(void)
 
 void Gimbal_Disable(void)
 {
-    // DM4310_Disable(&Gimbal.MotorPitch);
     ChassisBoard_SendYawOutput(0);
 
     PID_Clear(&Gimbal.Pitch.PositionPID);

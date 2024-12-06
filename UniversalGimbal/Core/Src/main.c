@@ -1,11 +1,11 @@
 /* USER CODE BEGIN Header */
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
- * @brief       Ö÷º¯Êı
- * @authors     ±±¹¤´óPIPÕ½¶Ó ·®¿¤½İ
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
+ * @brief       ä¸»å‡½æ•°
+ * @authors     åŒ—å·¥å¤§PIPæˆ˜é˜Ÿ æ¨Šéƒ¡æ·
  * @version     v1.0
  * @date        2024-10-14
- * @details     ·Ç±ØÒª²»ÔÚ´Ë±àĞ´¿ØÖÆÂß¼­µÄ³õÊ¼»¯ ¶øÊÇ½«Æä×ªµ½¸÷Ä£¿éµÄÈÎÎñÖ÷Ñ­»·Ç°
+ * @details     éå¿…è¦ä¸åœ¨æ­¤ç¼–å†™æ§åˆ¶é€»è¾‘çš„åˆå§‹åŒ– è€Œæ˜¯å°†å…¶è½¬åˆ°å„æ¨¡å—çš„ä»»åŠ¡ä¸»å¾ªç¯å‰
  */
 /**
   ******************************************************************************
@@ -86,7 +86,7 @@ int main(void)
   /* MCU Configuration--------------------------------------------------------*/
 
   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
-  HAL_Init();
+   HAL_Init();
 
   /* USER CODE BEGIN Init */
 
@@ -112,14 +112,11 @@ int main(void)
   MX_TIM8_Init();
   MX_TIM10_Init();
   MX_USART3_UART_Init();
+  MX_TIM7_Init();
   /* USER CODE BEGIN 2 */
   HAL_Delay(500);
-	HAL_CAN_MspInit(&hcan1);
-  HAL_CAN_MspInit(&hcan2);
   CAN1_UniversalInit();
   CAN2_UniversalInit();
-	HAL_CAN_Start(&hcan1);
-	HAL_CAN_Start(&hcan2);
   /* USER CODE END 2 */
 
   /* Call init function for freertos objects (in freertos.c) */

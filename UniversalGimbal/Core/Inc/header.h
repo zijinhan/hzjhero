@@ -1,21 +1,21 @@
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
- * @brief       UniversalRobotµÄÍ·ÎÄ¼ş¼¯ºÏ
- * @authors     ±±¹¤´óPIPÕ½¶Ó ·®¿¤½İ
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
+ * @brief       UniversalRobotçš„å¤´æ–‡ä»¶é›†åˆ
+ * @authors     åŒ—å·¥å¤§PIPæˆ˜é˜Ÿ æ¨Šéƒ¡æ·
  * @version     v1.0
  * @date        2024-10-14
- * @details     ÊÊºÏÔÚÃ¿¸ö.cÎÄ¼ş¿ªÍ·µ÷ÓÃ ×¢Òâ±¾ÎÄ¼şÃ»ÓĞifndef Òª·ÀÖ¹µİ¹éµ÷ÓÃ(²»ÒªÔÚÈÎºÎÍ·ÎÄ¼şÖĞ°üº¬´ËÎÄ¼ş)
- *              ËäÈ»½µµÍ±àÒëĞ§ÂÊ µ«¿ÉÒÔ±ÜÃâÊÖ¶¯½âñîµ÷ÓÃµÄÂé·³£¨
+ * @details     é€‚åˆåœ¨æ¯ä¸ª.cæ–‡ä»¶å¼€å¤´è°ƒç”¨ æ³¨æ„æœ¬æ–‡ä»¶æ²¡æœ‰ifndef è¦é˜²æ­¢é€’å½’è°ƒç”¨(ä¸è¦åœ¨ä»»ä½•å¤´æ–‡ä»¶ä¸­åŒ…å«æ­¤æ–‡ä»¶)
+ *              è™½ç„¶é™ä½ç¼–è¯‘æ•ˆç‡ ä½†å¯ä»¥é¿å…æ‰‹åŠ¨è§£è€¦è°ƒç”¨çš„éº»çƒ¦ï¼ˆ
  */
 
-//ÏµÍ³
+//ç³»ç»Ÿ
 #include "stm32f4xx_hal.h"
 #include "stdint.h"
 #include "math.h"
 #include "cmsis_os.h"
 #include "arm_math.h"
 
-//ºê
+//å®
 #include "RobotConfig.h"
 #ifndef PI
 #define PI 3.14159265358979f
@@ -30,11 +30,14 @@
 #define FLOAT_MAX_VAL 3.4028234663852886e+38f
 #endif
 
-#define IMU_CALI_DATA_FLASH_ADDR (0x08000000 + (1024 * 1024) - 2048)    //1M Flash¿Õ¼äÖĞµÄ×îºóÒ»Ò³
-#define IMU_CALI_TIMESTAMP 2410122331u  //½«´ËÊı¸ÄÎªÁíÒ»¸öÖµ¼´¿É´¥·¢Ò»´ÎÍÓÂİÒÇĞ£×¼ ´Ë´¦¿ÉÒÔ½«ÆäÉèÖÃÎªÊ±¼ä´Á ×¢Òâ¸ÃÖµÒªÂú×ã32Î»¿í¶È
-#define IMU_HEATER_TEMP_SET 50  //ÉãÊÏ¶È »áÓÅÏÈÊ¹ÓÃ´ÓFlashÖĞ¶ÁÈ¡µ½µÄÊıÖµ ½öĞŞ¸Ä´Ë´¦ÎŞĞ§ ¸ÃÖµÔÚĞ£×¼ºó±»Ğ´ÈëFlash
+#define AXIS_YAW 0
+#define AXIS_PITCH 1
 
-//Íâ²¿Ó²¼ş
+#define IMU_CALI_DATA_FLASH_ADDR (0x08000000 + (1024 * 1024) - 2048)    //1M Flashç©ºé—´ä¸­çš„æœ€åä¸€é¡µ
+#define IMU_CALI_TIMESTAMP 2410212126u  //å°†æ­¤æ•°æ”¹ä¸ºå¦ä¸€ä¸ªå€¼å³å¯è§¦å‘ä¸€æ¬¡é™€èºä»ªæ ¡å‡† æ­¤å¤„å¯ä»¥å°†å…¶è®¾ç½®ä¸ºæ—¶é—´æˆ³ æ³¨æ„è¯¥å€¼è¦æ»¡è¶³32ä½å®½åº¦
+#define IMU_HEATER_TEMP_SET 50  //æ‘„æ°åº¦ ä¼šä¼˜å…ˆä½¿ç”¨ä»Flashä¸­è¯»å–åˆ°çš„æ•°å€¼ ä»…ä¿®æ”¹æ­¤å¤„æ— æ•ˆ è¯¥å€¼åœ¨æ ¡å‡†åè¢«å†™å…¥Flash
+
+//å¤–éƒ¨ç¡¬ä»¶
 #include "RC_DBUS.h"
 #include "RC_VTM.h"
 #include "Chassis.h"
@@ -42,23 +45,31 @@
 #include "UniversalMotor.h"
 #include "DjiMotor.h"
 #include "DM4310.h"
+#include "NUC.h"
 
-//ÍâÉè
+//å¤–è®¾
 #include "usart.h"
 #include "can.h"
 #include "tim.h"
 #include "spi.h"
+#include "usb_device.h"
+#include "usbd_cdc_if.h"
 
-//Èí¼ş
+//è½¯ä»¶
 #include "Universal.h"
 #include "UniversalPID.h"
+#include "UniversalFilter.h"
 #include "MouseKeyboard.h"
 #include "QuaternionEKF.h"
+#include "FusionKF.h"
 
-//ÈÎÎñ
+//ä»»åŠ¡
 #include "DaemonTask.h"
 #include "ControllerTask.h"
 #include "InertialTask.h"
 #include "DebugTask.h"
 #include "BoardCommTask.h"
 #include "GimbalTask.h"
+#include "ShootingTask.h"
+#include "VisionTask.h"
+#include "FusionInsTask.h"

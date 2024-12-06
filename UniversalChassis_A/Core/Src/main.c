@@ -103,15 +103,12 @@ int main(void)
   MX_TIM12_Init();
   MX_UART7_Init();
   MX_USART6_UART_Init();
+  MX_TIM7_Init();
   /* USER CODE BEGIN 2 */
   HAL_Delay(500);
   Gimbal_Init();
-  HAL_CAN_MspInit(&hcan1);
-  HAL_CAN_MspInit(&hcan2);
   CAN1_UniversalInit();
   CAN2_UniversalInit();
-	HAL_CAN_Start(&hcan1);
-	HAL_CAN_Start(&hcan2);
   /* USER CODE END 2 */
 
   /* Call init function for freertos objects (in cmsis_os2.c) */

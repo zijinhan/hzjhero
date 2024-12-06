@@ -8,7 +8,7 @@
 #include "stdint.h"
 #include "cmsis_os.h"
 
-#include "DM4310.h"
+#include "DjiMotor.h"
 #include "UniversalPID.h"
 
 #define RC_DBUS_S2_PAD_CTRL         1
@@ -19,7 +19,7 @@ typedef struct
 {
     struct
     {
-        DM4310_t Motor;
+        GM6020_t Motor;
         PID_t PositionPID;
         PID_t SpeedPID;
         PID_t ConstrainPID;

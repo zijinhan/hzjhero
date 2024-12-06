@@ -42,7 +42,21 @@
         "xutility": "c",
         "universalpid.h": "c",
         "daemontask.h": "c",
-        "universal.h": "c"
+        "universal.h": "c",
+        "shootingtask.h": "c",
+        "nuc.h": "c",
+        "gimbaltask.h": "c",
+        "boardcommtask.h": "c",
+        "usbd_cdc_if.h": "c",
+        "controllertask.h": "c",
+        "imuodomfusionins.h": "c",
+        "fusionins.h": "c",
+        "fusioninstask.h": "c",
+        "visiontask.h": "c",
+        "fusionkalmanfilter.h": "c",
+        "debugtask.h": "c",
+        "fusionkf.h": "c"
     },
-    "files.encoding": "gb2312"
+    "files.encoding": "gb2312",
+    "files.autoGuessEncoding": true
 }

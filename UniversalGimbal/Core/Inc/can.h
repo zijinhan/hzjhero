@@ -46,7 +46,7 @@ void MX_CAN2_Init(void);
 /* USER CODE BEGIN Prototypes */
 
 /**
- * @attention   ²ÉÓÃGB2312×Ö·û¼¯±àÂë
+ * @attention   é‡‡ç”¨UTF-8å­—ç¬¦é›†ç¼–ç 
  */
 
 void CAN1_UniversalInit(void);

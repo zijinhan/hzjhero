@@ -644,6 +644,11 @@
               <FileType>1</FileType>
               <FilePath>..\Task\InertialTask.c</FilePath>
             </File>
+            <File>
+              <FileName>PowerControlTask.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Task\PowerControlTask.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -679,6 +684,16 @@
               <FileType>1</FileType>
               <FilePath>..\ExHardware\UniversalMotor.c</FilePath>
             </File>
+            <File>
+              <FileName>RC_Vision.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\ExHardware\RC_Vision.c</FilePath>
+            </File>
+            <File>
+              <FileName>SuperCap.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\ExHardware\SuperCap.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -688,11 +703,6 @@
               <FileName>bsp_imu.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\ExHardware\MPU6500\bsp_imu.c</FilePath>
-            </File>
-            <File>
-              <FileName>KalmanFilterInertial.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\ExHardware\MPU6500\KalmanFilterInertial.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -718,6 +728,21 @@
               <FileName>UniversalPID.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\UserLibrary\UniversalPID.c</FilePath>
+            </File>
+            <File>
+              <FileName>FusionINS.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\UserLibrary\FusionINS.c</FilePath>
+            </File>
+            <File>
+              <FileName>KalmanFilterInertial.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\UserLibrary\KalmanFilterInertial.c</FilePath>
+            </File>
+            <File>
+              <FileName>UniversalFilter.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\UserLibrary\UniversalFilter.c</FilePath>
             </File>
           </Files>
         </Group>

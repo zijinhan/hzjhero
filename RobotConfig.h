@@ -19,11 +19,17 @@ enum RobotNumber
 #define ROBOT_NUMBER ROBOT_NUMBER_HERO
 
 #define WHEEL_RADIUS (0.075f)
-#define MCKNUM_RADIUS (0.275f)  //麦轮轮组外接圆半径
+#define MECANUM_RADIUS (0.275f)  //麦轮轮组外接圆半径
+#define ROBOT_WEIGHT (20)   //机器人重量 用于动能回收时计算动能
+
+#define GIMBAL_BOARD_OFFSET_X (0.06f) //云台C板到云台轴心的*水平前后向*距离 靠前为正值
+#define GIMBAL_BOARD_OFFSET_Y (0) //云台C板到云台轴心的*水平左右向*距离 靠左为正值
+#define GIMBAL_BOARD_OFFSET_Z (0.055f) //云台C板到云台轴心的*垂直*距离 靠上为正值
 
 #define CHASSIS_SPEED (2.5f)
 #define CHASSIS_MOTOR_MAX_RPM (6000)    //rpm
 #define CHASSIS_SPIN_SPEED (360.f)  // deg/s
+#define CHASSIS_SLIDE_CONSTRAIN_INTERVAL (0.4f) //打滑抑制速度区间 轮速设定值不会超过观测值±此值
 
 #define RC_DBUS_S2_PAD_CTRL         1
 #define RC_DBUS_S2_COMPUTER_CTRL    2
@@ -45,14 +51,21 @@ enum RobotNumber
 #define YAW_SENSITY_MOUSE (0.05f)
 #define YAW_SENSITY_PAD (120.f) // deg/s
 
+#define FEEDING_AMMO_PER_TURN 8 //拨弹盘每圈弹量
+#define SHOOTING_FREQ 10        //射击频率
+
 #define BOARD_COMM_DBUS_PAD_CANID 0x010
 #define BOARD_COMM_DBUS_MOUSE_CANID 0x011
 #define BOARD_COMM_DBUS_KEY_CANID 0x012
 #define BOARD_COMM_VTM_MOUSE_CANID 0x013
 #define BOARD_COMM_VTM_KEY_CANID 0x014
+#define BOARD_COMM_RC_VISION_MOUSE_CANID 0x015
+#define BOARD_COMM_RC_VISION_KEY_CANID 0x016
 #define BOARD_COMM_YAW_OUTPUT_CANID 0x20
 #define BOARD_COMM_CHASSIS_ERROR_CANID 0x30
 #define BOARD_COMM_GIMBAL_ERROR_CANID 0x31
+#define BOARD_COMM_CHASSIS_ODOMETER_SPEED_CANID 0x40
+#define BOARD_COMM_GIMBAL_FUSION_INS_SPEED_CANID 0x41
 
 #define ERR_CHASSIS_INERTIAL_INIT   (1 << 0)
 #define ERR_CHASSIS_OTHER           (1 << 15)
