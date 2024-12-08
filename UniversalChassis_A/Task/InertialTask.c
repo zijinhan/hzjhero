@@ -152,7 +152,7 @@ void InertialTask(void const* argument)
     PID_Init(&Inertial.ImuHeaterPID, &PID_InitParam);
     HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_2);
 
-    Inertial_ImuInit(1); //1校准，以这次校准数据为准；0不校准，使用flash中数据
+    Inertial_ImuInit(0); //1校准，以这次校准数据为准；0不校准，使用flash中数据
 
     for (int i = 0; i < 3; i++)
     {

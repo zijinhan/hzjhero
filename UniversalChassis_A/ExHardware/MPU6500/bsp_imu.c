@@ -390,15 +390,15 @@ uint8_t mpu_device_init(int calibrate)
 	// ist8310_init();
     if (calibrate)
         Calibrate_MPU_Offset(&MPU6500);
-    else
-    {
-        MPU6500.GyroOffset[0] = GxOFFSET;
-        MPU6500.GyroOffset[1] = GyOFFSET;
-        MPU6500.GyroOffset[2] = GzOFFSET;
-        MPU6500.gNorm = gNORM;
-        MPU6500.AccelScale = 9.81f / BMI088.gNorm;
-        MPU6500.TempWhenCali = 42;
-    }
+//    else
+//    {
+//        MPU6500.GyroOffset[0] = GxOFFSET;
+//        MPU6500.GyroOffset[1] = GyOFFSET;
+//        MPU6500.GyroOffset[2] = GzOFFSET;
+//        MPU6500.gNorm = gNORM;
+//        MPU6500.AccelScale = 9.81f / MPU6500.gNorm;
+//        MPU6500.TempWhenCali = 42;
+//    }
 	return 0;
 }
 

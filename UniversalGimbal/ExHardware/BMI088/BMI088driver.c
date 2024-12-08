@@ -127,18 +127,18 @@ uint8_t BMI088_init(SPI_HandleTypeDef *bmi088_SPI, uint8_t calibrate)
     error |= bmi088_gyro_init();
     if (calibrate)
         Calibrate_MPU_Offset(&BMI088);
-    else
-    {
-        BMI088.GyroOffset[0] = GxOFFSET;
-        BMI088.GyroOffset[1] = GyOFFSET;
-        BMI088.GyroOffset[2] = GzOFFSET;
-//			  BMI088.GyroOffset[0] = imu_comp[0];
-//        BMI088.GyroOffset[1] = imu_comp[1];
-//        BMI088.GyroOffset[2] = imu_comp[2];
-        BMI088.gNorm = gNORM;
-        BMI088.AccelScale = 9.81f / BMI088.gNorm;
-        BMI088.TempWhenCali = 42;
-    }
+//    else
+//    {
+//        BMI088.GyroOffset[0] = GxOFFSET;
+//        BMI088.GyroOffset[1] = GyOFFSET;
+//        BMI088.GyroOffset[2] = GzOFFSET;
+////			  BMI088.GyroOffset[0] = imu_comp[0];
+////        BMI088.GyroOffset[1] = imu_comp[1];
+////        BMI088.GyroOffset[2] = imu_comp[2];
+//        BMI088.gNorm = gNORM;
+//        BMI088.AccelScale = 9.81f / BMI088.gNorm;
+//        BMI088.TempWhenCali = 42;
+//    }
 
     return error;
 }

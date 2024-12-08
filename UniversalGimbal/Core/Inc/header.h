@@ -34,7 +34,7 @@
 #define AXIS_PITCH 1
 
 #define IMU_CALI_DATA_FLASH_ADDR (0x08000000 + (1024 * 1024) - 2048)    //1M Flash空间中的最后一页
-#define IMU_CALI_TIMESTAMP 2410212126u  //将此数改为另一个值即可触发一次陀螺仪校准 此处可以将其设置为时间戳 注意该值要满足32位宽度
+#define IMU_CALI_TIMESTAMP 2512212126u  //将此数改为另一个值即可触发一次陀螺仪校准 此处可以将其设置为时间戳 注意该值要满足32位宽度
 #define IMU_HEATER_TEMP_SET 50  //摄氏度 会优先使用从Flash中读取到的数值 仅修改此处无效 该值在校准后被写入Flash
 
 //外部硬件
