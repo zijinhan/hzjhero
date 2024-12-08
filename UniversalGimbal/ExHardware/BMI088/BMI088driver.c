@@ -172,6 +172,7 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
         bmi088->GyroOffset[0] = 0;
         bmi088->GyroOffset[1] = 0;
         bmi088->GyroOffset[2] = 0;
+				caliOffset = 0;
 
         for (uint16_t i = 0; i < CaliTimes; i++)
         {
@@ -250,7 +251,8 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
         if (bmi088_raw_temp > 1023)
             bmi088_raw_temp -= 2048;
         bmi088->TempWhenCali = bmi088_raw_temp * BMI088_TEMP_FACTOR + BMI088_TEMP_OFFSET;
-
+				
+				caliOffset = 1;
         caliCount++;
     } while (gNormDiff > 0.5f ||
              fabsf(bmi088->gNorm - 9.8f) > 0.5f ||

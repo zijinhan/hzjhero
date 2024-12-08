@@ -18,10 +18,10 @@
 #define MPU6500_GYRO_2000_SEN 0.00106526443603169529841533860381f
 
 //ÊÖ¶¯ÐÞ¸Ä
-#define GxOFFSET -0.001174f
-#define GyOFFSET -0.003054f
-#define GzOFFSET 0.000032f
-#define gNORM 9.814f
+#define GxOFFSET -0.01831517f
+#define GyOFFSET 0.034915708f
+#define GzOFFSET -0.00223437301f
+#define gNORM 9.92825222f
 
 typedef struct
 {

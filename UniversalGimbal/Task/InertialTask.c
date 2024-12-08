@@ -102,14 +102,14 @@ void InertialCalibrateTask(void const* argument)
 
 /// @brief 初始化惯导的IMU部分 尝试从Flash中读取校准参数 若出错则重新校准并保存到Flash
 /// @param  
-void Inertial_ImuInit(void)
+void Inertial_ImuInit(int Calibrate)
 {
     SET_BIT(Daemon.ErrorFlag, ERR_GIMBAL_INERTIAL_INIT);
 
     Inertial.IMU = &BMI088;
     while (BMI088_init(&hspi1, 0) != BMI088_NO_ERROR);  //即使需要校准 也需要先初始化芯片才能读取芯片温度
 
-    if (IMU_FlashCaliData->TimeStamp == IMU_CALI_TIMESTAMP)
+    if (IMU_FlashCaliData->TimeStamp == IMU_CALI_TIMESTAMP && !Calibrate)
     {
         Inertial.IMU->TempWhenCali = Constrain(IMU_FlashCaliData->TempWhenCali, 70, 40);
         for (int i = 0; i < 3; i++)
@@ -150,7 +150,7 @@ void InertialTask(void const* argument)
     PID_Init(&Inertial.ImuHeaterPID, &PID_InitParam);
     HAL_TIM_PWM_Start(&htim10, TIM_CHANNEL_1);
 
-    Inertial_ImuInit();
+		Inertial_ImuInit(0); //1校准，以这次校准数据为准；0不校准，使用flash中数据
 
     for (int i = 0; i < 3; i++)
     {

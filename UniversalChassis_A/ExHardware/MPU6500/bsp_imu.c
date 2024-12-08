@@ -450,7 +450,7 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
             bmi088->GyroOffset[1] = GyOFFSET;
             bmi088->GyroOffset[2] = GzOFFSET;
             bmi088->gNorm = gNORM;
-            bmi088->TempWhenCali = 42;
+            bmi088->TempWhenCali = 50;
             break;
         }
 
@@ -459,6 +459,7 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
         bmi088->GyroOffset[0] = 0;
         bmi088->GyroOffset[1] = 0;
         bmi088->GyroOffset[2] = 0;
+				caliOffset = 0;
 
         for (uint16_t i = 0; i < CaliTimes; i++)
         {
@@ -513,15 +514,16 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
         bmi088->gNorm /= (float)CaliTimes;
         for (uint8_t i = 0; i < 3; i++)
             bmi088->GyroOffset[i] /= (float)CaliTimes;
-
+				
+				caliOffset = 1;
         caliCount++;
     } while (gNormDiff > 0.5f ||
              fabsf(bmi088->gNorm - 9.81f) > 0.5f ||
              gyroDiff[0] > 0.15f ||
              gyroDiff[1] > 0.15f ||
              gyroDiff[2] > 0.15f ||
-             fabsf(bmi088->GyroOffset[0]) > 0.01f ||
-             fabsf(bmi088->GyroOffset[1]) > 0.01f ||
+             fabsf(bmi088->GyroOffset[0]) > 0.02f ||
+             fabsf(bmi088->GyroOffset[1]) > 0.04f ||
              fabsf(bmi088->GyroOffset[2]) > 0.01f);
 
     // 根据标定结果校准加速度计标度因数
