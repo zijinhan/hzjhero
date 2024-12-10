@@ -65,12 +65,12 @@ void GimbalTask(void const* argument)
     PID_InitParam.DeadBand = 0;
     PID_Init(&Gimbal.Pitch.ConstrainPID, &PID_InitParam);    //用于对采用垂直稳定的Pitch轴系统限幅的PID 限制电机的旋转角度
 
-    PID_InitParam.kP = 100;
-    PID_InitParam.kI = 100;
-    PID_InitParam.kD = 0;
+    PID_InitParam.kP = 9000;
+    PID_InitParam.kI = 0;
+    PID_InitParam.kD = 3;
     PID_InitParam.MaxError = 36;
-    PID_InitParam.MaxOutput = 480;
-    PID_InitParam.I_Max = 120;
+    PID_InitParam.MaxOutput = 27000;
+    PID_InitParam.I_Max = 0;
     PID_InitParam.DeadBand = 0;
     PID_InitParam.IntegralBand = FLOAT_MAX_VAL;
     PID_Init(&Gimbal.Pitch.SpeedPID, &PID_InitParam);

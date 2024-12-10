@@ -35,9 +35,9 @@ enum RobotNumber
 #define RC_DBUS_S2_COMPUTER_CTRL    2
 #define RC_DBUS_S2_DISABLE_CTRL     3
 
-#define PITCH_INIT_ENCODER (0x8000)
-#define PITCH_MAX_ENCODER (PITCH_INIT_ENCODER + 1050)
-#define PITCH_MIN_ENCODER (PITCH_INIT_ENCODER - 950)
+#define PITCH_INIT_ENCODER (2800)
+#define PITCH_MAX_ENCODER (PITCH_INIT_ENCODER - 540)
+#define PITCH_MIN_ENCODER (PITCH_INIT_ENCODER + 740)
 
 #define PITCH_DEGREE_TO_ENCODER(enc) ((float)enc / 360.f * 16384.f + PITCH_INIT_ENCODER)
 #define PITCH_ENCODER_TO_DEGREE(enc) (((float)enc - PITCH_INIT_ENCODER) / 16384.f * 360.f)
@@ -51,7 +51,7 @@ enum RobotNumber
 #define YAW_SENSITY_MOUSE (0.05f)
 #define YAW_SENSITY_PAD (120.f) // deg/s
 
-#define FEEDING_AMMO_PER_TURN 8 //≤¶µØ≈Ã√ø»¶µØ¡ø
+#define FEEDING_AMMO_PER_TURN 6 //≤¶µØ≈Ã√ø»¶µØ¡ø
 #define SHOOTING_FREQ 10        //…‰ª˜∆µ¬ 
 
 #define BOARD_COMM_DBUS_PAD_CANID 0x010
