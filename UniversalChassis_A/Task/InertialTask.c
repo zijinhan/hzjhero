@@ -56,7 +56,7 @@ void InertialCalibrateTask(void const* argument)
         TempErrorFadingFilter *= FadingFactor;
         TempErrorFadingFilter += fabsf(Inertial.ImuHeaterPID.Error[0]) * (1 - FadingFactor);
 
-        if (TempErrorFadingFilter < 0.1f)
+        if (TempErrorFadingFilter < 0.04f)
             break;
     }
 

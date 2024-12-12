@@ -246,11 +246,11 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
             bmi088->GyroOffset[i] /= (float)CaliTimes;
 
         // 记录标定时IMU温度
-        BMI088_accel_read_muli_reg(BMI088_TEMP_M, buf, 2);
-        bmi088_raw_temp = (int16_t)((buf[0] << 3) | (buf[1] >> 5));
-        if (bmi088_raw_temp > 1023)
-            bmi088_raw_temp -= 2048;
-        bmi088->TempWhenCali = bmi088_raw_temp * BMI088_TEMP_FACTOR + BMI088_TEMP_OFFSET;
+        // BMI088_accel_read_muli_reg(BMI088_TEMP_M, buf, 2);
+        // bmi088_raw_temp = (int16_t)((buf[0] << 3) | (buf[1] >> 5));
+        // if (bmi088_raw_temp > 1023)
+        //     bmi088_raw_temp -= 2048;
+        // bmi088->Temperature = bmi088_raw_temp * BMI088_TEMP_FACTOR + BMI088_TEMP_OFFSET;
 				
 				caliOffset = 1;
         caliCount++;

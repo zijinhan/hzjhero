@@ -94,7 +94,7 @@ void GimbalTask(void const* argument)
         Controller.View.Pitch += Gimbal.Pitch.ConstrainPID.Output * (GIMBAL_TASK_UPDATE_TICK / 1000.f);
         PID_AngleCalc(&Gimbal.Pitch.PositionPID, Inertial.Pitch, Controller.View.Pitch);
         PID_Calc(&Gimbal.Pitch.SpeedPID, Inertial.Gyro[AX], Gimbal.Pitch.PositionPID.Output);
-        Gimbal.Pitch.Motor.Current.Set = -Gimbal.Pitch.SpeedPID.Output;
+        Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output;
 
         ChassisBoard_SendYawOutput(Gimbal.Yaw.SpeedPID.Output);
         DjiMotor_CanID_0x1FF_Output();
