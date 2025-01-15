@@ -60,9 +60,9 @@ void ShootingTask(void const* argument)
     LPF_1stOrderIIR_Init(&Shooting.Friction[SHOOTING_FRI_L].SpeedFilter, SHOOTING_TASK_UPDATE_TICK / 1000.f, 10);
     LPF_1stOrderIIR_Init(&Shooting.Friction[SHOOTING_FRI_R].SpeedFilter, SHOOTING_TASK_UPDATE_TICK / 1000.f, 10);
 
-    PID_InitParam.kP = 100;
-    PID_InitParam.kI = 0;
-    PID_InitParam.kD = 1.2;
+    PID_InitParam.kP = 150;
+    PID_InitParam.kI = 2;
+    PID_InitParam.kD = 0;
     PID_InitParam.MaxError = FLOAT_MAX_VAL;
     PID_InitParam.MaxOutput = 4000;
     PID_InitParam.I_Max = 0;

@@ -91,8 +91,8 @@ void ShootingTask(void const* argument)
 
         if (Controller.FrictionOn == SET)
         {
-            Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Set = -7000;
-            Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Set = 7000;
+            Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Set = 7000;
+            Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Set = -7000;
         }
         else
         {
