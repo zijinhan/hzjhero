@@ -30,7 +30,8 @@ void M3508_Init(M3508_t* motor, int ID)
     motor->Position.Real = 0;
     motor->Position.PrevReal = 0;
     motor->Position.Unwraped = 0;
-    motor->Position.UnwrapedAfterGear = 0;
+    motor->Position.UnwrapedAfterGear.Set = 0;
+    motor->Position.UnwrapedAfterGear.Real = 0;
     motor->Temperature = 0;
     
     motor->LastOnlineTick = 0;
@@ -55,7 +56,8 @@ void M2006_Init(M2006_t* motor, int ID)
     motor->Position.Real = 0;
     motor->Position.PrevReal = 0;
     motor->Position.Unwraped = 0;
-    motor->Position.UnwrapedAfterGear = 0;
+    motor->Position.UnwrapedAfterGear.Set = 0;
+    motor->Position.UnwrapedAfterGear.Real = 0;
     motor->Temperature = 0;
 
     motor->LastOnlineTick = 0;
@@ -80,7 +82,8 @@ void GM6020_Init(GM6020_t* motor, int ID)
     motor->Position.Real = 0;
     motor->Position.PrevReal = 0;
     motor->Position.Unwraped = 0;
-    motor->Position.UnwrapedAfterGear = 0;
+    motor->Position.UnwrapedAfterGear.Set = 0;
+    motor->Position.UnwrapedAfterGear.Real = 0;
     motor->Temperature = 0;
     
     motor->LastOnlineTick = 0;

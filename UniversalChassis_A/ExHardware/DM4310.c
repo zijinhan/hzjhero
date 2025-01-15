@@ -45,7 +45,8 @@ void DM4310_Init(DM4310_t* motor, int RxID, int TxID, float kP, float kD)
     motor->Position.Real = 0;
     motor->Position.PrevReal = 0;
     motor->Position.Unwraped = 0;
-    motor->Position.UnwrapedAfterGear = 0;
+    motor->Position.UnwrapedAfterGear.Set = 0;
+    motor->Position.UnwrapedAfterGear.Real = 0;
     motor->Temperature = 0;
 
     motor->LastOnlineTick = 0;

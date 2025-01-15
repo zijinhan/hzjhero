@@ -19,7 +19,7 @@ typedef enum
 } MotorType_t;
 
 typedef struct
-{    
+{
     MotorType_t Type;		//电机类型
     int EncoderResolution;	//编码器旋转一圈所对应的数值大小
     float GearRatio;		//减速比
@@ -44,7 +44,12 @@ typedef struct
         //以下参数调用Motor_UpdateUnwrap函数更新解卷绕
         int PrevReal;	//上次位置真实值
         int Unwraped;	//解卷绕后的总旋转
-        float UnwrapedAfterGear;	//经过减速箱后的输出轴总旋转角度 单位:度
+        struct
+        {
+            float Set;  //输出轴角度值设定值
+            float Real; //输出轴角度值真实值
+        } UnwrapedAfterGear;    //经过减速箱后的输出轴总旋转角度 单位:度
+
     } Position;
 
     int Temperature;	//实际温度值
@@ -54,10 +59,12 @@ typedef struct
     uint32_t LastOnlineTick;
 } Motor_t;
 
+
+
 void Motor_UpdateUnwrap(Motor_t* motor);
 float Motor_GetPositionDegree(Motor_t* motor);
 void Motor_SpeedPID_Calc(Motor_t* motor, PID_t* speedPID);
 void Motor_PositionPID_Calc(Motor_t* motor, PID_t* positionPID, PID_t* speedPID);
-void Motor_UnwrapedPositionPID_Calc(Motor_t* motor, PID_t* positionPID, PID_t* speedPID);
+void Motor_UnwrapedAfterGearPositionPID_Calc(Motor_t* motor, PID_t* positionPID, PID_t* speedPID);
 
 #endif

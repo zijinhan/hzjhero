@@ -59,3 +59,4 @@
 #include "BoardCommTask.h"
 #include "ChassisTask.h"
 #include "PowerControlTask.h"
+#include "ShootingTask.h"

@@ -9,8 +9,8 @@
 
 #include "header.h"
 
-/// @brief 如果有计算输出轴总旋转角度的需求 则在每次电机更新时调用此函数来解卷绕
-/// @param motor 电机
+ /// @brief 如果有计算输出轴总旋转角度的需求 则在每次电机更新时调用此函数来解卷绕
+ /// @param motor 电机
 void Motor_UpdateUnwrap(Motor_t* motor)
 {
     int DeltaAngle = motor->Position.Real - motor->Position.PrevReal;
@@ -23,7 +23,7 @@ void Motor_UpdateUnwrap(Motor_t* motor)
         DeltaAngle += motor->EncoderResolution;
 
     motor->Position.Unwraped += DeltaAngle;
-    motor->Position.UnwrapedAfterGear = (float)motor->Position.Unwraped / (float)motor->EncoderResolution / motor->GearRatio * 360.f;
+    motor->Position.UnwrapedAfterGear.Real = (float)motor->Position.Unwraped / (float)motor->EncoderResolution / motor->GearRatio * 360.f;
     motor->Position.PrevReal = motor->Position.Real;
 }
 
@@ -58,9 +58,10 @@ void Motor_PositionPID_Calc(Motor_t* motor, PID_t* positionPID, PID_t* speedPID)
 /// @param motor        电机
 /// @param positionPID  维护该电机位置环的PID结构体
 /// @param speedPID     维护该电机速度环的PID结构体
-void Motor_UnwrapedPositionPID_Calc(Motor_t* motor, PID_t* positionPID, PID_t* speedPID)
+void Motor_UnwrapedAfterGearPositionPID_Calc(Motor_t* motor, PID_t* positionPID, PID_t* speedPID)
 {
-    PID_Calc(positionPID, motor->Position.Unwraped, motor->Position.Set);
+    PID_Calc(positionPID, motor->Position.UnwrapedAfterGear.Real, motor->Position.UnwrapedAfterGear.Set);
+    motor->Speed.Set = positionPID->Output;
     PID_Calc(speedPID, motor->Speed.Real, motor->Speed.Set);
     motor->Current.Set = speedPID->Output;
 }

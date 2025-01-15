@@ -83,6 +83,20 @@ void Controller_Pad(void)
     Controller.Move.LR.Set.Raw = -(RC_DBUS.Pad.CH0 - 1024) / 660.f * CHASSIS_SPEED;
 
     Controller.isSpinMode = (RC_DBUS.Pad.CH4 - 1024) > 600 ? SET : RESET;
+	  Controller.isSpinMode = ((int)RC_DBUS.Pad.CH4 - 1024) > 500;
+    Controller.AimingOn = ((int)RC_DBUS.Pad.CH4 - 1024) < -500;
+
+    Controller.PadS1.Up.Value = RC_DBUS.Pad.S1 == 1;
+    if (Key_Update(&Controller.PadS1.Up) == KEY_LONG_PRESS)
+        Controller.FrictionOn = !Controller.FrictionOn;
+
+    Controller.PadS1.Down.Value = RC_DBUS.Pad.S1 == 2;
+		if( RC_DBUS.Pad.S1 == 3)
+				Controller.ShootingOn = 1;
+//    if (Key_Update(&Controller.PadS1.Down) == KEY_PRESSED && Controller.FrictionOn == SET)
+//        Controller.ShootingOn = SET;
+//    else
+//        Controller.ShootingOn = RESET;
 }
 
 void Controller_MouseKeyboard(void)
