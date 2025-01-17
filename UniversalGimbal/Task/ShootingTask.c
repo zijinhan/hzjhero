@@ -18,6 +18,7 @@ void Shooting_FrictionSpeedPID_Calc(int frictionNum);
 void Shooting_MotorOutput(void);
 void Shooting_Disable(void);
 
+
 void FeedingTask(void const* argument)
 {
     uint32_t PreviousWakeTime = osKernelSysTick();

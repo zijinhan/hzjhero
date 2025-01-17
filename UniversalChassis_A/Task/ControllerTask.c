@@ -91,12 +91,14 @@ void Controller_Pad(void)
         Controller.FrictionOn = !Controller.FrictionOn;
 
     Controller.PadS1.Down.Value = RC_DBUS.Pad.S1 == 2;
+		
 		if( RC_DBUS.Pad.S1 == 3)
-				Controller.ShootingOn = 1;
-//    if (Key_Update(&Controller.PadS1.Down) == KEY_PRESSED && Controller.FrictionOn == SET)
-//        Controller.ShootingOn = SET;
-//    else
-//        Controller.ShootingOn = RESET;
+				Controller.ShootingCount = 1;
+		
+    if (Key_Update(&Controller.PadS1.Down) == KEY_PRESSED && Controller.FrictionOn == SET)
+        Controller.ShootingOn = SET;
+    else
+        Controller.ShootingOn = RESET;
 }
 
 void Controller_MouseKeyboard(void)

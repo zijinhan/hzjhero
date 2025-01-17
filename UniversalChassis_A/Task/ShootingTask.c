@@ -17,6 +17,7 @@ Shooting_t Shooting;
 void Shooting_FrictionSpeedPID_Calc(int frictionNum);
 void Shooting_MotorOutput(void);
 void Shooting_Disable(void);
+void Shooting_CheckStuck(void);
 
 void FeedingTask(void const* argument)
 {
@@ -25,12 +26,17 @@ void FeedingTask(void const* argument)
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, FEEDING_TASK_UPDATE_TICK);
-
-        if (Controller.ShootingOn && Controller.FrictionOn && RC_DBUS.Pad.S1 == 2)
+				if(Controller.FrictionOn)
 				{
-						Controller.ShootingOn = 0;
-            Shooting.Feeding.Motor.Position.UnwrapedAfterGear.Set += -(360.f / FEEDING_AMMO_PER_TURN);
-				}
+					if (HAL_GetTick() - Shooting.Feeding.LastStuckTick > 500  )// 未卡弹  
+						 {		
+							 if (Controller.ShootingOn && Controller.ShootingCount == 1)
+								 {
+                   Shooting.Feeding.Motor.Position.UnwrapedAfterGear.Set += -(360.f / FEEDING_AMMO_PER_TURN); // 正转
+							     Controller.ShootingCount = 0;
+								 }
+					 	}
+				} 
     }
 }
 
@@ -60,8 +66,8 @@ void ShootingTask(void const* argument)
     LPF_1stOrderIIR_Init(&Shooting.Friction[SHOOTING_FRI_L].SpeedFilter, SHOOTING_TASK_UPDATE_TICK / 1000.f, 10);
     LPF_1stOrderIIR_Init(&Shooting.Friction[SHOOTING_FRI_R].SpeedFilter, SHOOTING_TASK_UPDATE_TICK / 1000.f, 10);
 
-    PID_InitParam.kP = 150;
-    PID_InitParam.kI = 2;
+    PID_InitParam.kP = 120;
+    PID_InitParam.kI = 0;
     PID_InitParam.kD = 0;
     PID_InitParam.MaxError = FLOAT_MAX_VAL;
     PID_InitParam.MaxOutput = 4000;
@@ -70,11 +76,11 @@ void ShootingTask(void const* argument)
     PID_InitParam.IntegralBand = FLOAT_MAX_VAL;
     PID_Init(&Shooting.Feeding.PositionPID, &PID_InitParam);
 
-    PID_InitParam.kP = 3;
-    PID_InitParam.kI = 2;
+    PID_InitParam.kP = 16;
+    PID_InitParam.kI = 16;
     PID_InitParam.kD = 0;
     PID_InitParam.MaxError = FLOAT_MAX_VAL;
-    PID_InitParam.MaxOutput = 8000;
+    PID_InitParam.MaxOutput = 15000;
     PID_InitParam.I_Max = 2000;
     PID_InitParam.DeadBand = 0;
     PID_InitParam.IntegralBand = FLOAT_MAX_VAL;
@@ -89,7 +95,9 @@ void ShootingTask(void const* argument)
             Shooting_Disable();
             continue;
         }
-
+				
+				Shooting_CheckStuck();
+				
         Motor_UpdateUnwrap(&Shooting.Feeding.Motor); // 更新拨弹盘的累计角度->解卷绕 注意采样定理
         Motor_UnwrapedAfterGearPositionPID_Calc(&Shooting.Feeding.Motor, &Shooting.Feeding.PositionPID, &Shooting.Feeding.SpeedPID);
 
@@ -104,6 +112,18 @@ void Shooting_FrictionSpeedPID_Calc(int frictionNum)
         Shooting.Friction[frictionNum].SpeedPID.I = 0;
     PID_Calc(&Shooting.Friction[frictionNum].SpeedPID, Shooting.Friction[frictionNum].SpeedFilter.Output, Shooting.Friction[frictionNum].Motor.Speed.Set);
     Shooting.Friction[frictionNum].Motor.Current.Set = Shooting.Friction[frictionNum].SpeedPID.Output;
+}
+
+// 判断是否卡弹
+void Shooting_CheckStuck(void)
+{
+    float Error = Shooting.Feeding.Motor.Position.UnwrapedAfterGear.Set - Shooting.Feeding.Motor.Position.UnwrapedAfterGear.Real; // 计算误差
+
+    if (-Error > 1.5 * 360.f / FEEDING_AMMO_PER_TURN)
+    {
+        Shooting.Feeding.Motor.Position.UnwrapedAfterGear.Set -= -(2 * 360.f / FEEDING_AMMO_PER_TURN); // 反转
+        Shooting.Feeding.LastStuckTick = HAL_GetTick();                                                // 记录时间戳
+    }
 }
 
 void Shooting_MotorOutput(void)
