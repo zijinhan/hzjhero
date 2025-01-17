@@ -146,9 +146,12 @@ void Controller_MouseKeyboard(void)
         Controller.FrictionOn = !Controller.FrictionOn;
 
     if (Key_Update(&Mouse.L) == KEY_PRESSED && Controller.FrictionOn == SET)
+		{
         Controller.ShootingOn = SET;
-    else
-        Controller.ShootingOn = RESET;
+				Controller.ShootingCount++;
+		}
+//    else
+//        Controller.ShootingOn = RESET;
 
     if (Key_Update(&Keyboard.G) == KEY_LONG_PRESS)
         Controller.isSpinMode = !Controller.isSpinMode;

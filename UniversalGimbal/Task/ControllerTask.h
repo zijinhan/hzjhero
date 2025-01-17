@@ -21,7 +21,8 @@ typedef struct
     } PadS1;
     int FrictionOn;
     int ShootingOn;
-
+		int ShootingCount;
+		
     int AimingOn;
 
     struct

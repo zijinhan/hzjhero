@@ -13,7 +13,6 @@
 #include "header.h"
 
 #define CONTROLLER_TASK_UPDATE_TICK 10
-
 Controller_t Controller = { 0 };
 
 void Controller_Pad(void);
@@ -93,7 +92,7 @@ void Controller_Pad(void)
     Controller.PadS1.Down.Value = RC_DBUS.Pad.S1 == 2;
 		
 		if( RC_DBUS.Pad.S1 == 3)
-				Controller.ShootingCount = 1;
+				Controller.ShootingCount = 1;	
 		
     if (Key_Update(&Controller.PadS1.Down) == KEY_PRESSED && Controller.FrictionOn == SET)
         Controller.ShootingOn = SET;
@@ -117,6 +116,18 @@ void Controller_MouseKeyboard(void)
         MoveFB /= SQRT2;
         MoveLR /= SQRT2;
     }
+		
+		if (Key_Update(&Keyboard.F) == KEY_LONG_PRESS)
+        Controller.FrictionOn = !Controller.FrictionOn;
+
+    if (Key_Update(&Mouse.L) == KEY_LONG_PRESS && Controller.FrictionOn == SET)
+		{
+        Controller.ShootingOn = SET;
+				Controller.ShootingCount = 1;
+		}
+//    else
+//        Controller.ShootingOn = RESET;
+		
     if (Key_Update(&Keyboard.Shift) == KEY_PRESSED)
     {
         MoveFB *= 2;

@@ -25,10 +25,18 @@ void FeedingTask(void const* argument)
 
     while (1)
     {
-        osDelayUntil(&PreviousWakeTime, FEEDING_TASK_UPDATE_TICK);
-
-        if (Controller.ShootingOn)
-            Shooting.Feeding.Motor.Position.UnwrapedAfterGear.Set += -(360.f / FEEDING_AMMO_PER_TURN);
+				osDelayUntil(&PreviousWakeTime, FEEDING_TASK_UPDATE_TICK);
+				if(Controller.FrictionOn)
+				{
+					if (HAL_GetTick() - Shooting.Feeding.LastStuckTick > 500  )// 未卡弹  
+						 {		
+							 if (Controller.ShootingOn && Controller.ShootingCount == 1)
+								 {
+                   Shooting.Feeding.Motor.Position.UnwrapedAfterGear.Set += -(360.f / FEEDING_AMMO_PER_TURN); // 正转
+							     Controller.ShootingCount = 0;
+								 }
+					 	}
+				} 
     }
 }
 
