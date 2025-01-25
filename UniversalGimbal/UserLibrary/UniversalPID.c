@@ -62,7 +62,8 @@ void PID_Calc(PID_t* pid, float real, float set)
     {
         pid->I += pid->kI_mdt * pid->Error[0];
         pid->I = ConstrainF(pid->I, pid->I_Max, -pid->I_Max);
-    }
+    }else 
+        pid->I = 0;
     pid->D = pid->kD_ddt * (pid->Error[0] - pid->Error[1]);
 
     pid->Output = pid->P + pid->I + pid->D;

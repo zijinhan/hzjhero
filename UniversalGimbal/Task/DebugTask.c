@@ -18,6 +18,46 @@ struct
     uint32_t Tail;
 } DebugData = { 0 };
 
+uint8_t Tx_Buffer[24]={0};
+
+void Uart_Transmit(void)
+{
+	float tmp_data=0.0f;
+	uint8_t i=0,j=0;
+	tmp_data=(float)Controller.View.Pitch;
+	for(i=0,j=0;i<4;i++,j++)
+	{
+		Tx_Buffer[i]=*((char *)(&tmp_data) + i);
+	}
+	tmp_data=PitchSpeedSet.Output;
+	for(i=4,j=0;i<8;i++,j++)
+	{
+		Tx_Buffer[i]=*((char *)(&tmp_data) + j);
+	}
+  tmp_data=Gimbal.Pitch.PositionPID.Output;
+	for(i=8,j=0;i<12;i++,j++)
+	{
+		Tx_Buffer[i]=*((char *)(&tmp_data) + j);
+	}
+    tmp_data=Inertial.Pitch;
+    	for(j=0;j<4;i++,j++)
+	{
+		Tx_Buffer[i]=*((char *)(&tmp_data) + j);
+	}
+	tmp_data=Gimbal.Pitch.Motor.Position.Real;
+    	for(j=0;j<4;i++,j++)
+	{
+		Tx_Buffer[i]=*((char *)(&tmp_data) + j);
+	}
+	Tx_Buffer[i++]=0x00;
+	Tx_Buffer[i++]=0x00;
+	Tx_Buffer[i++]=0x80;
+	Tx_Buffer[i++]=0x7f;
+	HAL_Delay(0);
+	HAL_UART_Transmit(&huart1,Tx_Buffer,24,2);
+//	HAL_UART_Transmit_DMA(&huart1, Tx_Buffer, 8);
+}
+
 void DebugTask(void const* argument)
 {
     uint32_t PreviousWakeTime = osKernelSysTick();
@@ -29,14 +69,24 @@ void DebugTask(void const* argument)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
 
-        DebugData.Value[0] = Controller.Move.FB.Real;
-        DebugData.Value[1] = Controller.Move.LR.Real;
-        DebugData.Value[2] = FusionINS.Robot.Speed.FB;
-        DebugData.Value[3] = FusionINS.Robot.Speed.LR;
-        DebugData.Value[4] = -Inertial.GyroLPF[AZ].Output * Controller.Move.FB.Real;
-        DebugData.Value[5] = powf(Inertial.GyroLPF[AZ].Output, 2) * GIMBAL_BOARD_OFFSET_X;
+        // DebugData.Value[0] = Controller.Move.FB.Real;
+        // DebugData.Value[1] = Controller.Move.LR.Real;
+        // DebugData.Value[2] = FusionINS.Robot.Speed.FB;
+        // DebugData.Value[3] = FusionINS.Robot.Speed.LR;
+        // DebugData.Value[4] = -Inertial.GyroLPF[AZ].Output * Controller.Move.FB.Real;
+        // DebugData.Value[5] = powf(Inertial.GyroLPF[AZ].Output, 2) * GIMBAL_BOARD_OFFSET_X;
+        // DebugData.Value[0] = Inertial.Pitch;
+        // DebugData.Value[1] = Controller.View.Pitch;
+        // DebugData.Value[2] = Inertial.Gyro[AX];
+        // DebugData.Value[3] = Gimbal.Pitch.PositionPID.Output;
+        // DebugData.Value[4] = Gimbal.Pitch.Motor.Position.Real;
+        // DebugData.Value[5] = Gimbal.Pitch.Motor.Speed.Real;
 
-        HAL_UART_Transmit_DMA(&huart6, (uint8_t*)&DebugData, sizeof(DebugData));
+        Uart_Transmit();
+
+        
+
+        //HAL_UART_Transmit_DMA(&huart1, (uint8_t*)&DebugData, sizeof(DebugData));
         // CDC_Transmit_FS((uint8_t*)&DebugData, sizeof(DebugData));
     }
 }

@@ -7,6 +7,7 @@
 
 #include "stdint.h"
 #include "cmsis_os.h"
+#include "UniversalFilter.h"
 
 #include "DjiMotor.h"
 #include "UniversalPID.h"
@@ -35,5 +36,6 @@ typedef struct
 void GimbalTask(void const* argument);
 
 extern Gimbal_t Gimbal;
+extern LPF_1stOrderIIR_t PitchSpeedSet;
 
 #endif
