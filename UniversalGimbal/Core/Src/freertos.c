@@ -54,7 +54,7 @@ osThreadId GimbalHandle;
 uint32_t GimbalBuffer[ 128 ];
 osStaticThreadDef_t GimbalControlBlock;
 osThreadId ShootingHandle;
-uint32_t ShootingBuffer[ 128 ];
+uint32_t ShootingBuffer[ 1024 ];
 osStaticThreadDef_t ShootingControlBlock;
 osThreadId VisionHandle;
 uint32_t VisionBuffer[ 128 ];
@@ -149,7 +149,7 @@ void MX_FREERTOS_Init(void) {
   ShootingHandle = osThreadCreate(osThread(Shooting), NULL);
 
   /* definition and creation of Vision */
-  osThreadStaticDef(Vision, VisionTask, osPriorityNormal, 0, 128, VisionBuffer, &VisionControlBlock);
+  osThreadStaticDef(Vision, VisionTask, osPriorityNormal, 0, 1024, VisionBuffer, &VisionControlBlock);
   VisionHandle = osThreadCreate(osThread(Vision), NULL);
 
   /* definition and creation of Inertial */

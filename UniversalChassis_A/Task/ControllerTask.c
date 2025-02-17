@@ -122,11 +122,11 @@ void Controller_MouseKeyboard(void)
 
     if (Key_Update(&Mouse.L) == KEY_LONG_PRESS && Controller.FrictionOn == SET)
 		{
-        Controller.ShootingOn = SET;
+                Controller.ShootingOn = SET;
 				Controller.ShootingCount = 1;
 		}
-//    else
-//        Controller.ShootingOn = RESET;
+    else
+        Controller.ShootingOn = RESET;
 		
     if (Key_Update(&Keyboard.Shift) == KEY_PRESSED)
     {

@@ -34,6 +34,8 @@ void ControllerTask(void const* argument)
     Controller.FrictionOn = RESET;
     Controller.ShootingOn = RESET;
     Controller.AimingOn = RESET;
+    Controller.VisionMode = VISION_MODE_ARMOR;
+    Controller.AimingInvRotateEnable = SET;
     Controller.Move.FB.Set = 0;
     Controller.Move.LR.Set = 0;
     Controller.Move.FB.Real = 0;
@@ -103,22 +105,44 @@ void Controller_Pad(void)
         Controller.FrictionOn = !Controller.FrictionOn;
 
     Controller.PadS1.Down.Value = RC_DBUS.Pad.S1 == 2;
+
+    if( RC_DBUS.Pad.S1 == 3)
+        Controller.ShootingCount = 1;	
+
     if (Key_Update(&Controller.PadS1.Down) == KEY_PRESSED && Controller.FrictionOn == SET)
         Controller.ShootingOn = SET;
     else
         Controller.ShootingOn = RESET;
 }
 
+extern int tempColor;
 void Controller_MouseKeyboard(void)
 {
-    Controller.View.Yaw += -Mouse.X * YAW_SENSITY_MOUSE;
-    if (Gimbal.Pitch.Motor.Position.Real <= PITCH_MAX_ENCODER && Gimbal.Pitch.Motor.Position.Real >= PITCH_MIN_ENCODER)
-        Controller.View.Pitch += -Mouse.Y * PITCH_SENSITY_MOUSE;
-
     if (Key_Update(&Mouse.R) == KEY_PRESSED)
+    {
+        if (!Controller.AimingOn)
+        {
+            Controller.View.YawVisionOffset = 0;
+            Controller.View.PitchVisionOffset = 0;
+        }
         Controller.AimingOn = SET;
+    }
     else
+    {
         Controller.AimingOn = RESET;
+    }
+
+    if (!Controller.AimingOn)
+    {
+        Controller.View.Yaw += -Mouse.X * YAW_SENSITY_MOUSE;
+        if (Gimbal.Pitch.Motor.Position.Real <= PITCH_MAX_ENCODER && Gimbal.Pitch.Motor.Position.Real >= PITCH_MIN_ENCODER)
+            Controller.View.Pitch += -Mouse.Y * PITCH_SENSITY_MOUSE;
+    }
+    else
+    {
+        Controller.View.YawVisionOffset += -Mouse.X * YAW_SENSITY_MOUSE * 0.1f;
+        Controller.View.PitchVisionOffset += -Mouse.Y * PITCH_SENSITY_MOUSE * 0.1f;
+    }
 
     float MoveFB = 0, MoveLR = 0;
     if (Key_Update(&Keyboard.W) == KEY_PRESSED)
@@ -147,12 +171,24 @@ void Controller_MouseKeyboard(void)
 
     if (Key_Update(&Mouse.L) == KEY_PRESSED && Controller.FrictionOn == SET)
 		{
-        Controller.ShootingOn = SET;
+                Controller.ShootingOn = SET;
 				Controller.ShootingCount++;
 		}
-//    else
-//        Controller.ShootingOn = RESET;
+    else
+        Controller.ShootingOn = RESET;
 
     if (Key_Update(&Keyboard.G) == KEY_LONG_PRESS)
         Controller.isSpinMode = !Controller.isSpinMode;
+        if (Key_Update(&Keyboard.V) == KEY_LONG_PRESS)
+    {
+        if (Controller.VisionMode == VISION_MODE_ARMOR)
+            Controller.VisionMode = VISION_MODE_POWER_RUNE_LITTLE;
+        else if (Controller.VisionMode == VISION_MODE_POWER_RUNE_LITTLE)
+            Controller.VisionMode = VISION_MODE_POWER_RUNE_BIG;
+        else
+            Controller.VisionMode = VISION_MODE_ARMOR;
+    }
+
+    if (Key_Update(&Keyboard.B) == KEY_LONG_PRESS)
+        tempColor = tempColor == 0x53 ? 0xE9 : 0x53;
 }

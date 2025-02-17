@@ -8,6 +8,9 @@
 #include "stdint.h"
 #include "cmsis_os.h"
 
+#include "MouseKeyboard.h"
+#include "VisionTask.h"
+
 typedef struct
 {
     int isEnable;
@@ -24,6 +27,8 @@ typedef struct
 		int ShootingCount;
 		
     int AimingOn;
+    VisionMode_t VisionMode;
+    int AimingInvRotateEnable;
 
     struct
     {
@@ -43,6 +48,8 @@ typedef struct
     {
         float Yaw;
         float Pitch;
+        float YawVisionOffset;
+        float PitchVisionOffset;
     } View; // degree
 } Controller_t;
 

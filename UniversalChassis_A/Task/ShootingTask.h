@@ -28,7 +28,8 @@ typedef struct
         M3508_t Motor;
         PID_t PositionPID;
         PID_t SpeedPID;
-			  uint32_t LastStuckTick;
+        uint32_t LastFeedingTick;
+        uint32_t LastStuckTick;
     } Feeding;
 } Shooting_t;
 

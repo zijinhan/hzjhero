@@ -10,7 +10,7 @@
 #include "header.h"
 
 #define SHOOTING_TASK_UPDATE_TICK 3
-#define FEEDING_TASK_UPDATE_TICK (1000 * 1 / SHOOTING_FREQ)
+#define FEEDING_PERIOD_TICK (1000 * 1 / SHOOTING_FREQ)
 
 Shooting_t Shooting;
 
@@ -19,26 +19,6 @@ void Shooting_MotorOutput(void);
 void Shooting_Disable(void);
 void Shooting_CheckStuck(void);
 
-void FeedingTask(void const* argument)
-{
-    uint32_t PreviousWakeTime = osKernelSysTick();
-
-    while (1)
-    {
-        osDelayUntil(&PreviousWakeTime, FEEDING_TASK_UPDATE_TICK);
-				if(Controller.FrictionOn)
-				{
-					if (HAL_GetTick() - Shooting.Feeding.LastStuckTick > 500  )// 未卡弹  
-						 {		
-							 if (Controller.ShootingOn && Controller.ShootingCount == 1)
-								 {
-                   Shooting.Feeding.Motor.Position.UnwrapedAfterGear.Set += -(360.f / FEEDING_AMMO_PER_TURN); // 正转
-							     Controller.ShootingCount = 0;
-								 }
-					 	}
-				} 
-    }
-}
 
 void ShootingTask(void const* argument)
 {
@@ -47,10 +27,8 @@ void ShootingTask(void const* argument)
     PID_InitStruct_t PID_InitParam = { 0 };
     PID_InitParam.DeltaTime = SHOOTING_TASK_UPDATE_TICK / 1000.f;
 
-    M3508_Init(&Shooting.Feeding.Motor, 7);
 
-    osThreadDef(Feeding, FeedingTask, osPriorityNormal, 0, 128);
-    osThreadCreate(osThread(Feeding), NULL);
+    M3508_Init(&Shooting.Feeding.Motor, 7);
 
     //摩擦轮采用分段参数 PID参数在计算函数中根据误差大小赋值
     PID_InitParam.kP = 9.8;
@@ -86,6 +64,9 @@ void ShootingTask(void const* argument)
     PID_InitParam.IntegralBand = FLOAT_MAX_VAL;
     PID_Init(&Shooting.Feeding.SpeedPID, &PID_InitParam);
 
+    Shooting.Feeding.LastFeedingTick = 0;
+    Shooting.Feeding.LastStuckTick = 0;
+
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, SHOOTING_TASK_UPDATE_TICK);
@@ -95,7 +76,32 @@ void ShootingTask(void const* argument)
             Shooting_Disable();
             continue;
         }
-				
+
+        uint32_t NowTick = HAL_GetTick();
+        if (Controller.ShootingOn &&
+            NowTick - Shooting.Feeding.LastFeedingTick > FEEDING_PERIOD_TICK && //定频射击
+            NowTick - Shooting.Feeding.LastStuckTick > 500 &&   //卡弹制动
+            Controller.ShootingCount)    //如果开启了自瞄 则仅当接近目标时启用火控
+        {
+            Shooting.Feeding.Motor.Position.UnwrapedAfterGear.Set += -(360.f / FEEDING_AMMO_PER_TURN); // 正转
+            Shooting.Feeding.LastFeedingTick = NowTick;
+            Controller.ShootingCount = 0;
+        }
+
+        
+        if (Controller.FrictionOn == SET)
+        {
+            Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Set = 7000;
+            Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Set = -7000;
+        }
+        else
+        {
+            Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Set = 0;
+            Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Set = 0;
+        }
+        Shooting_FrictionSpeedPID_Calc(SHOOTING_FRI_L);
+        Shooting_FrictionSpeedPID_Calc(SHOOTING_FRI_R);
+	
 				Shooting_CheckStuck();
 				
         Motor_UpdateUnwrap(&Shooting.Feeding.Motor); // 更新拨弹盘的累计角度->解卷绕 注意采样定理

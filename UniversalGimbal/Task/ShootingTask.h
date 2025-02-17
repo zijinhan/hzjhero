@@ -28,7 +28,8 @@ typedef struct
         M2006_t Motor;
         PID_t PositionPID;
         PID_t SpeedPID;
-				uint32_t LastStuckTick;
+		uint32_t LastStuckTick;
+        uint32_t LastFeedingTick;
     } Feeding;
 } Shooting_t;
 

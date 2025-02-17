@@ -13,7 +13,6 @@ typedef struct
     float PitchAngle;
     float YawAngle;
     float YawAngleRaw;
-    float DistanceRaw;
     float Distance;
     struct
     {
@@ -67,6 +66,7 @@ typedef struct
 } NUC_t;
 
 void NUC_Init(void);
+void NUC_SendConfig(void);
 void NUC_RxCallback(void);
 
 extern uint8_t NucRxBuf[32];
