@@ -35,11 +35,12 @@
      NucTxBuf[1] = 0xFF;
      NucTxBuf[2] = Controller.VisionMode;
      NucTxBuf[3] = Controller.AimingInvRotateEnable ? 0xE9 : 0x53;
-     NucTxBuf[5] = 0x53;   //?
+     NucTxBuf[5] = 0x00;   //?
      NucTxBuf[6] = tempColor;   //53为瞄准蓝色，E9瞄准红色
      NucTxBuf[7] = 0x00;//Controller.AimingOn ? 0xE9 : 0x53;
  
-     CDC_Transmit_FS(NucTxBuf, 8);
+    HAL_UART_Transmit_IT(&huart1, NucTxBuf, 8);
+    CDC_Transmit_FS(NucTxBuf, 8);
  }
  
  void NUC_RC_RxCallback(void)

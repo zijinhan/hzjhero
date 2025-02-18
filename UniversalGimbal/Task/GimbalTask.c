@@ -1,9 +1,9 @@
 /**
  * @attention   采用UTF-8字符集编码
- * @brief       云台任务
+ * @brief       云台任务 改进俯仰限幅
  * @authors     北工大PIP战队 樊郡捷
- * @version     v1.0
- * @date        2024-10-14
+ * @version     v1.1
+ * @date        2025-02-18
  * @details     云台控制器的更新任务
  */
 
@@ -16,7 +16,8 @@ LPF_1stOrderIIR_t PitchSpeedSet;
 float PitchCompensateFactor = 9000;
 float PitchSin, PitchCos;
 
-void Gimbal_PitchConstrainPID_Calc(void);
+void Gimbal_YawPID_Calc(void);
+void Gimbal_PitchPID_CalcWithConstrain(void);
 void Gimbal_Disable(void);
 
 void GimbalTask(void const* argument)
@@ -62,14 +63,6 @@ void GimbalTask(void const* argument)
     PID_InitParam.IntegralBand = 90;
     PID_Init(&Gimbal.Pitch.PositionPID, &PID_InitParam);
 
-    PID_InitParam.kP = 0.1;
-    PID_InitParam.kI = 0;
-    PID_InitParam.kD = 0;
-    PID_InitParam.MaxError = 10 / 360.f * 16384.f;
-    PID_InitParam.MaxOutput = 120;  // deg/s
-    PID_InitParam.DeadBand = 0;
-    PID_Init(&Gimbal.Pitch.ConstrainPID, &PID_InitParam);    //用于对采用垂直稳定的Pitch轴系统限幅的PID 限制电机的旋转角度
-
     PID_InitParam.kP = 28000;
     PID_InitParam.kI = 200000;
     PID_InitParam.kD = 0;
@@ -92,41 +85,58 @@ void GimbalTask(void const* argument)
             continue;
         }
 
-        PID_AngleCalc(&Gimbal.Yaw.PositionPID, Inertial.Yaw, Controller.View.Yaw);
-        PID_Calc(&Gimbal.Yaw.SpeedPID, Inertial.Gyro[AZ], Gimbal.Yaw.PositionPID.Output);
-
-        //Gimbal_PitchConstrainPID_Calc();
-        Controller.View.Pitch += Gimbal.Pitch.ConstrainPID.Output * (GIMBAL_TASK_UPDATE_TICK / 1000.f);
-        PID_AngleCalc(&Gimbal.Pitch.PositionPID, Inertial.Pitch, Controller.View.Pitch);
-        LPF_1stOrderIIR_Update(&PitchSpeedSet,Inertial.Gyro[AX]);
-        PID_Calc(&Gimbal.Pitch.SpeedPID, PitchSpeedSet.Output, Gimbal.Pitch.PositionPID.Output);
-        arm_sin_cos_f32(Inertial.Pitch, &PitchSin, &PitchCos);
-		if (fabs(Gimbal.Pitch.SpeedPID.Output - PitchCompensateFactor * PitchSin) <= Gimbal.Pitch.SpeedPID.MaxOut)
-			Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output - PitchCompensateFactor * PitchSin;
-		else
-			Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output;
+        Gimbal_YawPID_Calc();
+        Gimbal_PitchPID_CalcWithConstrain();
 
         ChassisBoard_SendYawOutput(Gimbal.Yaw.SpeedPID.Output);
         DjiMotor_CanID_0x1FF_Output();
 	}
 }
 
-/// @brief 根据Pitch轴电机编码器 计算限幅环输出 实现超出限幅时产生一个回转的速度
+/// @brief 计算Yaw轴PID
 /// @param  
-void Gimbal_PitchConstrainPID_Calc(void)
+void Gimbal_YawPID_Calc(void)
 {
-    const int PitchTopEnc = PITCH_MIN_ENCODER;
-    const int PitchBottomEnc = PITCH_MAX_ENCODER;   //云台上抬对应编码器数值减小
+    PID_AngleCalc(&Gimbal.Yaw.PositionPID, Inertial.Yaw, Controller.View.Yaw);
+    PID_Calc(&Gimbal.Yaw.SpeedPID, Inertial.Gyro[AZ], Gimbal.Yaw.PositionPID.Output);
+}
 
-    if (Gimbal.Pitch.Motor.Position.Real > PITCH_MAX_ENCODER)
-        PID_Calc(&Gimbal.Pitch.ConstrainPID, Gimbal.Pitch.Motor.Position.Real, PITCH_MAX_ENCODER);
-    else if (Gimbal.Pitch.Motor.Position.Real < PITCH_MIN_ENCODER)
-        PID_Calc(&Gimbal.Pitch.ConstrainPID, Gimbal.Pitch.Motor.Position.Real, PITCH_MIN_ENCODER);
+/// @brief 计算Pitch轴PID 根据Pitch轴电机编码器 计算超出限幅的角度大小 并检测云台目标角度是否会超出限幅
+/// @param  
+void Gimbal_PitchPID_CalcWithConstrain(void)
+{
+    const int PitchTopEnc = PITCH_MAX_ENCODER;
+    const int PitchBottomEnc = PITCH_MIN_ENCODER;   //云台上抬对应编码器数值增大
+
+    //下列定义永远对应上抬增大的结果
+    //与目标的差
+    float ErrAngle = AngleDiffF(Controller.View.Pitch, Inertial.Pitch, Gimbal.Pitch.PositionPID.CircleResolution);
+    //与限幅的差
+    int TopDeltaEnc, BottomDeltaEnc;
+    if (AngleDiffF(PitchTopEnc, PitchBottomEnc, Gimbal.Pitch.Motor.EncoderResolution) > 0)  //云台上抬对应编码器数值增大
+    {
+        TopDeltaEnc = AngleDiffF(PitchTopEnc, Gimbal.Pitch.Motor.Position.Real, Gimbal.Pitch.Motor.EncoderResolution);
+        BottomDeltaEnc = AngleDiffF(PitchBottomEnc, Gimbal.Pitch.Motor.Position.Real, Gimbal.Pitch.Motor.EncoderResolution);
+    }
+    else    //云台上抬对应编码器数值减小
+    {
+        TopDeltaEnc = -AngleDiffF(PitchTopEnc, Gimbal.Pitch.Motor.Position.Real, Gimbal.Pitch.Motor.EncoderResolution);
+        BottomDeltaEnc = -AngleDiffF(PitchBottomEnc, Gimbal.Pitch.Motor.Position.Real, Gimbal.Pitch.Motor.EncoderResolution);
+    }
+    float TopDeltaAngle = TopDeltaEnc * 360.f / Gimbal.Pitch.Motor.EncoderResolution;
+    float BottomDeltaAngle = BottomDeltaEnc * 360.f / Gimbal.Pitch.Motor.EncoderResolution;
+    if (ErrAngle > TopDeltaAngle)
+        Controller.View.Pitch = Controller.View.Pitch - ErrAngle + TopDeltaAngle;
+    else if (ErrAngle < BottomDeltaAngle)
+        Controller.View.Pitch = Controller.View.Pitch - ErrAngle + BottomDeltaAngle;
+    PID_AngleCalc(&Gimbal.Pitch.PositionPID, Inertial.Pitch, Controller.View.Pitch);
+    LPF_1stOrderIIR_Update(&PitchSpeedSet,Inertial.Gyro[AX]);
+    PID_Calc(&Gimbal.Pitch.SpeedPID, PitchSpeedSet.Output, Gimbal.Pitch.PositionPID.Output);
+    arm_sin_cos_f32(Inertial.Pitch, &PitchSin, &PitchCos);
+    if (fabs(Gimbal.Pitch.SpeedPID.Output - PitchCompensateFactor * PitchSin) <= Gimbal.Pitch.SpeedPID.MaxOut)
+        Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output - PitchCompensateFactor * PitchSin;
     else
-        PID_Clear(&Gimbal.Pitch.ConstrainPID);
-    
-    if (PitchTopEnc < PitchBottomEnc)
-        Gimbal.Pitch.ConstrainPID.Output = -Gimbal.Pitch.ConstrainPID.Output;
+        Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output;
 }
 
 void Gimbal_Disable(void)

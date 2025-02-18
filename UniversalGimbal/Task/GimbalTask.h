@@ -23,7 +23,6 @@ typedef struct
         GM6020_t Motor;
         PID_t PositionPID;
         PID_t SpeedPID;
-        PID_t ConstrainPID;
     } Pitch;
     
     struct
