@@ -52,7 +52,7 @@ void GimbalTask(void const* argument)
     PID_InitParam.IntegralBand = FLOAT_MAX_VAL;
     PID_Init(&Gimbal.Yaw.SpeedPID, &PID_InitParam);
 
-    PID_InitParam.kP = 0.45;
+    PID_InitParam.kP = 0.483f;
     PID_InitParam.kI = 0;
     PID_InitParam.kD = 0;
     PID_InitParam.CircleResolution = 360;
@@ -60,17 +60,17 @@ void GimbalTask(void const* argument)
     PID_InitParam.MaxOutput = 36;
     PID_InitParam.I_Max = 0;
     PID_InitParam.DeadBand = 0;
-    PID_InitParam.IntegralBand = 90;
+    PID_InitParam.IntegralBand = 0;
     PID_Init(&Gimbal.Pitch.PositionPID, &PID_InitParam);
 
-    PID_InitParam.kP = 28000;
-    PID_InitParam.kI = 200000;
+    PID_InitParam.kP = 13000;
+    PID_InitParam.kI = 3000;
     PID_InitParam.kD = 0;
     PID_InitParam.MaxError = 36;
     PID_InitParam.MaxOutput = 30000;
-    PID_InitParam.I_Max = 30000;
+    PID_InitParam.I_Max = 1600;
     PID_InitParam.DeadBand = 0;
-    PID_InitParam.IntegralBand = 1;
+    PID_InitParam.IntegralBand = FLOAT_MAX_VAL;
     PID_Init(&Gimbal.Pitch.SpeedPID, &PID_InitParam);
 
     osDelay(1000);
@@ -130,16 +130,16 @@ void Gimbal_PitchPID_CalcWithConstrain(void)
     else if (ErrAngle < BottomDeltaAngle)
         Controller.View.Pitch = Controller.View.Pitch - ErrAngle + BottomDeltaAngle;
     PID_AngleCalc(&Gimbal.Pitch.PositionPID, Inertial.Pitch, Controller.View.Pitch);
+    PID_Calc(&Gimbal.Pitch.SpeedPID, PitchSpeedSet.Output, Gimbal.Pitch.PositionPID.Output); 
     LPF_1stOrderIIR_Update(&PitchSpeedSet,Inertial.Gyro[AX]);
-    PID_Calc(&Gimbal.Pitch.SpeedPID, PitchSpeedSet.Output, Gimbal.Pitch.PositionPID.Output);
-    arm_sin_cos_f32(Inertial.Pitch, &PitchSin, &PitchCos);
+    arm_sin_cos_f32(Inertial.Pitch, &PitchSin, &PitchCos);   
     if (fabs(Gimbal.Pitch.SpeedPID.Output - PitchCompensateFactor * PitchSin) <= Gimbal.Pitch.SpeedPID.MaxOut)
         Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output - PitchCompensateFactor * PitchSin;
     else
-        Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output;
+         Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output;
 }
 
-void Gimbal_Disable(void)
+void Gimbal_Disable(void)   
 {
     ChassisBoard_SendYawOutput(0);
 

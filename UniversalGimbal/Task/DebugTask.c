@@ -29,7 +29,7 @@ void Uart_Transmit(void)
 	{
 		Tx_Buffer[i]=*((char *)(&tmp_data) + i);
 	}
-	tmp_data=PitchSpeedSet.Output;
+	tmp_data=Inertial.Pitch;
 	for(i=4,j=0;i<8;i++,j++)
 	{
 		Tx_Buffer[i]=*((char *)(&tmp_data) + j);
@@ -39,12 +39,12 @@ void Uart_Transmit(void)
 	{
 		Tx_Buffer[i]=*((char *)(&tmp_data) + j);
 	}
-    tmp_data=Inertial.Pitch;
+    tmp_data= PitchSpeedSet.Output;
     	for(j=0;j<4;i++,j++)
 	{
 		Tx_Buffer[i]=*((char *)(&tmp_data) + j);
 	}
-	tmp_data=Gimbal.Pitch.Motor.Position.Real;
+	tmp_data=0;
     	for(j=0;j<4;i++,j++)
 	{
 		Tx_Buffer[i]=*((char *)(&tmp_data) + j);

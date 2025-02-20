@@ -135,8 +135,7 @@ void Controller_MouseKeyboard(void)
     if (!Controller.AimingOn)
     {
         Controller.View.Yaw += -Mouse.X * YAW_SENSITY_MOUSE;
-        if (Gimbal.Pitch.Motor.Position.Real <= PITCH_MAX_ENCODER && Gimbal.Pitch.Motor.Position.Real >= PITCH_MIN_ENCODER)
-            Controller.View.Pitch += -Mouse.Y * PITCH_SENSITY_MOUSE;
+        Controller.View.Pitch += -Mouse.Y * PITCH_SENSITY_MOUSE;
     }
     else
     {
