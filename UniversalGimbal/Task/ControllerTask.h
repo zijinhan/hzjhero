@@ -29,7 +29,8 @@ typedef struct
     int AimingOn;
     VisionMode_t VisionMode;
     int AimingInvRotateEnable;
-
+    float AimingPID_AXIS_YAW_Error;
+		
     struct
     {
         struct

@@ -83,7 +83,8 @@
          if (Controller.ShootingOn &&
              NowTick - Shooting.Feeding.LastFeedingTick > FEEDING_PERIOD_TICK && //定频射击
              NowTick - Shooting.Feeding.LastStuckTick > 500 &&   //卡弹制动
-             Controller.ShootingCount)    //如果开启了自瞄 则仅当接近目标时启用火控
+             (!Controller.AimingOn || Vision.AimingPID[AXIS_YAW].Error[0] < 1.f) &&   //如果开启了自瞄 则仅当接近目标时启用火控
+						 Controller.ShootingCount) 
          {
              Shooting.Feeding.Motor.Position.UnwrapedAfterGear.Set += -(360.f / FEEDING_AMMO_PER_TURN); // 正转
              Shooting.Feeding.LastFeedingTick = NowTick;

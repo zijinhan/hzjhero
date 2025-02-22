@@ -24,6 +24,7 @@ typedef struct
     int ShootingOn;
 		int ShootingCount;
 		
+    float AimingPID_AXIS_YAW_Error;
     int AimingOn;
     struct
     {

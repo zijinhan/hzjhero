@@ -137,7 +137,8 @@ void VisionTask(void const* argument)
         Vision.AimingPID[AXIS_YAW].kD_ddt = AimingPID_kD / DeltaTime;
         PID_Calc(&Vision.AimingPID[AXIS_YAW], Vision.NUC->YawAngle, Vision_YawPathPreview() + Controller.View.YawVisionOffset);
         Controller.View.Yaw += Vision.AimingPID[AXIS_YAW].Output * DeltaTime;
-
+        Controller.AimingPID_AXIS_YAW_Error = Vision.AimingPID[AXIS_YAW].Error[0];
+        
         // Vision.AimingPID[AXIS_PITCH].kI_mdt = AimingPID_kI * DeltaTime;
         // Vision.AimingPID[AXIS_PITCH].kD_ddt = AimingPID_kD / DeltaTime;
         // PID_Calc(&Vision.AimingPID[AXIS_PITCH], Vision.NUC->PitchAngle, 0);
