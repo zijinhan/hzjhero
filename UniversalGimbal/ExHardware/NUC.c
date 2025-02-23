@@ -98,9 +98,9 @@
  
          if (FrameHeaderOffset != 0)
          {
-             // HAL_UART_DMAStop(&huart1);
-             // HAL_UART_Receive(&huart1, NucRxBuf, FrameHeaderOffset, 1);
-             // HAL_UART_Receive_DMA(&huart1, NucRxBuf, NUC_PACKAGE_LENGTH);
+              HAL_UART_DMAStop(&huart1);
+              HAL_UART_Receive(&huart1, NucRxBuf, FrameHeaderOffset, 1);
+              HAL_UART_Receive_DMA(&huart1, NucRxBuf, NUC_PACKAGE_LENGTH);
              return;
          }
      }
