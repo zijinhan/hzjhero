@@ -31,7 +31,7 @@ void GimbalTask(void const* argument)
 
     GM6020_Init(&Gimbal.Pitch.Motor, 2);
 
-    PID_InitParam.kP = 0.6f;
+    PID_InitParam.kP = 0.5f;
     PID_InitParam.kI = 0;
     PID_InitParam.kD = 0;
     PID_InitParam.CircleResolution = 360;
@@ -42,8 +42,8 @@ void GimbalTask(void const* argument)
     PID_InitParam.IntegralBand = FLOAT_MAX_VAL;
     PID_Init(&Gimbal.Yaw.PositionPID, &PID_InitParam);
 
-    PID_InitParam.kP = 25000;
-    PID_InitParam.kI = 6000;
+    PID_InitParam.kP = 22000;
+    PID_InitParam.kI = 5000;
     PID_InitParam.kD = 0;
     PID_InitParam.MaxError = 36;
     PID_InitParam.MaxOutput = 30000;

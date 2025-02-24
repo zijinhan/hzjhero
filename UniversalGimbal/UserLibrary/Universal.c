@@ -77,4 +77,5 @@ void HanningWindow_Init(float* out, int n)
 {
     for (int i = 0; i < n; i++)
         out[i] = 0.5f - 0.5f * arm_cos_f32(2 * PI *  i / (n - 1));
+
 }

@@ -147,6 +147,19 @@ void ChassisBoard_SendError(void)
     }
 }
 
+void ChassisBoard_SendShooting(void)
+{
+    BoardCommCanMail_t *ShootingMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
+    if (ShootingMail != NULL)
+    {
+        ShootingMail->ID = BOARD_COMM_GIMBAL_SHOOTING_CANID;
+        ShootingMail->DLC = 1;
+        ShootingMail->Data[0] = 0;
+        ShootingMail->Data[0] |= (Shooting.Feeding.isEnable ? 1 : 0) << 0;
+        osMailPut(BoardCommTxMailQueue, ShootingMail);
+    }
+}
+
 void ChassisBoard_SendFusionInsSpeed(void)
 {
     BoardCommCanMail_t* SpeedMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);

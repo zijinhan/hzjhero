@@ -30,7 +30,7 @@ void PowerControlTask(void const* argument)
     PID_InitParam.I_Max = 10.f;
     PID_Init(&PowerControl.PowerPID, &PID_InitParam);
 
-    PowerControl.Cap->InputPower.Set = 80;
+    PowerControl.Cap->InputPower.Set = 65;
     SuperCap_SendInputPower();
     PowerControl.Cap->OutputVoltage.Set = 24;
     SuperCap_SendOutputVoltage();

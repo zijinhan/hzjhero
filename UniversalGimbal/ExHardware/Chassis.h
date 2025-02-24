@@ -21,6 +21,7 @@ void ChassisBoard_SendRcVision(void);
 void ChassisBoard_SendYawOutput(float YawCurrentSet);
 void ChassisBoard_SendError(void);
 void ChassisBoard_SendFusionInsSpeed(void);
+void ChassisBoard_SendShooting(void);
 
 extern Chassis_t Chassis;
 

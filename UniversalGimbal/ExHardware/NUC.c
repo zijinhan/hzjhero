@@ -136,4 +136,3 @@
      if (VisionHandle)
          osThreadResume(VisionHandle);
  }
- 

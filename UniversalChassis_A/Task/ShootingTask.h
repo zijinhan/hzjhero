@@ -16,15 +16,10 @@
 
 typedef struct
 {
-    struct
-    {
-        M3508_t Motor;
-        LPF_1stOrderIIR_t SpeedFilter;
-        PID_t SpeedPID;
-    } Friction[2];
 
     struct
     {
+			  int isEnable;
         M3508_t Motor;
         PID_t PositionPID;
         PID_t SpeedPID;

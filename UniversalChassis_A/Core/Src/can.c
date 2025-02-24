@@ -325,6 +325,9 @@ void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef* hcan)
     case BOARD_COMM_GIMBAL_ERROR_CANID:
       GimbalBoard_ReceiveError(&RxMessage, Data);
       break;
+		  case BOARD_COMM_GIMBAL_SHOOTING_CANID:
+      ChassisBoard_ReceiveShooting(&RxMessage, Data);
+      break;
     case BOARD_COMM_GIMBAL_FUSION_INS_SPEED_CANID:
       GimbalBoard_ReceiveFusionInsSpeed(&RxMessage, Data);
       break;

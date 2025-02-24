@@ -25,12 +25,15 @@ typedef struct
 
     struct
     {
-        M2006_t Motor;
-        PID_t PositionPID;
+        M3508_t Motor;
         PID_t SpeedPID;
-		uint32_t LastStuckTick;
-        uint32_t LastFeedingTick;
+    } Friction_Synchronize;
+
+    struct
+    {
+        int isEnable;
     } Feeding;
+    
 } Shooting_t;
 
 void ShootingTask(void const* argument);
