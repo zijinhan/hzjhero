@@ -22,9 +22,8 @@ typedef struct
 		
     int FrictionOn;
     int ShootingOn;
-		int ShootingCount;
+	int ShootingCount;
 		
-    float AimingPID_AXIS_YAW_Error;
     int AimingOn;
     struct
     {

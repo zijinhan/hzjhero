@@ -1,8 +1,8 @@
 /* USER CODE BEGIN Header */
 /**
- * @attention   采用UTF-8字符集编码
- * @brief       主函数
- * @authors     北工大PIP战队 樊郡捷
+ * @attention   采用UTF-8字符集编�?
+ * @brief       主函�?
+ * @authors     北工大PIP战队 樊郡�?
  * @version     v1.0
  * @date        2024-10-14
  * @details     非必要不在此编写控制逻辑的初始化 而是将其转到各模块的任务主循环前
@@ -86,7 +86,7 @@ int main(void)
   /* MCU Configuration--------------------------------------------------------*/
 
   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
-   HAL_Init();
+  HAL_Init();
 
   /* USER CODE BEGIN Init */
 
