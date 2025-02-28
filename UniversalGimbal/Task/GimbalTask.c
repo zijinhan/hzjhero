@@ -42,8 +42,8 @@ void GimbalTask(void const* argument)
     PID_InitParam.IntegralBand = FLOAT_MAX_VAL;
     PID_Init(&Gimbal.Yaw.PositionPID, &PID_InitParam);
 
-    PID_InitParam.kP = 22000;
-    PID_InitParam.kI = 5000;
+    PID_InitParam.kP = 20000;
+    PID_InitParam.kI = 4000;
     PID_InitParam.kD = 0;
     PID_InitParam.MaxError = 36;
     PID_InitParam.MaxOutput = 30000;
@@ -133,9 +133,9 @@ void Gimbal_PitchPID_CalcWithConstrain(void)
     PID_Calc(&Gimbal.Pitch.SpeedPID, PitchSpeedSet.Output, Gimbal.Pitch.PositionPID.Output); 
     LPF_1stOrderIIR_Update(&PitchSpeedSet,Inertial.Gyro[AX]);
     arm_sin_cos_f32(Inertial.Pitch, &PitchSin, &PitchCos);   
-    if (fabs(Gimbal.Pitch.SpeedPID.Output - PitchCompensateFactor * PitchSin) <= Gimbal.Pitch.SpeedPID.MaxOut)
-        Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output - PitchCompensateFactor * PitchSin;
-    else
+    // if (fabs(Gimbal.Pitch.SpeedPID.Output - PitchCompensateFactor * PitchSin) <= Gimbal.Pitch.SpeedPID.MaxOut)
+    //     Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output - PitchCompensateFactor * PitchSin;
+    // else
          Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output;
 }
 

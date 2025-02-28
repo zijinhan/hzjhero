@@ -178,9 +178,9 @@ void InertialTask(void const* argument)
         Inertial.Accel[AX] = Inertial.IMU->Accel[AY];
         Inertial.Accel[AY] = -Inertial.IMU->Accel[AX];
         Inertial.Accel[AZ] = Inertial.IMU->Accel[AZ];
-        Inertial.Gyro[AX] = Inertial.IMU->Gyro[AY];
-        Inertial.Gyro[AY] = -Inertial.IMU->Gyro[AX];
-        Inertial.Gyro[AZ] = Inertial.IMU->Gyro[AZ];
+        Inertial.Gyro[AX]  = Inertial.IMU->Gyro[AY];
+        Inertial.Gyro[AY]  = -Inertial.IMU->Gyro[AX];
+        Inertial.Gyro[AZ]  = Inertial.IMU->Gyro[AZ];
 
         // demo function,用于修正安装误差,可以不管,本demo暂时没用
         // IMU_Param_Correction(&Inertial_Param, Inertial.Gyro, Inertial.Accel);

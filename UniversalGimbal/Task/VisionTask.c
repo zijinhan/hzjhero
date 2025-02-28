@@ -15,7 +15,7 @@
  float Vision_PitchTrajectory(void);
  
 float temp_picth = 1.5;
-float temp_yaw = 0.2;
+float temp_yaw = 9.1;
 
  void VisionTask(void const* argument)
  {
@@ -68,7 +68,7 @@ float temp_yaw = 0.2;
          //短时间内连续瞄准 以大于200ms周期更新其云台系下的角速度以及目标相对高度差
          if (NowTick - YawAS_PrevUpdateTick > 200 && DeltaTick < 100)
          {
-             float TargetAngle = Inertial.Yaw + -Vision.NUC->YawAngle * 1.2f;   //目标方位角 1.3修正量纲误差
+             float TargetAngle = Inertial.Yaw + -Vision.NUC->YawAngle * 0.7f;   //目标方位角 1.3修正量纲误差
              float deltaYawAngle = TargetAngle - YawAS_PrevAngle;
              Vision.YawAngularSpeed = DEG2RAD(deltaYawAngle / ((NowTick - YawAS_PrevUpdateTick) / 1000.f));
              YawAS_PrevAngle = TargetAngle;
@@ -79,11 +79,14 @@ float temp_yaw = 0.2;
  
          Vision.AimingPID[AXIS_YAW].kI_mdt = AimingPID_kI * DeltaTime;
          Vision.AimingPID[AXIS_YAW].kD_ddt = AimingPID_kD / DeltaTime;
+				 
          // PID_Calc(&Vision.AimingPID[AXIS_YAW], Vision.NUC->YawAngle, Vision_YawPathPreview() + Controller.View.YawVisionOffset);
-				 Controller.View.YawVisionOffset = Vision_PitchTrajectory();
+
          PID_Calc(&Vision.AimingPID[AXIS_YAW], Vision.NUC->YawAngle, Controller.View.YawVisionOffset);
-         Controller.View.Yaw += Vision.AimingPID[AXIS_YAW].Output * DeltaTime + temp_yaw;
-   
+          Controller.View.Yaw += Vision.AimingPID[AXIS_YAW].Output * DeltaTime - temp_yaw ;
+//        Controller.View.Yaw  = Inertial.Yaw - Vision.NUC->YawAngle + temp_yaw; 
+				 
+				 
          // Vision.AimingPID[AXIS_PITCH].kI_mdt = AimingPID_kI * DeltaTime;
          // Vision.AimingPID[AXIS_PITCH].kD_ddt = AimingPID_kD / DeltaTime;
          // PID_Calc(&Vision.AimingPID[AXIS_PITCH], Vision.NUC->PitchAngle, 0);

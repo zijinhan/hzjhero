@@ -99,7 +99,6 @@ void Feeding_Disable(void)
 				 {
 
                 Feeding_Enable();
-//              Controller.ShootingCount = 0;
 				 }
         else
             Feeding_Disable();

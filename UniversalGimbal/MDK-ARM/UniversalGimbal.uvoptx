@@ -163,12 +163,12 @@
         <Ww>
           <count>1</count>
           <WinNumber>1</WinNumber>
-          <ItemText>Inertial</ItemText>
+          <ItemText>Inertial,0x0A</ItemText>
         </Ww>
         <Ww>
           <count>2</count>
           <WinNumber>1</WinNumber>
-          <ItemText>BMI088</ItemText>
+          <ItemText>BMI088,0x0A</ItemText>
         </Ww>
         <Ww>
           <count>3</count>
@@ -289,6 +289,21 @@
           <count>26</count>
           <WinNumber>1</WinNumber>
           <ItemText>Vision_t</ItemText>
+        </Ww>
+        <Ww>
+          <count>27</count>
+          <WinNumber>1</WinNumber>
+          <ItemText>Vision</ItemText>
+        </Ww>
+        <Ww>
+          <count>28</count>
+          <WinNumber>1</WinNumber>
+          <ItemText>TargetAngle</ItemText>
+        </Ww>
+        <Ww>
+          <count>29</count>
+          <WinNumber>1</WinNumber>
+          <ItemText>Vision_YawPathPreview</ItemText>
         </Ww>
       </WatchWindow1>
       <WatchWindow2>
