@@ -79,3 +79,29 @@ void HanningWindow_Init(float* out, int n)
         out[i] = 0.5f - 0.5f * arm_cos_f32(2 * PI *  i / (n - 1));
 
 }
+
+void AngleUnwrap_Init(AngleUnwrap_t* angleUnwrap, float value, float circle)
+{
+    angleUnwrap->Value = value;
+    angleUnwrap->Unwraped = value;
+    angleUnwrap->PrevVal = value;
+    angleUnwrap->Circle = circle;
+}
+
+float AngleUnwrap_Update(AngleUnwrap_t* angleUnwrap, float value)
+{
+    angleUnwrap->Value = value;
+    float DeltaAngle = angleUnwrap->Value - angleUnwrap->PrevVal;
+    angleUnwrap->PrevVal = value;
+
+    //过零点时计算劣弧
+    float HalfCircle = angleUnwrap->Circle / 2;
+    if (DeltaAngle > HalfCircle)
+        DeltaAngle -= angleUnwrap->Circle;
+    else if (DeltaAngle < -HalfCircle)
+        DeltaAngle += angleUnwrap->Circle;
+
+    angleUnwrap->Unwraped += DeltaAngle;
+
+    return angleUnwrap->Unwraped;
+}

@@ -73,7 +73,7 @@ void DM4310_TryUpdate(int ID, uint8_t data[8])
 {
     for (int i = 0; i < DM4310_LIST_MAX_LENGTH; i++)
     {
-        if (DM4310_List[i].Parent != NULL)
+        if (DM4310_List[i].Parent != NULL && DM4310_List[i].RxID == ID)
         {
             DM4310_Update(DM4310_List[i].Parent, data);
             return;
@@ -100,7 +100,7 @@ void DM4310_MitOutput(DM4310_t* motor)
 {
     DM4310_Special_t* DM4310_Special = motor->SpecialData;
     
-    if (DM4310_Special->isEnable == RESET)
+    if (!DM4310_Special->isEnable)
         DM4310_Enable(motor);
 
     uint16_t SpeedSet = 0xFFF / 2 + motor->Speed.Set;

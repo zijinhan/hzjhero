@@ -13,6 +13,7 @@ typedef DjiMotor_t M2006_t;
 typedef DjiMotor_t GM6020_t;
 
 void M3508_Init(M3508_t* motor, int ID);
+void M3508P14_Init(M3508_t* motor, int ID);
 void M2006_Init(M2006_t* motor, int ID);
 void GM6020_Init(GM6020_t* motor, int ID);
 void DjiMotor_Update(DjiMotor_t* motor, uint8_t data[8]);

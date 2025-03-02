@@ -46,10 +46,9 @@ typedef struct
         int Unwraped;	//解卷绕后的总旋转
         struct
         {
-            float Set;  //输出轴角度值设定值
-            float Real; //输出轴角度值真实值
+            int Set;	//设定值
+            int Real;	//真实值
         } UnwrapedAfterGear;    //经过减速箱后的输出轴总旋转角度 单位:度
-
     } Position;
 
     int Temperature;	//实际温度值

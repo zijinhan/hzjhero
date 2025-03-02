@@ -42,6 +42,32 @@ void M3508_Init(M3508_t* motor, int ID)
         DjiMotor_CanID_0x1FF_List[ID - 5] = motor;
 }
 
+void M3508P14_Init(M3508_t* motor, int ID)
+{
+    motor->Type = MOTOR_TYPE_M3508;
+    motor->EncoderResolution = 8192;
+    motor->GearRatio = 14;
+
+    motor->Current.Set = 0;
+    motor->Current.Real = 0;
+    motor->Speed.Set = 0;
+    motor->Speed.Real = 0;
+    motor->Position.Set = 0;
+    motor->Position.Real = 0;
+    motor->Position.PrevReal = 0;
+    motor->Position.Unwraped = 0;
+    motor->Position.UnwrapedAfterGear.Set = 0;
+    motor->Position.UnwrapedAfterGear.Real = 0;
+    motor->Temperature = 0;
+    
+    motor->LastOnlineTick = 0;
+
+    if (ID >= 1 && ID <= 4)
+        DjiMotor_CanID_0x200_List[ID - 1] = motor;
+    else if (ID >= 5 && ID <= 8)
+        DjiMotor_CanID_0x1FF_List[ID - 5] = motor;
+}
+
 void M2006_Init(M2006_t* motor, int ID)
 {
     motor->Type = MOTOR_TYPE_M2006;

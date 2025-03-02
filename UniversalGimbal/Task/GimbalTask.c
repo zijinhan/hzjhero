@@ -13,7 +13,7 @@
 
 Gimbal_t Gimbal;
 LPF_1stOrderIIR_t PitchSpeedSet;
-float PitchCompensateFactor = 9000;
+float PitchCompensateFactor = 9000;     //重力补偿系数
 float PitchSin, PitchCos;
 
 void Gimbal_YawPID_Calc(void);
@@ -98,7 +98,10 @@ void GimbalTask(void const* argument)
 void Gimbal_YawPID_Calc(void)
 {
     PID_AngleCalc(&Gimbal.Yaw.PositionPID, Inertial.Yaw, Controller.View.Yaw);
-    PID_Calc(&Gimbal.Yaw.SpeedPID, Inertial.Gyro[AZ], Gimbal.Yaw.PositionPID.Output);
+    float SpeedSet = Gimbal.Yaw.PositionPID.Output;
+    if (Controller.AimingOn && Vision.isDetected)
+        SpeedSet += Vision.Yaw.CompensatePID.Output;
+    PID_Calc(&Gimbal.Yaw.SpeedPID, Inertial.Gyro[AZ], SpeedSet);
 }
 
 /// @brief 计算Pitch轴PID 根据Pitch轴电机编码器 计算超出限幅的角度大小 并检测云台目标角度是否会超出限幅
@@ -131,11 +134,11 @@ void Gimbal_PitchPID_CalcWithConstrain(void)
         Controller.View.Pitch = Controller.View.Pitch - ErrAngle + BottomDeltaAngle;
     PID_AngleCalc(&Gimbal.Pitch.PositionPID, Inertial.Pitch, Controller.View.Pitch);
     PID_Calc(&Gimbal.Pitch.SpeedPID, PitchSpeedSet.Output, Gimbal.Pitch.PositionPID.Output); 
-    LPF_1stOrderIIR_Update(&PitchSpeedSet,Inertial.Gyro[AX]);
+    LPF_1stOrderIIR_Update(&PitchSpeedSet,Inertial.Gyro[AX]);   //陀螺仪速度过一遍低通滤波
     arm_sin_cos_f32(Inertial.Pitch, &PitchSin, &PitchCos);   
-    // if (fabs(Gimbal.Pitch.SpeedPID.Output - PitchCompensateFactor * PitchSin) <= Gimbal.Pitch.SpeedPID.MaxOut)
-    //     Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output - PitchCompensateFactor * PitchSin;
-    // else
+    if (fabs(Gimbal.Pitch.SpeedPID.Output - PitchCompensateFactor * PitchSin) <= Gimbal.Pitch.SpeedPID.MaxOut)  //重力补偿后输出小于最大值则采用补偿量
+        Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output - PitchCompensateFactor * PitchSin;
+    else
          Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output;
 }
 

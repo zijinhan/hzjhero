@@ -27,12 +27,42 @@ typedef struct
 
     int isDetected;
 
-    PID_t AimingPID[2];
-    
     float AmmoSpeed;
-    float HeightErr;
-    float YawAngularSpeed;  //目标角速度 rad/s
 
+    struct
+    {
+        int isRotate;
+        int RotateDir;  //目标旋转方向 >0逆时针(从左到右) <0顺时针(从右到左)
+
+        uint32_t LastTargetChangeTick;
+        float TargetCenterAngle;
+
+        PID_t CompensatePID;
+
+        AngleUnwrap_t Angle;    //目标瞄准点方位角
+        float AngularSpeed;     //目标角速度 rad/s
+        KalmanFilter1st_t AngularSpeedFilter;
+
+        arm_rfft_fast_instance_f32 FFT;
+        float HanningWindow[VISION_FFT_LEN];
+        MeanQueue_t ArcQueue;
+        float FreqMag[32];
+
+        float PeakFreq;
+        KalmanFilter1st_t PeakFreqFilter;
+        float PeakFreqPhase;
+
+        float Target;   //最终输出的方位角
+    } Yaw;
+
+    struct
+    {
+        float HeightErr;
+        LPF_1stOrderIIR_t HeightErrFilter;
+        float PrevHeightErr;
+
+        float Target;   //最终输出的方位角
+    } Pitch;
 } Vision_t;
 
 void VisionTask(void const* argument);
