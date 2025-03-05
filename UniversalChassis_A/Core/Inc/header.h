@@ -34,6 +34,7 @@
 #include "RC_Vision.h"
 #include "SuperCap.h"
 #include "bsp_imu.h"
+#include "Referee.h"
 
 //外硬设
 #include "usart.h"
@@ -50,6 +51,7 @@
 #include "MouseKeyboard.h"
 #include "QuaternionEKF.h"
 #include "FusionINS.h"
+#include "UniversalCRC.h"
 
 //任务
 #include "DaemonTask.h"

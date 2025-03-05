@@ -221,18 +221,18 @@ void CAN1_UniversalInit(void)
     HAL_CAN_MspInit(&hcan1);
     HAL_CAN_Start(&hcan1);
 
-    //在我们的需求中无需过滤报文 因此初始化一个允许一切报文通过的过滤器
+    //在我们的�?求中无需过滤报文 因此初始化一个允许一切报文�?�过的过滤器
     CAN_FilterTypeDef FilterConfig;
-    FilterConfig.FilterBank = 0;                      //过滤器组号
+    FilterConfig.FilterBank = 0;                      //过滤器组�?
     FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  //过滤模式：屏蔽位模式/列表模式
-    FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //过滤器位宽：32位
+    FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //过滤器位宽：32�?
     FilterConfig.FilterIdHigh = 0x0000;               //32位ID
     FilterConfig.FilterIdLow = 0x0000;
     FilterConfig.FilterMaskIdHigh = 0x0000;           //32位MASK
     FilterConfig.FilterMaskIdLow = 0x0000;
-    FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO0; //过滤器0关联到FIFO0
-    FilterConfig.FilterActivation = ENABLE;           //激活滤波器0
-    FilterConfig.SlaveStartFilterBank = 14;           //使用单个CAN外设时此参数无意义
+    FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO0; //过滤�?0关联到FIFO0
+    FilterConfig.FilterActivation = ENABLE;           //�?活滤波器0
+    FilterConfig.SlaveStartFilterBank = 14;           //使用单个CAN外设时此参数无意�?
     HAL_CAN_ConfigFilter(&hcan1, &FilterConfig);
     HAL_CAN_ActivateNotification(&hcan1, CAN_IT_RX_FIFO0_MSG_PENDING);
 }
@@ -242,18 +242,18 @@ void CAN2_UniversalInit(void)
     HAL_CAN_MspInit(&hcan2);
     HAL_CAN_Start(&hcan2);
 
-    //在我们的需求中无需过滤报文 因此初始化一个允许一切报文通过的过滤器
+    //在我们的�?求中无需过滤报文 因此初始化一个允许一切报文�?�过的过滤器
     CAN_FilterTypeDef FilterConfig;
-    FilterConfig.FilterBank = 15;                     //过滤器组号
+    FilterConfig.FilterBank = 15;                     //过滤器组�?
     FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  //过滤模式：屏蔽位模式/列表模式
-    FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //过滤器位宽：32位
+    FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //过滤器位宽：32�?
     FilterConfig.FilterIdHigh = 0x0000;               //32位ID
     FilterConfig.FilterIdLow = 0x0000;
     FilterConfig.FilterMaskIdHigh = 0x0000;           //32位MASK
     FilterConfig.FilterMaskIdLow = 0x0000;
-    FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO1; //过滤器15关联到FIFO1
-    FilterConfig.FilterActivation = ENABLE;           //激活滤波器15
-    FilterConfig.SlaveStartFilterBank = 14;           //使用单个CAN外设时此参数无意义
+    FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO1; //过滤�?15关联到FIFO1
+    FilterConfig.FilterActivation = ENABLE;           //�?活滤波器15
+    FilterConfig.SlaveStartFilterBank = 14;           //使用单个CAN外设时此参数无意�?
     HAL_CAN_ConfigFilter(&hcan2, &FilterConfig);
 
     HAL_CAN_ActivateNotification(&hcan2, CAN_IT_RX_FIFO1_MSG_PENDING);

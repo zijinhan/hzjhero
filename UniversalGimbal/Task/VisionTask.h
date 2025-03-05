@@ -27,6 +27,7 @@ typedef struct
 
     int isDetected;
 
+
     float AmmoSpeed;
 
     struct

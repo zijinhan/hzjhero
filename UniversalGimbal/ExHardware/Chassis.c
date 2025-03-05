@@ -25,6 +25,7 @@ void ChassisBoard_ReceiveError(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
         Daemon.ErrorFlag |= ((data[0] << 8) | data[1]);
         Chassis.LastOnlineTick = HAL_GetTick();
         break;
+		 
     default:
         break;
     }
@@ -41,6 +42,59 @@ void ChassisBoard_ReceiveSpeed(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
         break;
     default:
         break;
+    }
+}
+
+
+static uint8_t s_RefereeRxBuf[REFEREE_CAN_MAX_LEN] = {0}; // 累计接收的帧数据暂存
+static uint16_t s_BytesReceived = 0;                      // 当前已收到的总字节数
+static uint16_t s_TotalFrameLen = 0;                      // 维护当前整帧数据长度(还未确定的话为0)
+/// @brief 接收底盘转发的裁判数据 将其重组成完整数据包后 交由Referee模块进行解析
+/// @param canHeader    CAN报文头
+/// @param data         数据
+void GimbalBoard_ReceiveReferee(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
+{
+    if (canHeader->StdId < BOARD_COMM_REFEREE_CANID)
+    {
+        return;
+    }
+
+    uint16_t packIndex = canHeader->StdId - BOARD_COMM_REFEREE_CANID;
+
+    if (packIndex > 24) // 24*8=192 字节，若超过则忽略
+    {
+        return;
+    }
+
+    uint16_t offset = packIndex * 8;
+    uint8_t dlc = canHeader->DLC;
+
+    if ((offset + dlc) <= REFEREE_CAN_MAX_LEN)
+    {
+        memcpy(&s_RefereeRxBuf[offset], data, dlc);
+
+        // 更新“已收到的字节”计数：取最大覆盖范围
+        uint16_t endPos = offset + dlc;
+        if (endPos > s_BytesReceived)
+        {
+            s_BytesReceived = endPos;
+        }
+    }
+
+    if ((s_TotalFrameLen == 0) && (s_BytesReceived >= 7))
+    {
+        uint16_t dataLen = (s_RefereeRxBuf[1]) | (s_RefereeRxBuf[2] << 8);
+        s_TotalFrameLen = 5 + 2 + dataLen + 2; // 整个帧 = 帧头5 + DataLen2 + 有效载荷 + CRC16(2)
+    }
+
+    if ((s_TotalFrameLen != 0) && (s_BytesReceived >= s_TotalFrameLen))
+    {
+        Referee_RxCallback_Parsing(s_RefereeRxBuf, s_TotalFrameLen);
+
+        // 调用完后重置相关状态，等待下一帧
+        s_BytesReceived = 0;
+        s_TotalFrameLen = 0;
+        memset(s_RefereeRxBuf, 0, REFEREE_CAN_MAX_LEN);
     }
 }
 

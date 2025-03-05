@@ -25,11 +25,12 @@ typedef struct
     int FrictionOn;
     int ShootingOn;
 		int ShootingCount;
+
 		
     int AimingOn;
     VisionMode_t VisionMode;
     int AimingInvRotateEnable;
-
+		
 		
     struct
     {

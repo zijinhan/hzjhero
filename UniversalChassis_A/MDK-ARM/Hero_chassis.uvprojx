@@ -340,7 +340,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32F427xx</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;../Middlewares/ST/ARM/DSP/Inc;../Task;../UserLibrary;../ExHardware;../ExHardware/MPU6500;../../</IncludePath>
+              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;../Task;../UserLibrary;../ExHardware;../ExHardware/MPU6500;../../;..\Drivers\CMSIS\DSP\Include</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -699,6 +699,11 @@
               <FileType>1</FileType>
               <FilePath>..\ExHardware\SuperCap.c</FilePath>
             </File>
+            <File>
+              <FileName>Referee.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\ExHardware\Referee.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -748,6 +753,11 @@
               <FileName>UniversalFilter.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\UserLibrary\UniversalFilter.c</FilePath>
+            </File>
+            <File>
+              <FileName>UniversalCRC.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\UserLibrary\UniversalCRC.c</FilePath>
             </File>
           </Files>
         </Group>

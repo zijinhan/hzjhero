@@ -689,6 +689,11 @@
               <FileType>1</FileType>
               <FilePath>..\ExHardware\NUC.c</FilePath>
             </File>
+            <File>
+              <FileName>Referee.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\ExHardware\Referee.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -823,6 +828,11 @@
               <FileName>FusionKF.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\UserLibrary\FusionKF.c</FilePath>
+            </File>
+            <File>
+              <FileName>UniversalCRC.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\UserLibrary\UniversalCRC.c</FilePath>
             </File>
           </Files>
         </Group>

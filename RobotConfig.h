@@ -54,7 +54,7 @@ enum RobotNumber
 #define FEEDING_AMMO_PER_TURN 6 //拨弹盘每圈弹量
 #define SHOOTING_FREQ 5        //射击频率
 
-#define VISION_CHASSIS_SPEED_SCALE 0.8f  //视觉预瞄的速度补偿系数 具体见Vision_PathPreview
+#define VISION_CHASSIS_SPEED_SCALE 0.6f  //视觉预瞄的速度补偿系数 具体见Vision_PathPreview
 
 #define BOARD_COMM_DBUS_PAD_CANID 0x010
 #define BOARD_COMM_DBUS_MOUSE_CANID 0x011
@@ -69,6 +69,13 @@ enum RobotNumber
 #define BOARD_COMM_GIMBAL_SHOOTING_CANID 0x32
 #define BOARD_COMM_CHASSIS_ODOMETER_SPEED_CANID 0x40
 #define BOARD_COMM_GIMBAL_FUSION_INS_SPEED_CANID 0x41
+
+#define BOARD_COMM_REFEREE_CANID 0x44
+
+#define REFEREE_CAN_MAX_LEN     192       
+#define REFEREE_CAN_BASE_ID     0x310     // 发送端起始ID，与发送端约定  
+#define REFEREE_CAN_MAX_PACKET  24        // 假设最多分24包(8字节×24=192)  
+
 
 #define ERR_CHASSIS_INERTIAL_INIT   (1 << 0)
 #define ERR_CHASSIS_OTHER           (1 << 15)

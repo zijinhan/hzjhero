@@ -18,6 +18,9 @@ osThreadId VisionFftHandle;
 uint32_t VisionFftBuffer[VISION_FFT_TASK_STACK_SIZE_WORD];
 osStaticThreadDef_t VisionFftControlBlock;
 
+float temp_picth = 3;
+float temp_yaw = 0.8;
+
 Vision_t Vision;
 
 float Vision_YawPathPreview(void);
@@ -119,7 +122,7 @@ void VisionFftTask(void const* argument)
         Vision.Yaw.PeakFreq = KalmanFilter1st_Update(&Vision.Yaw.PeakFreqFilter, MaxMagFreqIndex * ((float)Vision.NUC->Freq / VISION_FFT_POINT));
         Vision.Yaw.PeakFreqPhase += 2 * PI * Vision.Yaw.PeakFreq * (VISION_FFT_TASK_UPDATE_TICK / 1000.f);
 
-        Vision.Yaw.isRotate = (MaxFreqMag > 2.75f && Vision.Yaw.PeakFreq > 1.75f && (NowTick - Vision.Yaw.LastTargetChangeTick) < 750) ? SET : RESET;
+        Vision.Yaw.isRotate = (MaxFreqMag > 2.f && Vision.Yaw.PeakFreq > 1.25f && (NowTick - Vision.Yaw.LastTargetChangeTick) < 750) ? SET : RESET;
 
 #if DEBUG_MODE == DEBUG_MODE_FFT
         if (DebugHandle)
@@ -154,7 +157,7 @@ void VisionTask(void const* argument)
     Vision.isDetected = RESET;
     Vision.Yaw.RotateDir = 1;
     Vision.Yaw.LastTargetChangeTick = 0;
-    Vision.AmmoSpeed = 10;
+    Vision.AmmoSpeed = 12;
     Vision.Pitch.HeightErr = 0;
     LPF_1stOrderIIR_Init(&Vision.Pitch.HeightErrFilter, VISION_DAEMON_TASK_UPDATE_TICK / 1000.f, 1);
     Vision.Pitch.PrevHeightErr = 0;
@@ -205,15 +208,17 @@ void VisionTask(void const* argument)
         Vision.Yaw.CompensatePID.kD_ddt = Yaw_CompensatePID_kD / DeltaTime;
         PID_Calc(&Vision.Yaw.CompensatePID, -Gimbal.Yaw.PositionPID.Error[0], 0);
         if (!Vision.Yaw.isRotate)
-            Vision.Yaw.Target = Inertial.Yaw + (-Vision.NUC->YawAngle + Controller.View.YawVisionOffset) + Vision_YawPathPreview();
+          Vision.Yaw.Target = Inertial.Yaw + (-Vision.NUC->YawAngle + Controller.View.YawVisionOffset) + Vision_YawPathPreview();
+//			Vision.Yaw.Target = Inertial.Yaw + (-Vision.NUC->YawAngle + Controller.View.YawVisionOffset) ;
         else
             Vision.Yaw.Target = Vision.Yaw.TargetCenterAngle + Controller.View.YawVisionOffset;
-        Controller.View.Yaw = Vision.Yaw.Target;
-
+        Controller.View.Yaw = Vision.Yaw.Target +  temp_yaw;
+				
         // Vision.Pitch.Target = Inertial.Pitch + (Vision.NUC->PitchAngle + Controller.View.PitchVisionOffset);
         Vision.Pitch.Target = Vision_PitchTrajectory() + Controller.View.PitchVisionOffset;
-        Controller.View.Pitch = Vision.Pitch.Target;
-    }
+//        Controller.View.Pitch = Vision.Pitch.Target;
+          Controller.View.Pitch = Inertial.Pitch + Vision.NUC->PitchAngle + temp_picth;
+     }
 }
 
 /// @brief 计算弹丸飞行时间内目标转过的相位
@@ -230,7 +235,7 @@ int Vision_ShootingControl(void)
         return RESET;
     if (Vision.Yaw.isRotate)
     {
-        if (fabsf(AngleDiffF(PI - Vision_ShootingPhaseErr_Calc(), Vision.Yaw.PeakFreqPhase, 2 * PI)) > (2 * PI * 0.25f / 2))   //目的是在相位180°处命中目标 假设装甲板占侧面面积的25%
+        if (fabsf(AngleDiffF(PI - Vision_ShootingPhaseErr_Calc(), Vision.Yaw.PeakFreqPhase, 2 * PI)) > (2 * PI * 0.3f / 2))   //目的是在相位180°处命中目标 假设装甲板占侧面面积的25%
             return RESET;
     }
     return SET;
@@ -254,8 +259,8 @@ float Vision_PitchTrajectory(void)
     float HeightErr = (Vision.Yaw.isRotate && Vision_ShootingPhaseErr_Calc() > PI) ? Vision.Pitch.PrevHeightErr : Vision.Pitch.HeightErr;   //如果当前瞄准目标是下一个装甲板 则用上次测得的值作为观测
 
     float MagicValue = 0;//(4.f - distance) * 0.05f / 4;
-    float Tau = 3.2e-3f / (0.25f * (16.8e-3f * 16.8e-3f)) / Vision.AmmoSpeed;
-    float T = Tau * (expf(Vision.NUC->Distance / (Vision.AmmoSpeed * Tau)) - 1.f);
+    float tau = 44.5e-3f / (0.25f * (41.e-3f * 41.e-3f)) / Vision.AmmoSpeed;
+    float T = tau * (expf(Vision.NUC->Distance / (Vision.AmmoSpeed * tau)) - 1.f);
     float SinTheta = 1.f / (Vision.AmmoSpeed * T) * ((HeightErr + MagicValue) + 0.5f * 9.8f * T * T);
     float Theta = asinf(SinTheta);
     return RAD2DEG(Theta);

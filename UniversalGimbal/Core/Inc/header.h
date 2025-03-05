@@ -46,6 +46,7 @@
 #include "DjiMotor.h"
 #include "DM4310.h"
 #include "NUC.h"
+#include "Referee.h"
 
 //外设
 #include "usart.h"
@@ -62,6 +63,7 @@
 #include "MouseKeyboard.h"
 #include "QuaternionEKF.h"
 #include "FusionKF.h"
+#include "UniversalCRC.h"
 
 //任务
 #include "DaemonTask.h"

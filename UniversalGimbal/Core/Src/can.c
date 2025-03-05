@@ -215,9 +215,9 @@ void HAL_CAN_MspDeInit(CAN_HandleTypeDef* canHandle)
 
 /* USER CODE BEGIN 1 */
 /**
- * @attention   采用UTF-8字符集编�?
- * @brief       CAN初始�? 回调
- * @authors     北工大PIP战队 樊郡�?
+ * @attention   采用UTF-8字符集编�?
+ * @brief       CAN初始�? 回调
+ * @authors     北工大PIP战队 樊郡�?
  * @version     v1.0
  * @date        2024-10-14
  * @details     
@@ -230,18 +230,18 @@ void CAN1_UniversalInit(void)
   HAL_CAN_MspInit(&hcan1);
   HAL_CAN_Start(&hcan1);
 
-  //在我们的�?求中无需过滤报文 因此初始化一个允许一切报文�?�过的过滤器
+  //在我们的�?求中无需过滤报文 因此初始化一个允许一切报文�?�过的过滤器
   CAN_FilterTypeDef FilterConfig;
-  FilterConfig.FilterBank = 0;                      //过滤器组�?
+  FilterConfig.FilterBank = 0;                      //过滤器组�?
   FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  //过滤模式：屏蔽位模式/列表模式
-  FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //过滤器位宽：32�?
+  FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //过滤器位宽：32�?
   FilterConfig.FilterIdHigh = 0x0000;               //32位ID
   FilterConfig.FilterIdLow = 0x0000;
   FilterConfig.FilterMaskIdHigh = 0x0000;           //32位MASK
   FilterConfig.FilterMaskIdLow = 0x0000;
-  FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO0; //过滤�?0关联到FIFO0
-  FilterConfig.FilterActivation = ENABLE;           //�?活滤波器0
-  FilterConfig.SlaveStartFilterBank = 14;           //使用单个CAN外设时此参数无意�?
+  FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO0; //过滤�?0关联到FIFO0
+  FilterConfig.FilterActivation = ENABLE;           //�?活滤波器0
+  FilterConfig.SlaveStartFilterBank = 14;           //使用单个CAN外设时此参数无意�?
   HAL_CAN_ConfigFilter(&hcan1, &FilterConfig);
 
   HAL_CAN_ActivateNotification(&hcan1, CAN_IT_RX_FIFO0_MSG_PENDING);
@@ -252,18 +252,18 @@ void CAN2_UniversalInit(void)
   HAL_CAN_MspInit(&hcan2);
   HAL_CAN_Start(&hcan2);
 
-  //在我们的�?求中无需过滤报文 因此初始化一个允许一切报文�?�过的过滤器
+  //在我们的�?求中无需过滤报文 因此初始化一个允许一切报文�?�过的过滤器
   CAN_FilterTypeDef FilterConfig;
-  FilterConfig.FilterBank = 15;                     //过滤器组�?
+  FilterConfig.FilterBank = 15;                     //过滤器组�?
   FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  //过滤模式：屏蔽位模式/列表模式
-  FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //过滤器位宽：32�?
+  FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //过滤器位宽：32�?
   FilterConfig.FilterIdHigh = 0x0000;               //32位ID
   FilterConfig.FilterIdLow = 0x0000;
   FilterConfig.FilterMaskIdHigh = 0x0000;           //32位MASK
   FilterConfig.FilterMaskIdLow = 0x0000;
-  FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO1; //过滤�?15关联到FIFO1
-  FilterConfig.FilterActivation = ENABLE;           //�?活滤波器15
-  FilterConfig.SlaveStartFilterBank = 14;           //使用单个CAN外设时此参数无意�?
+  FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO1; //过滤�?15关联到FIFO1
+  FilterConfig.FilterActivation = ENABLE;           //�?活滤波器15
+  FilterConfig.SlaveStartFilterBank = 14;           //使用单个CAN外设时此参数无意�?
   HAL_CAN_ConfigFilter(&hcan2, &FilterConfig);
 
   HAL_CAN_ActivateNotification(&hcan2, CAN_IT_RX_FIFO1_MSG_PENDING);
@@ -323,6 +323,10 @@ void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef* hcan)
       ChassisBoard_ReceiveSpeed(&RxMessage, Data);
       break;
     default:
+    if (RxMessage.StdId >= BOARD_COMM_REFEREE_CANID && RxMessage.StdId <= REFEREE_CAN_MAX_PACKET + BOARD_COMM_REFEREE_CANID)
+    {
+      GimbalBoard_ReceiveReferee(&RxMessage, Data);
+    }
       break;
     }
   }

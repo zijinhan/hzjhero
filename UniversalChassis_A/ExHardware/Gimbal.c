@@ -1,7 +1,7 @@
 /**
- * @attention   采用UTF-8字�?�集编码
+ * @attention   采用UTF-8字�?�集编码
  * @brief       云台接口
- * @authors     北工�?PIP战队 樊郡�?
+ * @authors     北工�?PIP战队 樊郡�?
  * @version     v1.0
  * @date        2024-10-14
  * @details     负责实现上下板通信逻辑
@@ -18,12 +18,12 @@ void Gimbal_Init(void)
     Gimbal.LastOnlineTick = 0;
 }
 
-/// @brief 接收云台�?发的DBUS数据 将其重组成完整数�?包后 交由DBUS模块进�?�解�?
-/// @param canHeader    CAN报文�?
+/// @brief 接收云台�?发的DBUS数据 将其重组成完整数�?包后 交由DBUS模块进�?�解�?
+/// @param canHeader    CAN报文�?
 /// @param data         数据
 void GimbalBoard_ReceiveDBUS(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
 {
-    static unsigned DbusCanMessageFlag = 0; //CAN标准报文�?能传�?8�?字节 上下板通信将DBUS数据拆分为三�?�?
+    static unsigned DbusCanMessageFlag = 0; //CAN标准报文�?能传�?8�?字节 上下板通信将DBUS数据拆分为三�?�?
 
     switch (canHeader->StdId)
     {
@@ -51,8 +51,8 @@ void GimbalBoard_ReceiveDBUS(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
     }
 }
 
-/// @brief 接收云台�?发的视�?�遥控数�? 将其重组成完整数�?包后 交由视�?�遥控模块进行解�?
-/// @param canHeader    CAN报文�?
+/// @brief 接收云台�?发的视�?�遥控数�? 将其重组成完整数�?包后 交由视�?�遥控模块进行解�?
+/// @param canHeader    CAN报文�?
 /// @param data         数据
 void GimbalBoard_ReceiveRcVision(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
 {
@@ -97,7 +97,7 @@ void GimbalBoard_ReceiveError(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
     switch (canHeader->StdId)
     {
     case BOARD_COMM_GIMBAL_ERROR_CANID:
-        Daemon.ErrorFlag &= ~0xFFFF0000;    //清空�?16�?
+        Daemon.ErrorFlag &= ~0xFFFF0000;    //清空�?16�?
         Daemon.ErrorFlag |= ((data[0] << 8) | data[1]) << 16;
         Gimbal.LastOnlineTick = HAL_GetTick();
         break;
@@ -131,6 +131,34 @@ void GimbalBoard_ReceiveFusionInsSpeed(CAN_RxHeaderTypeDef* canHeader, uint8_t d
     default:
         break;
     }
+}
+
+/// @brief 每当底盘接收到裁判数据的时候 将其转发至云台  
+void GimbalBoard_SendReferee(const uint8_t *RefereeRxBuf)  
+{  
+
+    int dataLen = (RefereeRxBuf[1]) | (RefereeRxBuf[2] << 8);  
+    int totalLen = 5 + 2 + dataLen + 2;  
+
+    int offset = 0;  
+    unsigned int packIndex = 0; // 用于标记发送第几个分包
+    while (offset < totalLen)  
+    {  
+        BoardCommCanMail_t* pMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);  
+        if (pMail != NULL)  
+        {  
+            pMail->ID = BOARD_COMM_REFEREE_CANID + packIndex;  
+            
+            uint8_t remain = totalLen - offset;  
+            pMail->DLC = (remain > 8) ? 8 : remain;  
+			
+            // 拷贝数据并放入发送队列  
+            memcpy(pMail->Data, &RefereeRxBuf[offset], pMail->DLC);  
+            osMailPut(BoardCommTxMailQueue, pMail);  
+        }  
+        offset += 8;  
+        packIndex++;  
+    }  
 }
 
 void GimbalBoard_SendError(void)

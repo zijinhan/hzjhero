@@ -94,15 +94,15 @@ void Feeding_Disable(void)
          }
  
          if (Controller.FrictionOn &&
-					   Controller.ShootingOn &&
-				    (!Controller.AimingOn || Vision.AimingPID[AXIS_YAW].Error[0] < 1.5f))
-				 {
+            Controller.ShootingOn &&
+         (!Controller.AimingOn || Vision_ShootingControl()))
+        {
 
-                Feeding_Enable();
-				 }
-        else
-            Feeding_Disable();
-
+         Feeding_Enable();
+        }
+         else
+         Feeding_Disable();
+				
          if (Controller.FrictionOn == SET)
          {
              Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Set = 6000;
