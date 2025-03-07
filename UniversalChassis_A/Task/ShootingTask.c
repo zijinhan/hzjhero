@@ -19,6 +19,7 @@ void Shooting_MotorOutput(void);
 void Shooting_Disable(void);
 void Shooting_CheckStuck(void);
 
+uint32_t hal_tick_debug =0;
 
 void ShootingTask(void const* argument)
 {
@@ -64,6 +65,7 @@ void ShootingTask(void const* argument)
         }
 
          uint32_t NowTick = HAL_GetTick();
+				hal_tick_debug = NowTick;
          if (Shooting.Feeding.isEnable &&
              NowTick - Shooting.Feeding.LastFeedingTick > FEEDING_PERIOD_TICK && //定频射击
 						 Controller.ShootingCount &&

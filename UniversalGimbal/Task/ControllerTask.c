@@ -64,10 +64,10 @@ void ControllerTask(void const* argument)
         case RC_DBUS_S2_PAD_CTRL:       //上
             Controller_Pad();
             break;
-        case RC_DBUS_S2_COMPUTER_CTRL:  //中
-            Controller_MouseKeyboard();
+        case RC_DBUS_S2_COMPUTER_CTRL:  //下
+					Controller_MouseKeyboard();
             break;
-        case RC_DBUS_S2_DISABLE_CTRL:   //下
+        case RC_DBUS_S2_DISABLE_CTRL:   //中
         default:
             Controller.Move.FB.Set = 0;
             Controller.Move.LR.Set = 0;

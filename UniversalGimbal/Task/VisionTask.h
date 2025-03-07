@@ -67,7 +67,7 @@ typedef struct
 } Vision_t;
 
 void VisionTask(void const* argument);
-
+int Vision_ShootingControl(void);
 extern Vision_t Vision;
 
 #endif
