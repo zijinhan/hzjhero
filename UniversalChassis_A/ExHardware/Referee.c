@@ -166,4 +166,3 @@ void Referee_RxCallback(uint8_t* rxBuf, int rxSize)
         __HAL_DMA_DISABLE_IT(&hdma_usart6_rx, DMA_IT_HT);
     }
 }
- 

@@ -340,7 +340,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32F427xx</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;../Task;../UserLibrary;../ExHardware;../ExHardware/MPU6500;../../;..\Drivers\CMSIS\DSP\Include</IncludePath>
+              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;../Task;../UserLibrary;../ExHardware;../ExHardware/MPU6500;../../;../Drivers/CMSIS/DSP/Include;..\UI</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -448,6 +448,56 @@
               <FileName>stm32f4xx_hal_timebase_tim.c</FileName>
               <FileType>1</FileType>
               <FilePath>../Core/Src/stm32f4xx_hal_timebase_tim.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>Application/User/UI</GroupName>
+          <Files>
+            <File>
+              <FileName>ui_interface.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\UI\ui_interface.c</FilePath>
+            </File>
+            <File>
+              <FileName>ui_Main_Body_0.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\UI\ui_Main_Body_0.c</FilePath>
+            </File>
+            <File>
+              <FileName>ui_Main_HighFreq_0.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\UI\ui_Main_HighFreq_0.c</FilePath>
+            </File>
+            <File>
+              <FileName>ui_Main_Init_0.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\UI\ui_Main_Init_0.c</FilePath>
+            </File>
+            <File>
+              <FileName>ui_Main_InitText1_0.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\UI\ui_Main_InitText1_0.c</FilePath>
+            </File>
+            <File>
+              <FileName>ui_Main_InitText2_0.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\UI\ui_Main_InitText2_0.c</FilePath>
+            </File>
+            <File>
+              <FileName>ui_Main_InitText3_0.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\UI\ui_Main_InitText3_0.c</FilePath>
+            </File>
+            <File>
+              <FileName>ui_Main_InitText4_0.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\UI\ui_Main_InitText4_0.c</FilePath>
+            </File>
+            <File>
+              <FileName>ui_Main_LowFreq_0.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\UI\ui_Main_LowFreq_0.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -653,6 +703,11 @@
               <FileName>ShootingTask.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Task\ShootingTask.c</FilePath>
+            </File>
+            <File>
+              <FileName>UiTask.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Task\UiTask.c</FilePath>
             </File>
           </Files>
         </Group>

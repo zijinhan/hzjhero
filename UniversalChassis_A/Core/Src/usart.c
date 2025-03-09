@@ -21,7 +21,9 @@
 #include "usart.h"
 
 /* USER CODE BEGIN 0 */
+
 #include "header.h"
+
 /* USER CODE END 0 */
 
 UART_HandleTypeDef huart7;

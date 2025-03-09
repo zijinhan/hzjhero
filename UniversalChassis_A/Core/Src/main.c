@@ -109,6 +109,7 @@ int main(void)
   Gimbal_Init();
   CAN1_UniversalInit();
   CAN2_UniversalInit();
+  Referee_Init();
   /* USER CODE END 2 */
 
   /* Call init function for freertos objects (in cmsis_os2.c) */

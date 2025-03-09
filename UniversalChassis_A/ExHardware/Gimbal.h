@@ -10,10 +10,27 @@
 
 #include "DjiMotor.h"
 
+typedef enum
+{
+    VISION_MODE_ARMOR = 0x3B,
+    VISION_MODE_POWER_RUNE_LITTLE = 0x6D,
+    VISION_MODE_POWER_RUNE_BIG = 0x9E
+} VisionMode_t;
+
 typedef struct
 {
     GM6020_t MotorYaw;
 
+    int FrictionOn;
+    int ShootingOn;
+    int isBoxOn;
+
+    int isNucOnline;
+    int AimingOn;
+    VisionMode_t VisionMode;
+    int AimingInvRotateEnable;
+    int VisionTargetID;
+    
     uint32_t LastOnlineTick;
 } Gimbal_t;
 

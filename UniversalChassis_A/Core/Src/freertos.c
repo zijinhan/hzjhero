@@ -74,6 +74,9 @@ osStaticThreadDef_t InertialControlBlock;
 osThreadId PowerControlHandle;
 uint32_t SuperCapBuffer[ 128 ];
 osStaticThreadDef_t SuperCapControlBlock;
+osThreadId UiHandle;
+uint32_t UiBuffer[ 128 ];
+osStaticThreadDef_t UiControlBlock;
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -89,6 +92,7 @@ void DebugTask(void const * argument);
 void ControllerTask(void const * argument);
 void InertialTask(void const * argument);
 void PowerControlTaks(void const * argument);
+void UiTask(void const * argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
@@ -170,6 +174,10 @@ void MX_FREERTOS_Init(void) {
   /* definition and creation of PowerControl */
   osThreadStaticDef(PowerControl, PowerControlTaks, osPriorityNormal, 0, 128, SuperCapBuffer, &SuperCapControlBlock);
   PowerControlHandle = osThreadCreate(osThread(PowerControl), NULL);
+
+  /* definition and creation of Ui */
+  osThreadStaticDef(Ui, UiTask, osPriorityBelowNormal, 0, 128, UiBuffer, &UiControlBlock);
+  UiHandle = osThreadCreate(osThread(Ui), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -337,6 +345,24 @@ void PowerControlTaks(void const * argument)
     osDelay(1);
   }
   /* USER CODE END PowerControlTaks */
+}
+
+/* USER CODE BEGIN Header_UiTask */
+/**
+* @brief Function implementing the Ui thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_UiTask */
+__weak void UiTask(void const * argument)
+{
+  /* USER CODE BEGIN UiTask */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END UiTask */
 }
 
 /* Private application code --------------------------------------------------*/

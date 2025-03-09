@@ -80,4 +80,5 @@
      *buffer = (float)Referee.PowerHeatData.BufferEnergy;
      *powmax = (float)Referee.RobotStatus.ChassisPowerLimit;
  }
+
  
