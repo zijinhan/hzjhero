@@ -31,8 +31,8 @@ void GimbalTask(void const* argument)
 
     GM6020_Init(&Gimbal.Pitch.Motor, 2);
 
-    PID_InitParam.kP = 0.28f;
-    PID_InitParam.kI = 0.045;
+    PID_InitParam.kP = 0.33f;
+    PID_InitParam.kI = 0;
     PID_InitParam.kD = 0;
     PID_InitParam.CircleResolution = 360;
     PID_InitParam.MaxError = 180;

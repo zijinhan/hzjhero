@@ -83,10 +83,7 @@ void ChassisTask(void const* argument)
         Controller.Move.LR.Real = LR / 60.f / Chassis.Wheel->Motor.GearRatio * (2 * PI * WHEEL_RADIUS) * arm_cos_f32(DEG2RAD(Inertial.Roll));
         GimbalBoard_SendSpeed();
         
-        if(RefereeFlag){
-            RefereeFlag = 0;
-            GimbalBoard_SendReferee(RefereeRxBuf);
-        }
+  
 
         //使能控制
         if (Controller.isEnable == RESET)
@@ -133,23 +130,23 @@ void Chassis_FollowPID_Calc(PID_t* pid, float real, float set)
 
     if (AbsError > 120)
     {
-        pid->kP = 15.f;
+        pid->kP = 15.5f;
         pid->kD_ddt = 0;
     }
     else if (AbsError > 60)
     {
-        pid->kP = 13.5f;
+        pid->kP = 14.f;
         pid->kD_ddt = 0.1f / pid->DeltaTime;
     }
     else if (AbsError > 30)
     {
-        pid->kP = 12.f;
-        pid->kD_ddt = 0.38f / pid->DeltaTime;
+        pid->kP = 12.5f;
+        pid->kD_ddt = 0.18f / pid->DeltaTime;
     }
     else
     {
-        pid->kP = 12.f;
-        pid->kD_ddt = 0.58f / pid->DeltaTime;
+        pid->kP = 12.5f;
+        pid->kD_ddt = 0.28f / pid->DeltaTime;
     }
 
     //将误差控制为0 相当于将电机角度控制为YAW_INIT_ENCODER 且error已经为劣弧因此无需调用PID_AngleCalc

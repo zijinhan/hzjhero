@@ -10,8 +10,18 @@
 
 typedef struct
 {
-    uint16_t ErrorCount;    // 错误数据计数
+    int PackageCount;   //接收到的数据包数量
+    int StickyCount;    //粘包数量
+    int ErrorCount;     //错误数据计数
     uint32_t LastOnlineTick;
+
+    struct
+    {
+        uint32_t Front;
+        uint32_t Left;
+        uint32_t Back;
+        uint32_t Right;
+    } LastHurtTick;
 
     __packed struct
     {
@@ -207,10 +217,9 @@ typedef struct
 } Referee_t;
 
 void Referee_Init(void);
-void Referee_RxCallback(int size);
+void Referee_RxCallback(uint8_t* rxBuf, int rxSize);
 
 extern uint8_t RefereeRxBuf[192];
 extern Referee_t Referee;
-extern uint8_t RefereeFlag;
 
 #endif

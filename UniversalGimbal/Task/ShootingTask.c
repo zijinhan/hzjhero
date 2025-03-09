@@ -97,16 +97,14 @@ void Feeding_Disable(void)
         {
            if(!Controller.AimingOn || Vision_ShootingControl())
            {
-              if (Controller.ShootingOn && !Controller.LastShootingOn)
-              {
-                Feeding_Enable();
-              }
+ 
+                Feeding_Enable();							
+
+                      
            }
-           Controller.LastShootingOn = Controller.ShootingOn;
         }
          else
          {
-             Controller.LastShootingOn = RESET;
              Feeding_Disable();
          }
 
