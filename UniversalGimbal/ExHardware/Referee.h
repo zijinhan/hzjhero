@@ -10,6 +10,7 @@
 
 typedef struct
 {
+    int PackageCount;   //接收到的数据包数量
     uint16_t ErrorCount;    // 错误数据计数
     uint32_t LastOnlineTick;
 
@@ -208,6 +209,7 @@ typedef struct
 
 void Referee_RxCallback_Parsing(uint8_t *rxBuf, int frameLen);
 
+extern uint8_t RefereeRxBuf[192];
 extern Referee_t Referee;
 
 #endif

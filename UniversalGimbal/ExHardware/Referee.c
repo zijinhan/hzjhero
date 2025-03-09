@@ -35,7 +35,8 @@ void Referee_RxCallback_Parsing(uint8_t *rxBuf, int frameLen)
         Referee.ErrorCount++;  
         return;  
     }  
-
+    
+    Referee.PackageCount++;
     Referee.LastOnlineTick = HAL_GetTick();
   
     int cmdId = (rxBuf[5]) | (rxBuf[6] << 8);  

@@ -106,6 +106,17 @@ void GimbalBoard_ReceiveError(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
     }
 }
 
+void GimbalBoard_ReceiveState(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
+{
+    switch (canHeader->StdId)
+    {
+    case BOARD_COMM_GIMBAL_STATE_CANID:
+        break;
+    default:
+        break;
+    }
+}
+
 void ChassisBoard_ReceiveShooting(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
 {
     switch (canHeader->StdId)
@@ -134,31 +145,34 @@ void GimbalBoard_ReceiveFusionInsSpeed(CAN_RxHeaderTypeDef* canHeader, uint8_t d
 }
 
 /// @brief 每当底盘接收到裁判数据的时候 将其转发至云台  
-void GimbalBoard_SendReferee(const uint8_t *RefereeRxBuf)  
-{  
+void GimbalBoard_SendReferee(const uint8_t* RefereeRxBuf)
+{
+    static int BufUsing = 0;    //使用双缓冲区 避免粘包后连续发送导致互相覆盖
 
-    int dataLen = (RefereeRxBuf[1]) | (RefereeRxBuf[2] << 8);  
-    int totalLen = 5 + 2 + dataLen + 2;  
+    int dataLen = (RefereeRxBuf[1]) | (RefereeRxBuf[2] << 8);
+    int totalLen = 5 + 2 + dataLen + 2;
 
-    int offset = 0;  
+    BufUsing = BufUsing == 0 ? 1 : 0;
+
+    int offset = 0;
     unsigned int packIndex = 0; // 用于标记发送第几个分包
-    while (offset < totalLen)  
-    {  
-        BoardCommCanMail_t* pMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);  
-        if (pMail != NULL)  
-        {  
-            pMail->ID = BOARD_COMM_REFEREE_CANID + packIndex;  
-            
-            uint8_t remain = totalLen - offset;  
-            pMail->DLC = (remain > 8) ? 8 : remain;  
-			
+    while (offset < totalLen)
+    {
+        BoardCommCanMail_t* pMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
+        if (pMail != NULL)
+        {
+            pMail->ID = (BufUsing ? REFEREE_CAN_BUF1_BASE_ID : REFEREE_CAN_BUF2_BASE_ID) + packIndex;
+
+            uint8_t remain = totalLen - offset;
+            pMail->DLC = (remain > 8) ? 8 : remain;
+
             // 拷贝数据并放入发送队列  
-            memcpy(pMail->Data, &RefereeRxBuf[offset], pMail->DLC);  
-            osMailPut(BoardCommTxMailQueue, pMail);  
-        }  
-        offset += 8;  
-        packIndex++;  
-    }  
+            memcpy(pMail->Data, &RefereeRxBuf[offset], pMail->DLC);
+            osMailPut(BoardCommTxMailQueue, pMail);
+        }
+        offset += 8;
+        packIndex++;
+    }
 }
 
 void GimbalBoard_SendError(void)
@@ -184,6 +198,22 @@ void GimbalBoard_SendSpeed(void)
         memcpy(&SpeedMail->Data[0], (uint8_t*)&Controller.Move.FB.Real, 4);
         memcpy(&SpeedMail->Data[4], (uint8_t*)&Controller.Move.LR.Real, 4);
         osMailPut(BoardCommTxMailQueue, SpeedMail);
+    }
+}
+
+void GimbalBoard_SendState(void)
+{
+    BoardCommCanMail_t* StateMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
+    if (StateMail != NULL)
+    {
+        StateMail->ID = BOARD_COMM_CHASSIS_STATE_CANID;
+        StateMail->DLC = 5;
+        StateMail->Data[0] = ((Controller.isSpinMode ? 1 : 0) << 0);
+        StateMail->Data[1] = (Gimbal.MotorYaw.Position.Real >> 8);
+        StateMail->Data[2] = (Gimbal.MotorYaw.Position.Real);
+        StateMail->Data[3] = (Gimbal.MotorYaw.Speed.Real >> 8);
+        StateMail->Data[4] = (Gimbal.MotorYaw.Speed.Real);
+        osMailPut(BoardCommTxMailQueue, StateMail);
     }
 }
 

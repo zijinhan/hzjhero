@@ -53,7 +53,8 @@ void DaemonTask(void const* argument)
         uint32_t NowTick = HAL_GetTick();
         
         GimbalBoard_SendError();   //将底盘错误标志同步到云台
-
+        GimbalBoard_SendState();
+        
         //遥控器掉线超过1秒 且未处于电脑控制模式或图传链路也掉线时 重启程序
         if (NowTick - RC_DBUS.LastOnlineTick > 1000)
             if (RC_DBUS.Pad.S2 != RC_DBUS_S2_COMPUTER_CTRL || NowTick - RC_VTM.LastOnlineTick > 100)

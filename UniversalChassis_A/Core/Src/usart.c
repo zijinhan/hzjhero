@@ -21,7 +21,7 @@
 #include "usart.h"
 
 /* USER CODE BEGIN 0 */
-
+#include "header.h"
 /* USER CODE END 0 */
 
 UART_HandleTypeDef huart7;
@@ -239,6 +239,6 @@ void HAL_UART_MspDeInit(UART_HandleTypeDef* uartHandle)
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
   if (huart->Instance == USART6)
-    Referee_RxCallback(Size);
+  Referee_RxCallback(RefereeRxBuf, Size);
 }
 /* USER CODE END 1 */

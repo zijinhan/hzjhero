@@ -849,12 +849,10 @@ interwork --depend=universalgimbal\startup_stm32f407xx.d -ouniversalgimbal\star
 ARM Macro Assembler    Page 14 
 
 
-tup_stm32f407xx.o -I../Core/Inc -I.\RTE\_UniversalGimbal -ID:\Users\cindy\AppDa
-ta\Local\Arm\Packs\ARM\CMSIS\5.9.0\CMSIS\Core\Include -ID:\Users\cindy\AppData\
-Local\Arm\Packs\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Inc
-lude --predefine="__UVISION_VERSION SETA 539" --predefine="_RTE_ SETA 1" --pred
-efine="STM32F407xx SETA 1" --predefine="_RTE_ SETA 1" --list=startup_stm32f407x
-x.lst startup_stm32f407xx.s
+tup_stm32f407xx.o -I../Core/Inc -I.\RTE\_UniversalGimbal -ID:\keil\ARMM\PACK\AR
+M\CMSIS\5.9.0\CMSIS\Core\Include --predefine="__UVISION_VERSION SETA 539" --pre
+define="_RTE_ SETA 1" --predefine="STM32F407xx SETA 1" --predefine="_RTE_ SETA 
+1" --list=startup_stm32f407xx.lst startup_stm32f407xx.s
 
 
 

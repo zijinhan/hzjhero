@@ -319,14 +319,16 @@ void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef* hcan)
     case BOARD_COMM_CHASSIS_ERROR_CANID:
       ChassisBoard_ReceiveError(&RxMessage, Data);
       break;
+    case BOARD_COMM_CHASSIS_STATE_CANID:
+      ChassisBoard_ReceiveState(&RxMessage, Data);
     case BOARD_COMM_CHASSIS_ODOMETER_SPEED_CANID:
       ChassisBoard_ReceiveSpeed(&RxMessage, Data);
       break;
     default:
-    if (RxMessage.StdId >= BOARD_COMM_REFEREE_CANID && RxMessage.StdId <= REFEREE_CAN_MAX_PACKET + BOARD_COMM_REFEREE_CANID)
-    {
-      GimbalBoard_ReceiveReferee(&RxMessage, Data);
-    }
+    if (RxMessage.StdId >= REFEREE_CAN_BUF1_BASE_ID && RxMessage.StdId < REFEREE_CAN_BUF1_BASE_ID + REFEREE_CAN_MAX_PACKET)
+    GimbalBoard_ReceiveRefereeBuf1(&RxMessage, Data);
+  if (RxMessage.StdId >= REFEREE_CAN_BUF2_BASE_ID && RxMessage.StdId < REFEREE_CAN_BUF2_BASE_ID + REFEREE_CAN_MAX_PACKET)
+    GimbalBoard_ReceiveRefereeBuf2(&RxMessage, Data);
       break;
     }
   }
