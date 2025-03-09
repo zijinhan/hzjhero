@@ -20,7 +20,7 @@ enum RobotNumber
 
 #define WHEEL_RADIUS (0.075f)
 #define MECANUM_RADIUS (0.275f)  //麦轮轮组外接圆半径
-#define ROBOT_WEIGHT (20)   //机器人重量 用于动能回收时计算动能
+#define ROBOT_WEIGHT (30)   //机器人重量 用于动能回收时计算动能
 
 #define GIMBAL_BOARD_OFFSET_X (0.06f) //云台C板到云台轴心的*水平前后向*距离 靠前为正值
 #define GIMBAL_BOARD_OFFSET_Y (0) //云台C板到云台轴心的*水平左右向*距离 靠左为正值

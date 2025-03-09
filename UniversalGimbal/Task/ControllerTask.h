@@ -33,7 +33,9 @@ typedef struct
     VisionMode_t VisionMode;
     int AimingInvRotateEnable;
 		
-		
+    int isBossMode;
+    int isBoxOn;
+    
     struct
     {
         struct

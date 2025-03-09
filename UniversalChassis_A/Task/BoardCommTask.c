@@ -32,8 +32,9 @@ void BoardCommTask(void const* argument)
         CAN_TxHeaderTypeDef TxMessage = { 0 };
         TxMessage.StdId = TxMail->ID;
         TxMessage.DLC = TxMail->DLC;
-        while (HAL_CAN_GetTxMailboxesFreeLevel(&hcan2) == 0)
-            osDelay(1);
+        osThreadSetPriority(osThreadGetId(), osPriorityLow);
+        while (HAL_CAN_GetTxMailboxesFreeLevel(&hcan2) == 0);   //设置为低优先级后直接忙等
+        osThreadSetPriority(osThreadGetId(), Priority);
         uint32_t TxFifoUsed;
         HAL_CAN_AddTxMessage(&hcan2, &TxMessage, TxMail->Data, &TxFifoUsed);
 

@@ -51,6 +51,33 @@ void GimbalBoard_ReceiveDBUS(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
     }
 }
 
+/// @brief 接收云台转发的DBUS数据 将其重组成完整数据包后 交由DBUS模块进行解析
+/// @param canHeader    CAN报文头
+/// @param data         数据
+void GimbalBoard_ReceiveVTM(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
+{
+    static unsigned VtmCanMessageFlag = 0; //CAN标准报文只能传输8个字节 上下板通信将DBUS数据拆分为三个包
+
+    switch (canHeader->StdId)
+    {
+    case BOARD_COMM_DBUS_MOUSE_CANID:
+        memcpy(&VtmBuf[0], &data[0], 8);
+        VtmCanMessageFlag |= (1 << 0);
+        break;
+    case BOARD_COMM_DBUS_KEY_CANID:
+        memcpy(&VtmBuf[8], &data[0], 2);
+        VtmCanMessageFlag |= (1 << 1);
+        break;
+    default:
+        break;
+    }
+
+    if (VtmCanMessageFlag == 0x3)
+    {
+        VtmCanMessageFlag = 0;
+        RC_VTM_RxCallback();
+    }
+}
 /// @brief 接收云台�?发的视�?�遥控数�? 将其重组成完整数�?包后 交由视�?�遥控模块进行解�?
 /// @param canHeader    CAN报文�?
 /// @param data         数据
@@ -111,6 +138,14 @@ void GimbalBoard_ReceiveState(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
     switch (canHeader->StdId)
     {
     case BOARD_COMM_GIMBAL_STATE_CANID:
+        Gimbal.FrictionOn = (data[0] & (1 << 0)) ? SET : RESET;
+        Gimbal.ShootingOn = (data[0] & (1 << 1)) ? SET : RESET;
+        Gimbal.AimingOn = (data[0] & (1 << 2)) ? SET : RESET;
+        Gimbal.AimingInvRotateEnable = (data[0] & (1 << 3)) ? SET : RESET;
+        Gimbal.isNucOnline = (data[0] & (1 << 4) ? SET : RESET);
+        Gimbal.isBoxOn = (data[0] & (1 << 5) ? SET : RESET);
+        Gimbal.VisionMode = (VisionMode_t)data[1];
+        Gimbal.VisionTargetID = data[2] - 10;
         break;
     default:
         break;

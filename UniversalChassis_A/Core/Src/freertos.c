@@ -91,7 +91,7 @@ void VisionTask(void const * argument);
 void DebugTask(void const * argument);
 void ControllerTask(void const * argument);
 void InertialTask(void const * argument);
-void PowerControlTaks(void const * argument);
+void PowerControlTask(void const * argument);
 void UiTask(void const * argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
@@ -172,7 +172,7 @@ void MX_FREERTOS_Init(void) {
   InertialHandle = osThreadCreate(osThread(Inertial), NULL);
 
   /* definition and creation of PowerControl */
-  osThreadStaticDef(PowerControl, PowerControlTaks, osPriorityNormal, 0, 128, SuperCapBuffer, &SuperCapControlBlock);
+  osThreadStaticDef(PowerControl, PowerControlTask, osPriorityNormal, 0, 128, SuperCapBuffer, &SuperCapControlBlock);
   PowerControlHandle = osThreadCreate(osThread(PowerControl), NULL);
 
   /* definition and creation of Ui */
@@ -329,22 +329,22 @@ __weak void InertialTask(void const * argument)
   /* USER CODE END InertialTask */
 }
 
-/* USER CODE BEGIN Header_PowerControlTaks */
+/* USER CODE BEGIN Header_PowerControlTask */
 /**
 * @brief Function implementing the PowerControl thread.
 * @param argument: Not used
 * @retval None
 */
-/* USER CODE END Header_PowerControlTaks */
-void PowerControlTaks(void const * argument)
+/* USER CODE END Header_PowerControlTask */
+__weak void PowerControlTask(void const * argument)
 {
-  /* USER CODE BEGIN PowerControlTaks */
+  /* USER CODE BEGIN PowerControlTask */
   /* Infinite loop */
   for(;;)
   {
     osDelay(1);
   }
-  /* USER CODE END PowerControlTaks */
+  /* USER CODE END PowerControlTask */
 }
 
 /* USER CODE BEGIN Header_UiTask */

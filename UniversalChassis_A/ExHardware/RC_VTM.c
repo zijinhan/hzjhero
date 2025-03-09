@@ -10,6 +10,7 @@
 #include "header.h"
 #include "RC_VTM.h"
 
+uint8_t VtmBuf[10];
 RC_VTM_t RC_VTM = { 0 };
 
 void RC_VTM_Init(void)
@@ -26,6 +27,14 @@ void RC_VTM_Init(void)
 
 void RC_VTM_RxCallback(void)
 {
+
+    RC_VTM.Mouse.X = VtmBuf[0] | (VtmBuf[1] << 8);
+    RC_VTM.Mouse.Y = VtmBuf[2] | (VtmBuf[3] << 8);
+    RC_VTM.Mouse.Z = VtmBuf[4] | (VtmBuf[5] << 8);
+    RC_VTM.Mouse.L = VtmBuf[6];
+    RC_VTM.Mouse.R = VtmBuf[7];
+    RC_VTM.Key.Raw = VtmBuf[8] | (VtmBuf[9] << 8);
+    
     Mouse.X = RC_VTM.Mouse.X;
     Mouse.Y = RC_VTM.Mouse.Y;
     Mouse.Z = RC_VTM.Mouse.Z;

@@ -53,7 +53,7 @@ void ControllerTask(void const* argument)
         uint32_t NowTick = HAL_GetTick();
 
         if ((RC_DBUS.Pad.S2 == 1 || RC_DBUS.Pad.S2 == 2) && //S2拨杆不在中位
-            (NowTick - RC_DBUS.LastOnlineTick < 100) &&     //DBUS在线
+        (NowTick - RC_DBUS.LastOnlineTick < 100 || (RC_DBUS.Pad.S2 == RC_DBUS_S2_COMPUTER_CTRL && NowTick - RC_VTM.LastOnlineTick < 200)) &&    //DBUS或VTM在线
             !Daemon.ErrorFlag)                          //底盘和云台均无错误标记
             Controller.isEnable = SET;
         else
@@ -112,7 +112,6 @@ void Controller_Pad(void)
     if (Key_Update(&Controller.PadS1.Down) == KEY_PRESSED && Controller.FrictionOn == SET)
 	     	{
 									Controller.ShootingOn = SET;
-									Controller.ShootingCount = 1;	
 				}
     else
         Controller.ShootingOn = RESET;
@@ -174,7 +173,6 @@ void Controller_MouseKeyboard(void)
     if (Key_Update(&Mouse.L) == KEY_PRESSED && Controller.FrictionOn == SET)
 		{
                 Controller.ShootingOn = SET;
-				        Controller.ShootingCount = 1;
 		}
     else
         Controller.ShootingOn = RESET;

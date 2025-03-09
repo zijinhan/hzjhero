@@ -239,7 +239,7 @@ void VisionTask(void const* argument)
             Vision.Yaw.Target = Inertial.Yaw + (-Vision.NUC->YawAngle + Controller.View.YawVisionOffset) + Vision_YawPathPreview();
         else
         Vision.Yaw.Target = Vision.Yaw.TargetCenterAngle + Controller.View.YawVisionOffset;
-        Controller.View.Yaw = Vision.Yaw.Target +  temp_yaw;
+        Controller.View.Yaw = Vision.Yaw.Target + temp_yaw;
 //			  	Controller.View.YawVisionOffset =  Inertial.Pitch + Vision.NUC->PitchAngle;
         // Vision.Pitch.Target = Inertial.Pitch + (Vision.NUC->PitchAngle + Controller.View.PitchVisionOffset);
           Vision.Pitch.Target = Vision_PitchTrajectory() + Controller.View.PitchVisionOffset;

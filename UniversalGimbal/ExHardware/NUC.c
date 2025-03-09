@@ -143,3 +143,4 @@ void NUC_RxCallback(int isFromUart)
      if (VisionHandle)
          osThreadResume(VisionHandle);
  }
+ 

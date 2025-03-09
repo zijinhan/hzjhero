@@ -97,10 +97,7 @@ void Feeding_Disable(void)
         {
            if(!Controller.AimingOn || Vision_ShootingControl())
            {
- 
-                Feeding_Enable();							
-
-                      
+                Feeding_Enable();						
            }
         }
          else
@@ -162,4 +159,5 @@ void Feeding_Disable(void)
      Shooting.Friction[SHOOTING_FRI_R].Motor.Current.Set = 0;
      Shooting_MotorOutput();
  }
+ 
  

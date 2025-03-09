@@ -198,7 +198,7 @@ void ChassisBoard_SendVTM(void)
     {
         MouseMail->ID = BOARD_COMM_VTM_MOUSE_CANID;
         MouseMail->DLC = 8;
-        memcpy(&MouseMail->Data[0], &DbusBuf[6], 8);    //x y z l r
+        memcpy(&MouseMail->Data[0], &DbusBuf[7], 8);    //x y z l r
         osMailPut(BoardCommTxMailQueue, MouseMail);
     }
 
@@ -207,7 +207,7 @@ void ChassisBoard_SendVTM(void)
     {
         KeyMail->ID = BOARD_COMM_VTM_KEY_CANID;
         KeyMail->DLC = 2;
-        memcpy(&KeyMail->Data[0], &DbusBuf[14], 2);     //key raw
+        memcpy(&KeyMail->Data[0], &DbusBuf[15], 2);     //key raw
         osMailPut(BoardCommTxMailQueue, KeyMail);
     }
 }
@@ -261,15 +261,23 @@ void ChassisBoard_SendError(void)
     }
 }
 
+
 void ChassisBoard_SendState(void)
 {
-    BoardCommCanMail_t *StateMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
+    BoardCommCanMail_t* StateMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
     if (StateMail != NULL)
     {
         StateMail->ID = BOARD_COMM_GIMBAL_STATE_CANID;
-        StateMail->DLC = 2;
-        StateMail->Data[0] = 0;
-        StateMail->Data[1] = 0;
+        StateMail->DLC = 3;
+        StateMail->Data[0] =
+            ((Controller.FrictionOn ? 1 : 0) << 0) |
+            ((Controller.ShootingOn ? 1 : 0) << 1) |
+            ((Controller.AimingOn ? 1 : 0) << 2) |
+            ((Controller.AimingInvRotateEnable ? 1 : 0) << 3) |
+            ((HAL_GetTick() - Vision.NUC->LastOnlineTick < 200 ? 1 : 0) << 4) |
+            ((Controller.isBoxOn ? 1 : 0) << 5);
+        StateMail->Data[1] = (int)Controller.VisionMode;
+        StateMail->Data[2] = NUC.TargetID + 10;
         osMailPut(BoardCommTxMailQueue, StateMail);
     }
 }

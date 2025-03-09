@@ -53,6 +53,7 @@ typedef struct
 void RC_VTM_Init(void);
 void RC_VTM_RxCallback(void);
 
+extern uint8_t VtmBuf[10];
 extern RC_VTM_t RC_VTM;
 
 #endif
