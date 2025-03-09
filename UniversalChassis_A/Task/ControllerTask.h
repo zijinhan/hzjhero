@@ -22,7 +22,8 @@ typedef struct
 		
     int FrictionOn;
     int ShootingOn;
-	int ShootingCount;
+		int LastShootingOn;
+	  int ShootingCount;
 		
     int AimingOn;
     struct

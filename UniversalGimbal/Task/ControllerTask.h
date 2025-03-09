@@ -22,8 +22,10 @@ typedef struct
         Key_t Up;
         Key_t Down;
     } PadS1;
+		
     int FrictionOn;
     int ShootingOn;
+		int LastShootingOn;
 		int ShootingCount;
 
 		

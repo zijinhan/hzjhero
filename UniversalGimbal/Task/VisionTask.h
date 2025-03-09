@@ -27,7 +27,6 @@ typedef struct
 
     int isDetected;
 
-
     float AmmoSpeed;
 
     struct
@@ -42,15 +41,13 @@ typedef struct
 
         AngleUnwrap_t Angle;    //目标瞄准点方位角
         float AngularSpeed;     //目标角速度 rad/s
-        KalmanFilter1st_t AngularSpeedFilter;
 
         arm_rfft_fast_instance_f32 FFT;
         float HanningWindow[VISION_FFT_LEN];
         MeanQueue_t ArcQueue;
-        float FreqMag[32];
+        float FreqMag[48];
 
         float PeakFreq;
-        KalmanFilter1st_t PeakFreqFilter;
         float PeakFreqPhase;
 
         float Target;   //最终输出的方位角
@@ -64,9 +61,11 @@ typedef struct
 
         float Target;   //最终输出的方位角
     } Pitch;
+
 } Vision_t;
 
 void VisionTask(void const* argument);
+int Vision_ShootingControl(void);
 
 extern Vision_t Vision;
 

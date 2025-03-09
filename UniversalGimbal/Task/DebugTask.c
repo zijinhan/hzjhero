@@ -24,22 +24,23 @@ void Uart_Transmit(void)
 {
 	float tmp_data=0.0f;
 	uint8_t i=0,j=0;
-	tmp_data=(float)Controller.View.Pitch;
+	// tmp_data=(float)Controller.View.Pitch;
+	tmp_data = Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Real;
 	for(i=0,j=0;i<4;i++,j++)
 	{
 		Tx_Buffer[i]=*((char *)(&tmp_data) + i);
 	}
-	tmp_data=Inertial.Pitch;
+	tmp_data = Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Real;
 	for(i=4,j=0;i<8;i++,j++)
 	{
 		Tx_Buffer[i]=*((char *)(&tmp_data) + j);
 	}
-  tmp_data=Gimbal.Pitch.PositionPID.Output;
+//   tmp_data=Gimbal.Pitch.PositionPID.Output;
 	for(i=8,j=0;i<12;i++,j++)
 	{
 		Tx_Buffer[i]=*((char *)(&tmp_data) + j);
 	}
-    tmp_data= PitchSpeedSet.Output;
+    // tmp_data= PitchSpeedSet.Output;
     	for(j=0;j<4;i++,j++)
 	{
 		Tx_Buffer[i]=*((char *)(&tmp_data) + j);

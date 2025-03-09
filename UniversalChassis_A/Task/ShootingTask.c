@@ -66,15 +66,14 @@ void ShootingTask(void const* argument)
          uint32_t NowTick = HAL_GetTick();
          if (Shooting.Feeding.isEnable &&
              NowTick - Shooting.Feeding.LastFeedingTick > FEEDING_PERIOD_TICK && //定频射击
-						 Controller.ShootingCount &&
+				     Controller.ShootingCount &&
              NowTick - Shooting.Feeding.LastStuckTick > 500 )  //卡弹制动
         {
            
-            Shooting.Feeding.Motor.Position.UnwrapedAfterGear.Set += -(360.f / FEEDING_AMMO_PER_TURN);
-					 
-						Controller.ShootingCount = 0;
+            Shooting.Feeding.Motor.Position.UnwrapedAfterGear.Set += -(360.f / FEEDING_AMMO_PER_TURN);			 
+		      	Controller.ShootingCount = 0;
             Shooting.Feeding.LastFeedingTick = NowTick;
-				}
+	    }
 				
 
 				Shooting_CheckStuck();

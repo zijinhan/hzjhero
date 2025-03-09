@@ -94,7 +94,7 @@ void Controller_Pad(void)
 //		if( RC_DBUS.Pad.S1 == 3)
 //				Controller.ShootingCount = 1;	
 		
-    if (Key_Update(&Controller.PadS1.Down) == KEY_PRESSED && Controller.FrictionOn == SET)
+    if (Key_Update(&Controller.PadS1.Down) == KEY_LONG_PRESS && Controller.FrictionOn == SET)
 	     	{
 									Controller.ShootingOn = SET;
 									Controller.ShootingCount = 1;	

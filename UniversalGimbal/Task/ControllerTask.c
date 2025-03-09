@@ -174,7 +174,7 @@ void Controller_MouseKeyboard(void)
     if (Key_Update(&Mouse.L) == KEY_PRESSED && Controller.FrictionOn == SET)
 		{
                 Controller.ShootingOn = SET;
-				Controller.ShootingCount = 1;
+				        Controller.ShootingCount = 1;
 		}
     else
         Controller.ShootingOn = RESET;

@@ -10,7 +10,7 @@
 #include "header.h"
 
 osMailQId BoardCommTxMailQueue = NULL;
-osMailQDef(BoardCommTx, 8, BoardCommCanMail_t);
+osMailQDef(BoardCommTx, 16, BoardCommCanMail_t);
 
 /// @brief CAN的发送邮箱只有三个缓冲 在这个任务中通过消息队列的方式增加一个外部缓冲
 ///        COMM. -> communication
