@@ -49,8 +49,10 @@ void ControllerTask(void const* argument)
             !Daemon.ErrorFlag)                          //底盘和云台均无错误标记
             Controller.isEnable = SET;
         else
+				{
             Controller.isEnable = RESET;
-
+						
+				}
         switch (RC_DBUS.Pad.S2)
         {
         case RC_DBUS_S2_PAD_CTRL:       //上
@@ -65,6 +67,9 @@ void ControllerTask(void const* argument)
             Controller.Move.LR.Set.Raw = 0;
             Controller.Move.FB.Set.Limited = 0;
             Controller.Move.LR.Set.Limited = 0;
+						Controller.FrictionOn = RESET;
+            Controller.ShootingOn = RESET;
+						Controller.AimingOn = RESET;
             Controller.isSpinMode = RESET;
             break;
         }
