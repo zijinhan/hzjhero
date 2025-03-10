@@ -17,6 +17,7 @@ osThreadId VisionDaemonHandle;
 osThreadId VisionAnalyseHandle;
 uint32_t VisionAnalyseBuffer[VISION_ANALYSE_TASK_STACK_SIZE_WORD];
 osStaticThreadDef_t VisionAnalyseControlBlock;
+
 float temp_picth = 3;
 float temp_yaw = 0;
 
@@ -243,8 +244,8 @@ void VisionTask(void const* argument)
 //			  	Controller.View.YawVisionOffset =  Inertial.Pitch + Vision.NUC->PitchAngle;
         // Vision.Pitch.Target = Inertial.Pitch + (Vision.NUC->PitchAngle + Controller.View.PitchVisionOffset);
           Vision.Pitch.Target = Vision_PitchTrajectory() + Controller.View.PitchVisionOffset;
-//                 Controller.View.Pitch = Vision.Pitch.Target;
-           Controller.View.Pitch = Inertial.Pitch + Vision.NUC->PitchAngle + temp_picth;
+                Controller.View.Pitch = Vision.Pitch.Target;
+           //Controller.View.Pitch = Inertial.Pitch + Vision.NUC->PitchAngle + temp_picth;
      }
 }
 

@@ -157,7 +157,8 @@ void ChassisBoard_ReceiveShooting(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8
     switch (canHeader->StdId)
     {
     case BOARD_COMM_GIMBAL_SHOOTING_CANID:
-        Shooting.Feeding.isEnable = (data[0] >> 0) & 0x1;
+   // Shooting_Once();    
+	Shooting.Feeding.isEnable = (data[0] >> 0) & 0x1;
         break;
     default:
         break;

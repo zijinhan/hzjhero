@@ -41,7 +41,7 @@ void Feeding_Disable(void)
  {
      uint32_t PreviousWakeTime = osKernelSysTick();
 		 
-	//Controller.LastShootingOn = RESET;
+	Controller.LastShootingOn = RESET;
 	 
      PID_InitStruct_t PID_InitParam = { 0 };
      PID_InitParam.DeltaTime = SHOOTING_TASK_UPDATE_TICK / 1000.f;
@@ -92,19 +92,20 @@ void Feeding_Disable(void)
              Shooting_Disable();
              continue;
          }
- 
-        if (Controller.FrictionOn) 
-        {
-           if(!Controller.AimingOn || Vision_ShootingControl())
-           {
-                Feeding_Enable();						
-           }
-        }
-         else
-         {
-             Feeding_Disable();
-         }
+ 			
 
+         if (Controller.FrictionOn) 
+         {
+            if(!Controller.AimingOn || Vision_ShootingControl())
+            {
+                 Feeding_Enable();						
+            }
+         }
+          else
+          {
+              Feeding_Disable();
+          }
+ 
 				
          if (Controller.FrictionOn == SET)
          {

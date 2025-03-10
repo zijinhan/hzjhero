@@ -198,7 +198,7 @@ void ChassisBoard_SendVTM(void)
     {
         MouseMail->ID = BOARD_COMM_VTM_MOUSE_CANID;
         MouseMail->DLC = 8;
-        memcpy(&MouseMail->Data[0], &DbusBuf[7], 8);    //x y z l r
+        memcpy(&MouseMail->Data[0], &VtmBuf[7], 8);    //x y z l r
         osMailPut(BoardCommTxMailQueue, MouseMail);
     }
 
@@ -207,7 +207,7 @@ void ChassisBoard_SendVTM(void)
     {
         KeyMail->ID = BOARD_COMM_VTM_KEY_CANID;
         KeyMail->DLC = 2;
-        memcpy(&KeyMail->Data[0], &DbusBuf[15], 2);     //key raw
+        memcpy(&KeyMail->Data[0], &VtmBuf[15], 2);     //key raw
         osMailPut(BoardCommTxMailQueue, KeyMail);
     }
 }

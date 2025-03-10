@@ -28,6 +28,7 @@ typedef struct
     } Feeding;
 } Shooting_t;
 
+void Shooting_Once(void);
 void ShootingTask(void const* argument);
 
 extern Shooting_t Shooting;
