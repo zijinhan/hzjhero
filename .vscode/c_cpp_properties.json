@@ -1,0 +1,32 @@
+{
+    "configurations": [
+        {
+            "name": "Mac",
+            "includePath": [
+                "${default}",
+                "${workspaceFolder}/UniversalChassis_A/Core/Inc",
+                "${workspaceFolder}/UniversalChassis_A/Drivers/STM32F4xx_HAL_Driver/Inc",
+                "${workspaceFolder}/UniversalChassis_A/Drivers/CMSIS/Device/ST/STM32F4xx/Include",
+                "${workspaceFolder}/UniversalGimbal/Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS",
+                "${workspaceFolder}/UniversalChassis_A/Middlewares/Third_Party/FreeRTOS/Source/include",
+                "${workspaceFolder}/UniversalChassis_A/Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F",
+                "${workspaceFolder}/UniversalChassis_A/Drivers/CMSIS/DSP/Include",
+                "${workspaceFolder}",
+                "${workspaceFolder}/UniversalChassis_A/ExHardware",
+                "${workspaceFolder}/UniversalChassis_A/UserLibrary",
+                "${workspaceFolder}/UniversalChassis_A/ExHardware/MPU6500",
+                "${workspaceFolder}/UniversalChassis_A/Drivers/CMSIS/Core/Include",
+                "${workspaceFolder}/UniversalChassis_A/Task"
+            ],
+            "defines": [],
+            "macFrameworkPath": [
+                "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks"
+            ],
+            "compilerPath": "/usr/bin/clang",
+            "cStandard": "c17",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "macos-clang-arm64"
+        }
+    ],
+    "version": 4
+}
