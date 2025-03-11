@@ -21,6 +21,8 @@ void Shooting_CheckStuck(void);
 
 uint32_t hal_tick_debug = 0;
 
+
+
 void Shooting_Once(void)
 {
     uint32_t NowTick = HAL_GetTick();
@@ -52,7 +54,7 @@ void ShootingTask(void const *argument)
     PID_Init(&Shooting.Feeding.PositionPID, &PID_InitParam);
 
     PID_InitParam.kP = 16;
-    PID_InitParam.kI = 16;
+    PID_InitParam.kI = 14;
     PID_InitParam.kD = 0;
     PID_InitParam.MaxError = FLOAT_MAX_VAL;
     PID_InitParam.MaxOutput = 15000;
@@ -64,12 +66,19 @@ void ShootingTask(void const *argument)
     Shooting.Feeding.LastFeedingTick = 0;
     Shooting.Feeding.LastStuckTick = 0;
 
+    osDelayUntil(&PreviousWakeTime, 500);
+    Shooting.Feeding.Motor.Position.PrevReal = Shooting.Feeding.Motor.Position.Real;
+
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, SHOOTING_TASK_UPDATE_TICK);
 
+        Motor_UpdateUnwrap(&Shooting.Feeding.Motor); // 更新拨弹盘的累计角度->解卷绕 注意采样定理
+
         if (Controller.isEnable == RESET)
         {
+            Shooting.Feeding.Motor.Position.UnwrapedAfterGear.Set = Shooting.Feeding.Motor.Position.UnwrapedAfterGear.Real;
+
             Shooting_Disable();
             continue;
         }
@@ -77,29 +86,27 @@ void ShootingTask(void const *argument)
         uint32_t NowTick = HAL_GetTick();
         hal_tick_debug = NowTick;
 
-//        if (Shooting.Feeding.isEnable &&
-//            NowTick - Shooting.Feeding.LastFeedingTick > FEEDING_PERIOD_TICK && // 定频射击
-//            NowTick - Shooting.Feeding.LastStuckTick > 500)                     // 卡弹制动
-//        {
+        //        if (Shooting.Feeding.isEnable &&
+        //            NowTick - Shooting.Feeding.LastFeedingTick > FEEDING_PERIOD_TICK && // 定频射击
+        //            NowTick - Shooting.Feeding.LastStuckTick > 500)                     // 卡弹制动
+        //        {
 
-//            Shooting.Feeding.Motor.Position.UnwrapedAfterGear.Set += -(360.f / FEEDING_AMMO_PER_TURN - 0.5);
-//            Shooting.Feeding.LastFeedingTick = NowTick;
-//        }
+        //            Shooting.Feeding.Motor.Position.UnwrapedAfterGear.Set += -(360.f / FEEDING_AMMO_PER_TURN - 0.5);
+        //            Shooting.Feeding.LastFeedingTick = NowTick;
+        //        }
 
-         if (Shooting.Feeding.isEnable &&			
-             Controller.ShootingCount &&
-             NowTick - Shooting.Feeding.LastFeedingTick > FEEDING_PERIOD_TICK && //定频射击
-             NowTick - Shooting.Feeding.LastStuckTick > 500 )  //卡弹制动
+        if (Shooting.Feeding.isEnable &&
+            Controller.ShootingCount &&
+            NowTick - Shooting.Feeding.LastFeedingTick > FEEDING_PERIOD_TICK && // 定频射击
+            NowTick - Shooting.Feeding.LastStuckTick > 500)                     // 卡弹制动
         {
-           
+
             Shooting.Feeding.Motor.Position.UnwrapedAfterGear.Set += -(360.f / FEEDING_AMMO_PER_TURN - 0.5);
-			      Controller.ShootingCount = 0;
+            Controller.ShootingCount = 0;
             Shooting.Feeding.LastFeedingTick = NowTick;
-		
         }
         Shooting_CheckStuck();
 
-        Motor_UpdateUnwrap(&Shooting.Feeding.Motor); // 更新拨弹盘的累计角度->解卷绕 注意采样定理
         Motor_UnwrapedAfterGearPositionPID_Calc(&Shooting.Feeding.Motor, &Shooting.Feeding.PositionPID, &Shooting.Feeding.SpeedPID);
 
         Shooting_MotorOutput();
@@ -117,7 +124,6 @@ void Shooting_CheckStuck(void)
         Shooting.Feeding.LastStuckTick = HAL_GetTick();                                                // 记录时间戳
     }
 }
-
 void Shooting_MotorOutput(void)
 {
 
