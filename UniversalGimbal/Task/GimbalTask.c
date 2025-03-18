@@ -31,8 +31,8 @@ void GimbalTask(void const* argument)
 
     GM6020_Init(&Gimbal.Pitch.Motor, 2);
 
-    PID_InitParam.kP = 0.17f;
-    PID_InitParam.kI = 0.045;
+    PID_InitParam.kP = 0.21f;
+    PID_InitParam.kI = 0;
     PID_InitParam.kD = 0;
     PID_InitParam.CircleResolution = 360;
     PID_InitParam.MaxError = 180;
@@ -42,8 +42,8 @@ void GimbalTask(void const* argument)
     PID_InitParam.IntegralBand = FLOAT_MAX_VAL;
     PID_Init(&Gimbal.Yaw.PositionPID, &PID_InitParam);
 
-    PID_InitParam.kP = 15000;
-    PID_InitParam.kI = 4000;
+    PID_InitParam.kP = 18000;
+    PID_InitParam.kI = 5000;
     PID_InitParam.kD = 0;
     PID_InitParam.MaxError = 36;
     PID_InitParam.MaxOutput = 30000;
@@ -133,13 +133,10 @@ void Gimbal_PitchPID_CalcWithConstrain(void)
     else if (ErrAngle < BottomDeltaAngle)
         Controller.View.Pitch = Controller.View.Pitch - ErrAngle + BottomDeltaAngle;
     PID_AngleCalc(&Gimbal.Pitch.PositionPID, Inertial.Pitch, Controller.View.Pitch);
-    PID_Calc(&Gimbal.Pitch.SpeedPID, PitchSpeedSet.Output, Gimbal.Pitch.PositionPID.Output); 
-    LPF_1stOrderIIR_Update(&PitchSpeedSet,Inertial.Gyro[AX]);   //陀螺仪速度过一遍低通滤波
-    arm_sin_cos_f32(Inertial.Pitch, &PitchSin, &PitchCos);   
-    if (fabs(Gimbal.Pitch.SpeedPID.Output - PitchCompensateFactor * PitchSin) <= Gimbal.Pitch.SpeedPID.MaxOut)  //重力补偿后输出小于最大值则采用补偿量
-        Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output - PitchCompensateFactor * PitchSin;
-    else
-         Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output;
+   		
+  PID_Calc(&Gimbal.Pitch.SpeedPID, Inertial.Gyro[AX], Gimbal.Pitch.PositionPID.Output);
+ 
+  Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output;
 }
 
 void Gimbal_Disable(void)   

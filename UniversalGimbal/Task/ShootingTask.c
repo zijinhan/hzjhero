@@ -94,17 +94,21 @@ void Feeding_Disable(void)
          }
  			
 
-         if (Controller.FrictionOn) 
+         if (Controller.FrictionOn)
          {
             if(!Controller.AimingOn || Vision_ShootingControl())
-            {
-                 Feeding_Enable();						
-            }
+			{
+                 if (Controller.ShootingOn && !Controller.LastShootingOn)
+                    Feeding_Enable();
+                 else
+                    Feeding_Disable();
+			}
+                 Controller.LastShootingOn = Controller.ShootingOn;
          }
-          else
-          {
-              Feeding_Disable();
-          }
+         else
+         {
+            Shooting_Disable();
+         }
  
 				
          if (Controller.FrictionOn == SET)
