@@ -25,20 +25,18 @@ void ChassisBoard_ReceiveError(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
         Daemon.ErrorFlag |= ((data[0] << 8) | data[1]);
         Chassis.LastOnlineTick = HAL_GetTick();
         break;
-		 
     default:
         break;
     }
 }
-void ChassisBoard_ReceiveState(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
+
+void ChassisBoard_ReceiveState(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
 {
     switch (canHeader->StdId)
     {
     case BOARD_COMM_CHASSIS_STATE_CANID:
         Chassis.isSpinMode = (data[0] & (1 << 0)) ? SET : RESET;
-        //Gimbal.Yaw.MotorWithoutCtrl.Position.Real = (data[1] << 8) | data[2];
-        //Gimbal.Yaw.MotorWithoutCtrl.Speed.Real = (data[3] << 8) | data[4];
-    break;
+        break;
     default:
         break;
     }
@@ -58,7 +56,6 @@ void ChassisBoard_ReceiveSpeed(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
     }
 }
 
-
 /// @brief 接收底盘转发的裁判数据 将其重组成完整数据包后 交由Referee模块进行解析
 /// @param canHeader    CAN报文头
 /// @param data         数据
@@ -67,7 +64,7 @@ void GimbalBoard_ReceiveRefereeBuf1(CAN_RxHeaderTypeDef* canHeader, uint8_t data
     static uint8_t s_RefereeRxBuf[REFEREE_CAN_MAX_LEN] = { 0 };    // 累计接收的帧数据暂存
     static uint16_t s_BytesReceived = 0;   // 当前已收到的总字节数
     static uint16_t s_TotalFrameLen = 0;   // 维护当前整帧数据长度(还未确定的话为0)
-        
+
     if (canHeader->StdId < REFEREE_CAN_BUF1_BASE_ID || canHeader->StdId >= REFEREE_CAN_BUF1_BASE_ID + REFEREE_CAN_MAX_PACKET)
         return;
 
@@ -116,7 +113,7 @@ void GimbalBoard_ReceiveRefereeBuf2(CAN_RxHeaderTypeDef* canHeader, uint8_t data
     static uint8_t s_RefereeRxBuf[REFEREE_CAN_MAX_LEN] = { 0 };    // 累计接收的帧数据暂存
     static uint16_t s_BytesReceived = 0;   // 当前已收到的总字节数
     static uint16_t s_TotalFrameLen = 0;   // 维护当前整帧数据长度(还未确定的话为0)
-        
+
     if (canHeader->StdId < REFEREE_CAN_BUF2_BASE_ID || canHeader->StdId >= REFEREE_CAN_BUF2_BASE_ID + REFEREE_CAN_MAX_PACKET)
         return;
 
@@ -154,7 +151,6 @@ void GimbalBoard_ReceiveRefereeBuf2(CAN_RxHeaderTypeDef* canHeader, uint8_t data
         // 调用完后重置相关状态，等待下一帧
         s_BytesReceived = 0;
         s_TotalFrameLen = 0;
-        memset(s_RefereeRxBuf, 0, REFEREE_CAN_MAX_LEN);
     }
 }
 
@@ -261,7 +257,6 @@ void ChassisBoard_SendError(void)
     }
 }
 
-
 void ChassisBoard_SendState(void)
 {
     BoardCommCanMail_t* StateMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
@@ -275,16 +270,16 @@ void ChassisBoard_SendState(void)
             ((Controller.AimingOn ? 1 : 0) << 2) |
             ((Controller.AimingInvRotateEnable ? 1 : 0) << 3) |
             ((HAL_GetTick() - Vision.NUC->LastOnlineTick < 200 ? 1 : 0) << 4) |
-            ((Controller.isBoxOn ? 1 : 0) << 5);
+            (Controller.isBossMode << 5);
         StateMail->Data[1] = (int)Controller.VisionMode;
-        StateMail->Data[2] = NUC.TargetID + 10;
+        StateMail->Data[2] = Vision.NUC->TargetID + 10;
         osMailPut(BoardCommTxMailQueue, StateMail);
     }
 }
 
 void ChassisBoard_SendShooting(void)
 {
-    BoardCommCanMail_t *ShootingMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
+    BoardCommCanMail_t* ShootingMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
     if (ShootingMail != NULL)
     {
         ShootingMail->ID = BOARD_COMM_GIMBAL_SHOOTING_CANID;

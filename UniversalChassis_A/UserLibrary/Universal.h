@@ -40,5 +40,10 @@ float AngleWrapF(float val, float max);
 int AngleDiff(int a, int b, int max);
 float AngleDiffF(float a, float b, float max);
 void HanningWindow_Init(float* out, int n);
+void AngleUnwrap_Init(AngleUnwrap_t* angleUnwrap, float value, float circle);
+float AngleUnwrap_Update(AngleUnwrap_t* angleUnwrap, float value);
+float RPM2Rads(float rpm);
+void Ramp(int16_t input, int16_t* rev, int16_t step);
+void RampF(float input, float* rev, float step);
 
 #endif

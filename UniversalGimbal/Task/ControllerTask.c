@@ -30,12 +30,12 @@ void ControllerTask(void const* argument)
 
     Controller.isEnable = RESET;
     Daemon.ErrorFlag = 0;
-    Controller.isSpinMode = RESET;
     Controller.FrictionOn = RESET;
     Controller.ShootingOn = RESET;
     Controller.AimingOn = RESET;
     Controller.VisionMode = VISION_MODE_ARMOR;
     Controller.AimingInvRotateEnable = SET;
+    Controller.isBossMode = RESET;
     Controller.Move.FB.Set = 0;
     Controller.Move.LR.Set = 0;
     Controller.Move.FB.Real = 0;
@@ -53,7 +53,7 @@ void ControllerTask(void const* argument)
         uint32_t NowTick = HAL_GetTick();
 
         if ((RC_DBUS.Pad.S2 == 1 || RC_DBUS.Pad.S2 == 2) && //S2拨杆不在中位
-        (NowTick - RC_DBUS.LastOnlineTick < 100 || (RC_DBUS.Pad.S2 == RC_DBUS_S2_COMPUTER_CTRL && NowTick - RC_VTM.LastOnlineTick < 200)) &&    //DBUS或VTM在线
+            (NowTick - RC_DBUS.LastOnlineTick < 100 || (RC_DBUS.Pad.S2 == RC_DBUS_S2_COMPUTER_CTRL && NowTick - RC_VTM.LastOnlineTick < 200)) &&    //DBUS或VTM在线
             !Daemon.ErrorFlag)                          //底盘和云台均无错误标记
             Controller.isEnable = SET;
         else
@@ -65,7 +65,7 @@ void ControllerTask(void const* argument)
             Controller_Pad();
             break;
         case RC_DBUS_S2_COMPUTER_CTRL:  //下
-					Controller_MouseKeyboard();
+            Controller_MouseKeyboard();
             break;
         case RC_DBUS_S2_DISABLE_CTRL:   //中
         default:
@@ -73,10 +73,10 @@ void ControllerTask(void const* argument)
             Controller.Move.LR.Set = 0;
             Controller.View.Pitch = 0;
             Controller.View.Yaw = Inertial.Yaw;
-            Controller.isSpinMode = RESET;
             Controller.FrictionOn = RESET;
             Controller.ShootingOn = RESET;
             Controller.AimingOn = RESET;
+            Controller.isBossMode = RESET;
             break;
         }
     }
@@ -97,7 +97,6 @@ void Controller_Pad(void)
                 (-(RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MIN_DEGREE));
     }
 
-    Controller.isSpinMode = ((int)RC_DBUS.Pad.CH4 - 1024) > 500;
     Controller.AimingOn = ((int)RC_DBUS.Pad.CH4 - 1024) < -500;
 
     Controller.PadS1.Up.Value = RC_DBUS.Pad.S1 == 1;
@@ -106,19 +105,15 @@ void Controller_Pad(void)
 
     Controller.PadS1.Down.Value = RC_DBUS.Pad.S1 == 2;
 
-//		if( RC_DBUS.Pad.S1 == 3)
-//				Controller.ShootingCount = 1;	
-		
     if (Key_Update(&Controller.PadS1.Down) == KEY_LONG_PRESS && Controller.FrictionOn == SET)
-	     	{
-					Controller.ShootingOn = SET;
-                    Controller.ShootingCount = 1;	
-			}
+    {
+        Controller.ShootingOn = SET;
+        Controller.ShootingCount = 1;
+    }
     else
         Controller.ShootingOn = RESET;
 }
 
-extern int tempColor;
 void Controller_MouseKeyboard(void)
 {
     if (Key_Update(&Mouse.R) == KEY_PRESSED)
@@ -135,7 +130,7 @@ void Controller_MouseKeyboard(void)
         Controller.AimingOn = RESET;
     }
 
-    if (!Controller.AimingOn)
+    if (!Controller.AimingOn || !Vision.isDetected)
     {
         Controller.View.Yaw += -Mouse.X * YAW_SENSITY_MOUSE;
         Controller.View.Pitch += -Mouse.Y * PITCH_SENSITY_MOUSE;
@@ -171,17 +166,17 @@ void Controller_MouseKeyboard(void)
     if (Key_Update(&Keyboard.F) == KEY_LONG_PRESS)
         Controller.FrictionOn = !Controller.FrictionOn;
 
-    if (Key_Update(&Mouse.L) == KEY_LONG_PRESS && Controller.FrictionOn == SET)
-		{
-                Controller.ShootingOn = SET;
-                Controller.ShootingCount = 1;	
-		}
+    if (Key_Update(&Mouse.L) == KEY_PRESSED && Controller.FrictionOn == SET)
+    {
+        Controller.ShootingOn = SET;
+        Controller.ShootingCount = 1;
+    }
     else
+    {
         Controller.ShootingOn = RESET;
+    }
 
-    if (Key_Update(&Keyboard.G) == KEY_LONG_PRESS)
-        Controller.isSpinMode = !Controller.isSpinMode;
-        if (Key_Update(&Keyboard.V) == KEY_LONG_PRESS)
+    if (Key_Update(&Keyboard.V) == KEY_LONG_PRESS)
     {
         if (Controller.VisionMode == VISION_MODE_ARMOR)
             Controller.VisionMode = VISION_MODE_POWER_RUNE_LITTLE;
@@ -192,5 +187,5 @@ void Controller_MouseKeyboard(void)
     }
 
     if (Key_Update(&Keyboard.B) == KEY_LONG_PRESS)
-        tempColor = tempColor == 0x53 ? 0xE9 : 0x53;
+        Controller.isBossMode = !Controller.isBossMode;
 }

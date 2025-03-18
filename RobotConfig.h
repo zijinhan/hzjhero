@@ -52,9 +52,9 @@ enum RobotNumber
 #define YAW_SENSITY_PAD (120.f) // deg/s
 
 #define FEEDING_AMMO_PER_TURN 6 //拨弹盘每圈弹量
-#define SHOOTING_FREQ 5        //射击频率
+#define SHOOTING_FREQ 1         //射击频率
 
-#define VISION_CHASSIS_SPEED_SCALE 0.6f  //视觉预瞄的速度补偿系数 具体见Vision_PathPreview
+#define VISION_CHASSIS_SPEED_SCALE 0.8f  //视觉预瞄的速度补偿系数 具体见Vision_PathPreview
 
 #define BOARD_COMM_DBUS_PAD_CANID 0x010
 #define BOARD_COMM_DBUS_MOUSE_CANID 0x011
@@ -63,6 +63,8 @@ enum RobotNumber
 #define BOARD_COMM_VTM_KEY_CANID 0x014
 #define BOARD_COMM_RC_VISION_MOUSE_CANID 0x015
 #define BOARD_COMM_RC_VISION_KEY_CANID 0x016
+#define BOARD_COMM_RC_NAV_LINEAR_CANID 0x017
+#define BOARD_COMM_RC_NAV_STATE_CANID 0x018
 #define BOARD_COMM_YAW_OUTPUT_CANID 0x20
 #define BOARD_COMM_CHASSIS_ERROR_CANID 0x30
 #define BOARD_COMM_CHASSIS_STATE_CANID 0x31

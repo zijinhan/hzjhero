@@ -13,6 +13,7 @@
 #include "header.h"
 
 #define CONTROLLER_TASK_UPDATE_TICK 10
+
 Controller_t Controller = { 0 };
 
 void Controller_Pad(void);
@@ -37,6 +38,7 @@ void ControllerTask(void const* argument)
     Controller.Move.LR.Set.Limited = 0;
     Controller.Move.FB.Real = 0;
     Controller.Move.LR.Real = 0;
+    Controller.isRapid = RESET;
 
     while (1)
     {
@@ -45,14 +47,12 @@ void ControllerTask(void const* argument)
         uint32_t NowTick = HAL_GetTick();
 
         if ((RC_DBUS.Pad.S2 == 1 || RC_DBUS.Pad.S2 == 2) && //S2拨杆不在中位
-        (NowTick - RC_DBUS.LastOnlineTick < 100 || (RC_DBUS.Pad.S2 == RC_DBUS_S2_COMPUTER_CTRL && NowTick - RC_VTM.LastOnlineTick < 200)) &&    //DBUS或VTM在线
+            (NowTick - RC_DBUS.LastOnlineTick < 100 || (RC_DBUS.Pad.S2 == RC_DBUS_S2_COMPUTER_CTRL && NowTick - RC_VTM.LastOnlineTick < 200)) &&    //DBUS或VTM在线
             !Daemon.ErrorFlag)                          //底盘和云台均无错误标记
             Controller.isEnable = SET;
         else
-				{
             Controller.isEnable = RESET;
-						
-				}
+
         switch (RC_DBUS.Pad.S2)
         {
         case RC_DBUS_S2_PAD_CTRL:       //上
@@ -67,9 +67,6 @@ void ControllerTask(void const* argument)
             Controller.Move.LR.Set.Raw = 0;
             Controller.Move.FB.Set.Limited = 0;
             Controller.Move.LR.Set.Limited = 0;
-						Controller.FrictionOn = RESET;
-            Controller.ShootingOn = RESET;
-						Controller.AimingOn = RESET;
             Controller.isSpinMode = RESET;
             break;
         }
@@ -87,23 +84,6 @@ void Controller_Pad(void)
     Controller.Move.LR.Set.Raw = -(RC_DBUS.Pad.CH0 - 1024) / 660.f * CHASSIS_SPEED;
 
     Controller.isSpinMode = (RC_DBUS.Pad.CH4 - 1024) > 600 ? SET : RESET;
-	  Controller.isSpinMode = ((int)RC_DBUS.Pad.CH4 - 1024) > 500;
-    Controller.AimingOn = ((int)RC_DBUS.Pad.CH4 - 1024) < -500;
-
-    Controller.PadS1.Up.Value = RC_DBUS.Pad.S1 == 1;
-    if (Key_Update(&Controller.PadS1.Up) == KEY_LONG_PRESS)
-        Controller.FrictionOn = !Controller.FrictionOn;
-
-    Controller.PadS1.Down.Value = RC_DBUS.Pad.S1 == 2;
-		
-
-    if (Key_Update(&Controller.PadS1.Down) == KEY_LONG_PRESS && Controller.FrictionOn == SET)
-	     	{
-				Controller.ShootingOn = SET;
-                Controller.ShootingCount = 1;	
-			}
-    else
-        Controller.ShootingOn = RESET;
 }
 
 void Controller_MouseKeyboard(void)
@@ -122,31 +102,28 @@ void Controller_MouseKeyboard(void)
         MoveFB /= SQRT2;
         MoveLR /= SQRT2;
     }
-		
-		if (Key_Update(&Keyboard.F) == KEY_LONG_PRESS)
-        Controller.FrictionOn = !Controller.FrictionOn;
-
-    if (Key_Update(&Mouse.L) == KEY_LONG_PRESS && Controller.FrictionOn == SET)
-		{
-            Controller.ShootingOn = SET;
-            Controller.ShootingCount = 1;	
-		}
-    else
-        Controller.ShootingOn = RESET;
-		
-    if (Key_Update(&Keyboard.Shift) == KEY_PRESSED)
+    if (Key_Update(&Keyboard.Shift) == KEY_PRESSED && PowerControl.Cap->OutputVoltage.Real < 20.f)
     {
+        Controller.isRapid = SET;
+
         MoveFB *= 2;
         MoveLR *= 2;
+    }
+    else
+    {
+        Controller.isRapid = RESET;
     }
     Controller.Move.FB.Set.Raw = MoveFB;
     Controller.Move.LR.Set.Raw = MoveLR;
 
+    KeyState_t CtrlState = Key_Update(&Keyboard.Ctrl);
+    if (CtrlState == KEY_PRESSED)
+        Controller.isSpinMode = SET;
+    else if (CtrlState == KEY_LONG_PRESS)
+        Controller.isSpinMode = RESET;
     if (Key_Update(&Keyboard.G) == KEY_LONG_PRESS)
-    {
         Controller.isSpinMode = !Controller.isSpinMode;
-    }
-    
+
     if (Key_Update(&Keyboard.E) == KEY_LONG_PRESS)
-    UiState.isInitialized = RESET;
+        UiState.isInitialized = RESET;
 }

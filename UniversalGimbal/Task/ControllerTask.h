@@ -22,20 +22,16 @@ typedef struct
         Key_t Up;
         Key_t Down;
     } PadS1;
-		
     int FrictionOn;
     int ShootingOn;
-		int LastShootingOn;
-		int ShootingCount;
+    int LastShootingOn;
+    int ShootingCount;
+    int isBossMode; //老板键 开启后忽略裁判系统的限制
 
-		
     int AimingOn;
     VisionMode_t VisionMode;
     int AimingInvRotateEnable;
-		
-    int isBossMode;
-    int isBoxOn;
-    
+
     struct
     {
         struct

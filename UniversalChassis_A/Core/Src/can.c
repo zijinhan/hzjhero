@@ -214,49 +214,57 @@ void HAL_CAN_MspDeInit(CAN_HandleTypeDef* canHandle)
 }
 
 /* USER CODE BEGIN 1 */
+/**
+ * @attention   采用UTF-8字符集编�??
+ * @brief       CAN初始�?? 回调
+ * @authors     北工大PIP战队 樊郡�??
+ * @version     v1.0
+ * @date        2024-10-14
+ * @details
+ */
+
 #include "header.h"
 
 void CAN1_UniversalInit(void)
 {
-    HAL_CAN_MspInit(&hcan1);
-    HAL_CAN_Start(&hcan1);
+  HAL_CAN_Start(&hcan1);
 
-    //在我们的�???求中无需过滤报文 因此初始化一个允许一切报文�?�过的过滤器
-    CAN_FilterTypeDef FilterConfig;
-    FilterConfig.FilterBank = 0;                      //过滤器组�???
-    FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  //过滤模式：屏蔽位模式/列表模式
-    FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //过滤器位宽：32�???
-    FilterConfig.FilterIdHigh = 0x0000;               //32位ID
-    FilterConfig.FilterIdLow = 0x0000;
-    FilterConfig.FilterMaskIdHigh = 0x0000;           //32位MASK
-    FilterConfig.FilterMaskIdLow = 0x0000;
-    FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO0; //过滤�???0关联到FIFO0
-    FilterConfig.FilterActivation = ENABLE;           //�???活滤波器0
-    FilterConfig.SlaveStartFilterBank = 14;           //使用单个CAN外设时此参数无意�???
-    HAL_CAN_ConfigFilter(&hcan1, &FilterConfig);
-    HAL_CAN_ActivateNotification(&hcan1, CAN_IT_RX_FIFO0_MSG_PENDING);
+  //在我们的�??求中无需过滤报文 因此初始化一个兝许一切报文�?�过的过滤器
+  CAN_FilterTypeDef FilterConfig;
+  FilterConfig.FilterBank = 0;                      //过滤器组�??
+  FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  //过滤模弝：屝蔽佝模弝/列表模弝
+  FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //过滤器佝宽：32�??
+  FilterConfig.FilterIdHigh = 0x0000;               //32佝ID
+  FilterConfig.FilterIdLow = 0x0000;
+  FilterConfig.FilterMaskIdHigh = 0x0000;           //32佝MASK
+  FilterConfig.FilterMaskIdLow = 0x0000;
+  FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO0; //过滤�??0关蝔到FIFO0
+  FilterConfig.FilterActivation = ENABLE;           //�??活滤波器0
+  FilterConfig.SlaveStartFilterBank = 14;           //使用坕个CAN外设时此坂数无愝�??
+  HAL_CAN_ConfigFilter(&hcan1, &FilterConfig);
+
+  HAL_CAN_ActivateNotification(&hcan1, CAN_IT_RX_FIFO0_MSG_PENDING);
 }
 
 void CAN2_UniversalInit(void)
 {
-    HAL_CAN_MspInit(&hcan2);
-    HAL_CAN_Start(&hcan2);
+  HAL_CAN_Start(&hcan2);
 
-    //在我们的�???求中无需过滤报文 因此初始化一个允许一切报文�?�过的过滤器
-    CAN_FilterTypeDef FilterConfig;
-    FilterConfig.FilterBank = 15;                     //过滤器组�???
-    FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  //过滤模式：屏蔽位模式/列表模式
-    FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //过滤器位宽：32�???
-    FilterConfig.FilterIdHigh = 0x0000;               //32位ID
-    FilterConfig.FilterIdLow = 0x0000;
-    FilterConfig.FilterMaskIdHigh = 0x0000;           //32位MASK
-    FilterConfig.FilterMaskIdLow = 0x0000;
-    FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO1; //过滤�???15关联到FIFO1
-    FilterConfig.FilterActivation = ENABLE;           //�???活滤波器15
-    FilterConfig.SlaveStartFilterBank = 14;           //使用单个CAN外设时此参数无意�???
-    HAL_CAN_ConfigFilter(&hcan2, &FilterConfig);
+  //在我们的�??求中无需过滤报文 因此初始化一个兝许一切报文�?�过的过滤器
+  CAN_FilterTypeDef FilterConfig;
+  FilterConfig.FilterBank = 15;                     //过滤器组�??
+  FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  //过滤模弝：屝蔽佝模弝/列表模弝
+  FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //过滤器佝宽：32�??
+  FilterConfig.FilterIdHigh = 0x0000;               //32佝ID
+  FilterConfig.FilterIdLow = 0x0000;
+  FilterConfig.FilterMaskIdHigh = 0x0000;           //32佝MASK
+  FilterConfig.FilterMaskIdLow = 0x0000;
+  FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO1; //过滤�??15关蝔到FIFO1
+  FilterConfig.FilterActivation = ENABLE;           //�??活滤波器15
+  FilterConfig.SlaveStartFilterBank = 14;           //使用坕个CAN外设时此坂数无愝�??
+  HAL_CAN_ConfigFilter(&hcan2, &FilterConfig);
 
-    HAL_CAN_ActivateNotification(&hcan2, CAN_IT_RX_FIFO1_MSG_PENDING);
+  HAL_CAN_ActivateNotification(&hcan2, CAN_IT_RX_FIFO1_MSG_PENDING);
 }
 
 void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef* hcan)
@@ -264,7 +272,7 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef* hcan)
   CAN_RxHeaderTypeDef RxMessage;
   uint8_t Data[8] = { 0 };
   HAL_CAN_GetRxMessage(hcan, CAN_RX_FIFO0, &RxMessage, Data);
-  
+
   if (hcan->Instance == CAN1)
   {
     switch (RxMessage.StdId)
@@ -305,7 +313,7 @@ void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef* hcan)
   CAN_RxHeaderTypeDef RxMessage;
   uint8_t Data[8] = { 0 };
   HAL_CAN_GetRxMessage(hcan, CAN_RX_FIFO1, &RxMessage, Data);
-  
+
   if (hcan->Instance == CAN2)
   {
     switch (RxMessage.StdId)
@@ -315,10 +323,10 @@ void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef* hcan)
     case BOARD_COMM_DBUS_KEY_CANID:
       GimbalBoard_ReceiveDBUS(&RxMessage, Data);
       break;
-      case BOARD_COMM_VTM_MOUSE_CANID:
-      case BOARD_COMM_VTM_KEY_CANID:
-        GimbalBoard_ReceiveVTM(&RxMessage, Data);
-        break;
+    case BOARD_COMM_VTM_MOUSE_CANID:
+    case BOARD_COMM_VTM_KEY_CANID:
+      GimbalBoard_ReceiveVTM(&RxMessage, Data);
+      break;
     case BOARD_COMM_RC_VISION_MOUSE_CANID:
     case BOARD_COMM_RC_VISION_KEY_CANID:
       GimbalBoard_ReceiveRcVision(&RxMessage, Data);
@@ -329,10 +337,10 @@ void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef* hcan)
     case BOARD_COMM_GIMBAL_ERROR_CANID:
       GimbalBoard_ReceiveError(&RxMessage, Data);
       break;
-      case BOARD_COMM_GIMBAL_STATE_CANID:
+    case BOARD_COMM_GIMBAL_STATE_CANID:
       GimbalBoard_ReceiveState(&RxMessage, Data);
       break;
-		  case BOARD_COMM_GIMBAL_SHOOTING_CANID:
+    case BOARD_COMM_GIMBAL_SHOOTING_CANID:
       ChassisBoard_ReceiveShooting(&RxMessage, Data);
       break;
     case BOARD_COMM_GIMBAL_FUSION_INS_SPEED_CANID:

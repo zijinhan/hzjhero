@@ -59,11 +59,11 @@ void Keyboard_Init(void)
     Key_Init(&Keyboard.Q, 0);
     Key_Init(&Keyboard.E, 0);
     Key_Init(&Keyboard.R, 0);
-    Key_Init(&Keyboard.F, 0);
+    Key_Init(&Keyboard.F, 250);
     Key_Init(&Keyboard.G, 0);
     Key_Init(&Keyboard.Z, 0);
-    Key_Init(&Keyboard.X, 0);
+    Key_Init(&Keyboard.X, 250);
     Key_Init(&Keyboard.C, 0);
-    Key_Init(&Keyboard.V, 0);
-    Key_Init(&Keyboard.B, 0);
+    Key_Init(&Keyboard.V, 250);
+    Key_Init(&Keyboard.B, 250);
 }

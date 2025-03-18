@@ -7,25 +7,23 @@
  * @details
  */
 
- #include "header.h"
+#include "header.h"
 
- uint8_t RefereeRxBuf[192];
- Referee_t Referee = { 0 };
+uint8_t RefereeRxBuf[192];
+Referee_t Referee = {0};
 
- extern DMA_HandleTypeDef hdma_usart6_rx;
-
- void Referee_Init(void)
- {
-     Referee.LastOnlineTick = 0;
-     Referee.ErrorCount = 0;
- 
-     HAL_UARTEx_ReceiveToIdle_DMA(&huart6, RefereeRxBuf, 192);
-     __HAL_DMA_DISABLE_IT(&hdma_usart6_rx, DMA_IT_HT);
- }
- 
-void Referee_RxCallback(uint8_t* rxBuf, int rxSize)
+void Referee_Init(void)
 {
-    //寻找帧头
+    Referee.LastOnlineTick = 0;
+    Referee.ErrorCount = 0;
+
+    HAL_UARTEx_ReceiveToIdle_DMA(&huart6, RefereeRxBuf, 192);
+    __HAL_DMA_DISABLE_IT(&hdma_usart6_rx, DMA_IT_HT);
+}
+
+void Referee_RxCallback(uint8_t *rxBuf, int rxSize)
+{
+    // 寻找帧头
     if (rxBuf[0] != 0xA5)
     {
         for (int i = 0; i < rxSize; i++)
@@ -38,17 +36,17 @@ void Referee_RxCallback(uint8_t* rxBuf, int rxSize)
     }
 
     int DataLength = (rxBuf[1]) | (rxBuf[2] << 8);
-    if (rxSize < 5 ||   //帧头至少5字节
+    if (rxSize < 5 || // 帧头至少5字节
         rxSize < 5 + 2 + DataLength + 2)
     {
         memcpy(RefereeRxBuf, rxBuf, rxSize);
-        HAL_UARTEx_ReceiveToIdle_DMA(&huart6, RefereeRxBuf + rxSize, 192 - rxSize); //继续接收丢失的部分
+        HAL_UARTEx_ReceiveToIdle_DMA(&huart6, RefereeRxBuf + rxSize, 192 - rxSize); // 继续接收丢失的部分
         __HAL_DMA_DISABLE_IT(&hdma_usart6_rx, DMA_IT_HT);
         return;
     }
 
-    if (!CRC8_VerifyChecksum(rxBuf, 5) ||                        //帧头CRC8
-        !CRC16_VerifyChecksum(rxBuf, 5 + 2 + DataLength + 2))    //数据CRC16
+    if (!CRC8_VerifyChecksum(rxBuf, 5) ||                     // 帧头CRC8
+        !CRC16_VerifyChecksum(rxBuf, 5 + 2 + DataLength + 2)) // 数据CRC16
     {
         Referee.ErrorCount++;
         HAL_UARTEx_ReceiveToIdle_DMA(&huart6, RefereeRxBuf, 192);
@@ -61,7 +59,7 @@ void Referee_RxCallback(uint8_t* rxBuf, int rxSize)
     GimbalBoard_SendReferee(rxBuf);
 
     int CmdId = (rxBuf[5]) | (rxBuf[6] << 8);
-    uint8_t* Data = &rxBuf[7];
+    uint8_t *Data = &rxBuf[7];
     switch (CmdId)
     {
     case 0x0001:
@@ -102,22 +100,25 @@ void Referee_RxCallback(uint8_t* rxBuf, int rxSize)
         break;
     case 0x0206:
         memcpy(&Referee.HurtData, Data, 1);
-        switch (Referee.HurtData.ArmorId)
+        if (Referee.HurtData.HPDeductionReason == 0)
         {
-        case 0:
-            Referee.LastHurtTick.Front = HAL_GetTick();
-            break;
-        case 1:
-            Referee.LastHurtTick.Left = HAL_GetTick();
-            break;
-        case 2:
-            Referee.LastHurtTick.Back = HAL_GetTick();
-            break;
-        case 3:
-            Referee.LastHurtTick.Right = HAL_GetTick();
-            break;
-        default:
-            break;
+            switch (Referee.HurtData.ArmorId)
+            {
+            case 0:
+                Referee.LastHurtTick.Front = HAL_GetTick();
+                break;
+            case 1:
+                Referee.LastHurtTick.Left = HAL_GetTick();
+                break;
+            case 2:
+                Referee.LastHurtTick.Back = HAL_GetTick();
+                break;
+            case 3:
+                Referee.LastHurtTick.Right = HAL_GetTick();
+                break;
+            default:
+                break;
+            }
         }
         break;
     case 0x0207:

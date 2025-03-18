@@ -10,14 +10,14 @@
       <TargetName>Hero_chassis</TargetName>
       <ToolsetNumber>0x4</ToolsetNumber>
       <ToolsetName>ARM-ADS</ToolsetName>
-      <pCCUsed>5060960::V5.06 update 7 (build 960)::.\cc</pCCUsed>
+      <pCCUsed>5060750::V5.06 update 6 (build 750)::.\ARMCC</pCCUsed>
       <uAC6>0</uAC6>
       <TargetOption>
         <TargetCommonOption>
           <Device>STM32F427IIHx</Device>
           <Vendor>STMicroelectronics</Vendor>
-          <PackID>Keil.STM32F4xx_DFP.3.0.0</PackID>
-          <PackURL>https://www.keil.com/pack/</PackURL>
+          <PackID>Keil.STM32F4xx_DFP.2.16.0</PackID>
+          <PackURL>http://www.keil.com/pack/</PackURL>
           <Cpu>IRAM(0x20000000-0x2002FFFF) IRAM2(0x10000000-0x1000FFFF) IROM(0x8000000-0x81FFFFF) CLOCK(25000000) FPU2 CPUTYPE("Cortex-M4") TZ</Cpu>
           <FlashUtilSpec></FlashUtilSpec>
           <StartupFile></StartupFile>
@@ -337,10 +337,10 @@
             <v6WtE>0</v6WtE>
             <v6Rtti>0</v6Rtti>
             <VariousControls>
-              <MiscControls></MiscControls>
+              <MiscControls>--diag_suppress=1295</MiscControls>
               <Define>USE_HAL_DRIVER,STM32F427xx</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;../Task;../UserLibrary;../ExHardware;../ExHardware/MPU6500;../../;../Drivers/CMSIS/DSP/Include;../UI</IncludePath>
+              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;../Task;../UserLibrary;../ExHardware;../ExHardware/MPU6500;../../;../Drivers/CMSIS/DSP/Include;../UI;../Middlewares/ST/ARM/DSP/Inc</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -358,7 +358,7 @@
               <MiscControls></MiscControls>
               <Define></Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc</IncludePath>
+              <IncludePath>../Core/Inc;../Middlewares/ST/ARM/DSP/Inc</IncludePath>
             </VariousControls>
           </Aads>
           <LDads>
@@ -460,50 +460,50 @@
               <FilePath>..\UI\ui_interface.c</FilePath>
             </File>
             <File>
-              <FileName>ui_Main_Body_0.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\UI\ui_Main_Body_0.c</FilePath>
-            </File>
-            <File>
               <FileName>ui_Main_HighFreq_0.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\UI\ui_Main_HighFreq_0.c</FilePath>
-            </File>
-            <File>
-              <FileName>ui_Main_Init_0.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\UI\ui_Main_Init_0.c</FilePath>
-            </File>
-            <File>
-              <FileName>ui_Main_InitText1_0.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\UI\ui_Main_InitText1_0.c</FilePath>
-            </File>
-            <File>
-              <FileName>ui_Main_InitText2_0.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\UI\ui_Main_InitText2_0.c</FilePath>
-            </File>
-            <File>
-              <FileName>ui_Main_InitText3_0.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\UI\ui_Main_InitText3_0.c</FilePath>
-            </File>
-            <File>
-              <FileName>ui_Main_InitText4_0.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\UI\ui_Main_InitText4_0.c</FilePath>
             </File>
             <File>
               <FileName>ui_Main_LowFreq_0.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\UI\ui_Main_LowFreq_0.c</FilePath>
             </File>
+            <File>
+              <FileName>ui_Main_Static1_0.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\UI\ui_Main_Static1_0.c</FilePath>
+            </File>
+            <File>
+              <FileName>ui_Main_TextBox_0.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\UI\ui_Main_TextBox_0.c</FilePath>
+            </File>
+            <File>
+              <FileName>ui_Main_TextFriction_0.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\UI\ui_Main_TextFriction_0.c</FilePath>
+            </File>
+            <File>
+              <FileName>ui_Main_TextSpin_0.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\UI\ui_Main_TextSpin_0.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
           <GroupName>Drivers/STM32F4xx_HAL_Driver</GroupName>
           <Files>
+            <File>
+              <FileName>stm32f4xx_hal_tim.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim.c</FilePath>
+            </File>
+            <File>
+              <FileName>stm32f4xx_hal_tim_ex.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim_ex.c</FilePath>
+            </File>
             <File>
               <FileName>stm32f4xx_hal_can.c</FileName>
               <FileType>1</FileType>
@@ -578,16 +578,6 @@
               <FileName>stm32f4xx_hal_spi.c</FileName>
               <FileType>1</FileType>
               <FilePath>../Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_spi.c</FilePath>
-            </File>
-            <File>
-              <FileName>stm32f4xx_hal_tim.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>../Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim.c</FilePath>
-            </File>
-            <File>
-              <FileName>stm32f4xx_hal_tim_ex.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>../Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim_ex.c</FilePath>
             </File>
             <File>
               <FileName>stm32f4xx_hal_uart.c</FileName>

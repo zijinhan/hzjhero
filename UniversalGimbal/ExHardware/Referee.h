@@ -11,8 +11,16 @@
 typedef struct
 {
     int PackageCount;   //接收到的数据包数量
-    uint16_t ErrorCount;    // 错误数据计数
+    int ErrorCount;     //错误数据计数
     uint32_t LastOnlineTick;
+
+    struct
+    {
+        uint32_t Front;
+        uint32_t Left;
+        uint32_t Back;
+        uint32_t Right;
+    } LastHurtTick;
 
     __packed struct
     {
@@ -122,7 +130,7 @@ typedef struct
 
     __packed struct
     {
-        uint8_t ArmorId : 4;
+        uint8_t ArmorId : 4;        //0 1 2 3 逆时针
         uint8_t HPDeductionReason : 4;
     } HurtData;
 

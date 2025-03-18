@@ -1,8 +1,8 @@
 /* USER CODE BEGIN Header */
 /**
- * @attention   采用UTF-8字符集编�?
- * @brief       主函�?
- * @authors     北工大PIP战队 樊郡�?
+ * @attention   采用UTF-8字符集编�??
+ * @brief       主函�??
+ * @authors     北工大PIP战队 樊郡�??
  * @version     v1.0
  * @date        2024-10-14
  * @details     非必要不在此编写控制逻辑的初始化 而是将其转到各模块的任务主循环前
@@ -37,7 +37,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "header.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -107,7 +107,6 @@ int main(void)
   MX_SPI1_Init();
   MX_USART1_UART_Init();
   MX_USART6_UART_Init();
-  MX_TIM3_Init();
   MX_TIM4_Init();
   MX_TIM8_Init();
   MX_TIM10_Init();

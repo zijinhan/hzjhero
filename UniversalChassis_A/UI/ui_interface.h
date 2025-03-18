@@ -8,8 +8,7 @@
 #include <stdio.h>
 #include "ui_types.h"
 
-#include "Referee.h"
-#define UI_SELF_ID (Referee.RobotStatus.RobotId)
+extern int ui_self_id;
 
 void print_message(const uint8_t* message, int length);
 

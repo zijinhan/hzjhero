@@ -2,8 +2,8 @@
  * @attention   采用UTF-8字符集编码
  * @brief       上下板通信任务
  * @authors     北工大PIP战队 樊郡捷
- * @version     v1.0
- * @date        2024-10-14
+ * @version     v1.1
+ * @date        2025-03-14
  * @details     采用RTOS的邮箱机制 扩展了CAN外设原本只有3个的硬件发送缓冲区
  */
 
@@ -32,9 +32,12 @@ void BoardCommTask(void const* argument)
         CAN_TxHeaderTypeDef TxMessage = { 0 };
         TxMessage.StdId = TxMail->ID;
         TxMessage.DLC = TxMail->DLC;
-        osThreadSetPriority(osThreadGetId(), osPriorityLow);
-        while (HAL_CAN_GetTxMailboxesFreeLevel(&hcan2) == 0);   //设置为低优先级后直接忙等
-        osThreadSetPriority(osThreadGetId(), Priority);
+        if (HAL_CAN_GetTxMailboxesFreeLevel(&hcan2) == 0)
+        {
+            osThreadSetPriority(osThreadGetId(), osPriorityLow);
+            while (HAL_CAN_GetTxMailboxesFreeLevel(&hcan2) == 0);   //设置为低优先级后直接忙等
+            osThreadSetPriority(osThreadGetId(), Priority);
+        }
         uint32_t TxFifoUsed;
         HAL_CAN_AddTxMessage(&hcan2, &TxMessage, TxMail->Data, &TxFifoUsed);
 

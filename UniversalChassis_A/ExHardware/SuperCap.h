@@ -88,7 +88,8 @@ typedef struct
     } OutputCurrent;
 } SuperCap_t;
 
-void SuperCap_SendRemote(void);
+void SuperCap_SendRemotePower(void);
+void SuperCap_SendRemoteState(void);
 void SuperCap_SendInputPower(void);
 void SuperCap_SendOutputVoltage(void);
 void SuperCap_RxCallback(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8]);

@@ -6,6 +6,20 @@
  */
 
 #include "UniversalMotor.h"
+typedef struct
+{
+    struct
+    {
+        // 功率计算系数,使用最小二乘法拟合电机功率模型得到
+        float Power_K_0;
+        float Power_K_1;
+        float Power_K_2;
+        float Power_A;
+    } PowerEstiPara;
+
+    float PowerEstiValue;   //功率估计值
+    float TargetCurrent;    //目标电流
+} DjiMotor_PowerControl_t;
 
 typedef Motor_t DjiMotor_t;
 typedef DjiMotor_t M3508_t;
@@ -20,6 +34,7 @@ void DjiMotor_Update(DjiMotor_t* motor, uint8_t data[8]);
 void DjiMotor_CanID_0x1FF_Output(void);
 void DjiMotor_CanID_0x200_Output(void);
 void DjiMotor_CanID_0x2FF_Output(void);
+void DjiMotor_OfflineDetect(DjiMotor_t* motor);
 
 extern Motor_t* DjiMotor_CanID_0x1FF_List[4];
 extern Motor_t* DjiMotor_CanID_0x200_List[4];

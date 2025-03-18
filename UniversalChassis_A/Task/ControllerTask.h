@@ -14,18 +14,8 @@ typedef struct
     uint32_t ErrorFlag; //底盘和云台各16个错误标记位 底盘低8位 通过上下板通信传递 取值为ERR_xxx(RobotConfig.h)
 
     int isSpinMode;
-    struct
-    {
-        Key_t Up;
-        Key_t Down;
-    } PadS1;
-		
-    int FrictionOn;
-    int ShootingOn;
-		int LastShootingOn;
-	  int ShootingCount;
-		
-    int AimingOn;
+    int isRapid;
+
     struct
     {
         struct

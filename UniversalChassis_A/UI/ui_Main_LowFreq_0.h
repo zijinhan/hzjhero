@@ -7,15 +7,14 @@
 
 #include "ui_interface.h"
 
-// extern ui_interface_round_t *ui_Main_LowFreq_AimingCenter;
+extern ui_interface_round_t *ui_Main_LowFreq_AimingCenter;
 extern ui_interface_round_t *ui_Main_LowFreq_IndicatorBox;
 extern ui_interface_round_t *ui_Main_LowFreq_IndicatorSpin;
-extern ui_interface_round_t *ui_Main_LowFreq_IndicatorInjureFeedback;
-extern ui_interface_round_t *ui_Main_LowFreq_AimingCenter;
-extern ui_interface_line_t *ui_Main_LowFreq_Res2;
+extern ui_interface_number_t *ui_Main_LowFreq_NumberRivalHP;
+extern ui_interface_rect_t *ui_Main_LowFreq_RES1;
 
-void _ui_init_Main_LowFreq_0(void);
-void _ui_update_Main_LowFreq_0(void);
-void _ui_remove_Main_LowFreq_0(void);
+void _ui_init_Main_LowFreq_0();
+void _ui_update_Main_LowFreq_0();
+void _ui_remove_Main_LowFreq_0();
 
 #endif //UI_Main_LowFreq_0_H

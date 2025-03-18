@@ -83,8 +83,6 @@ void ChassisTask(void const* argument)
         Controller.Move.LR.Real = LR / 60.f / Chassis.Wheel->Motor.GearRatio * (2 * PI * WHEEL_RADIUS) * arm_cos_f32(DEG2RAD(Inertial.Roll));
         GimbalBoard_SendSpeed();
         
-  
-
         //使能控制
         if (Controller.isEnable == RESET)
         {
@@ -99,6 +97,7 @@ void ChassisTask(void const* argument)
         //底盘跟随环
         if (Controller.isSpinMode == RESET)
         {
+            Chassis.FollowPID.DeadBand = !Gimbal.AimingOn ? 1 : 20;
             Chassis_FollowPID_Calc(&Chassis.FollowPID, MotorYawPosDegree, YawInitPosDegree);
             CCW_CW = Chassis.FollowPID.Output;
         }

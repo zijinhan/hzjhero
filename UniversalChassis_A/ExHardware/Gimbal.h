@@ -23,7 +23,8 @@ typedef struct
 
     int FrictionOn;
     int ShootingOn;
-    int isBoxOn;
+
+    int isBossMode;
 
     int isNucOnline;
     int AimingOn;
@@ -47,6 +48,7 @@ void GimbalBoard_SendReferee(const uint8_t *RefereeRxBuf)  ;
 void GimbalBoard_SendState(void);
 void GimbalBoard_SendError(void);
 void GimbalBoard_SendSpeed(void);
+void GimbalBoard_SendReferee(const uint8_t *RefereeRxBuf);
 void Gimbal_Output(void);
 
 extern Gimbal_t Gimbal;

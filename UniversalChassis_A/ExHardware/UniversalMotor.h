@@ -46,10 +46,9 @@ typedef struct
         int Unwraped;	//解卷绕后的总旋转
         struct
         {
-            float Set;  //输出轴角度值设定值
-            float Real; //输出轴角度值真实值
+            float Set;	//设定值
+            float Real;	//真实值
         } UnwrapedAfterGear;    //经过减速箱后的输出轴总旋转角度 单位:度
-
     } Position;
 
     int Temperature;	//实际温度值
@@ -57,9 +56,9 @@ typedef struct
     void* SpecialData;
 
     uint32_t LastOnlineTick;
+	
+    int isOffline;      //脱机检测标志位
 } Motor_t;
-
-
 
 void Motor_UpdateUnwrap(Motor_t* motor);
 float Motor_GetPositionDegree(Motor_t* motor);

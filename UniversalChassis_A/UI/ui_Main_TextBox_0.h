@@ -1,0 +1,16 @@
+//
+// Created by RM UI Designer
+//
+
+#ifndef UI_Main_TextBox_0_H
+#define UI_Main_TextBox_0_H
+
+#include "ui_interface.h"
+
+extern ui_interface_string_t *ui_Main_TextBox_TextBox;
+
+void _ui_init_Main_TextBox_0();
+void _ui_update_Main_TextBox_0();
+void _ui_remove_Main_TextBox_0();
+
+#endif //UI_Main_TextBox_0_H

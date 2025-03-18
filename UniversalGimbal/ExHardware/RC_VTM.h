@@ -50,7 +50,6 @@ typedef struct
     int PackageCount;
     int StickyCount;
     int ErrorCount;
-
     int UpdateCounter;
     uint32_t LastFreqUpdateTick;
     int Freq;

@@ -10,7 +10,6 @@
 
 typedef struct
 {
-
     int isSpinMode;
 
     uint32_t LastOnlineTick;
@@ -25,8 +24,8 @@ void ChassisBoard_SendRcVision(void);
 void ChassisBoard_SendYawOutput(float YawCurrentSet);
 void ChassisBoard_SendError(void);
 void ChassisBoard_SendState(void);
-void ChassisBoard_SendFusionInsSpeed(void);
 void ChassisBoard_SendShooting(void);
+void ChassisBoard_SendFusionInsSpeed(void);
 void GimbalBoard_ReceiveRefereeBuf1(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]);
 void GimbalBoard_ReceiveRefereeBuf2(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]);
 
