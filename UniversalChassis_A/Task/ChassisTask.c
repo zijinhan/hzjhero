@@ -20,7 +20,38 @@ void Chassis_Mecanum(void);
 void Chassis_InvMecanumWithMoveConstrain(void);
 void Chassis_MotorOutput(void);
 void Chassis_Disable(void);
+float Chassis_MotorDetect(void);
 
+float Chassis_MotorDetect(void)     // 底盘麦轮脱机检测
+{
+    float Wheel_Set = 0;
+    int Wheel_ErrorID = 0;
+
+    for (Wheel_ErrorID = 0; Wheel_ErrorID < 4; Wheel_ErrorID++)
+    {
+        DjiMotor_OfflineDetect(DjiMotor_CanID_0x200_List[Wheel_ErrorID]);
+        if (DjiMotor_CanID_0x200_List[Wheel_ErrorID]->isOffline == SET)
+        {
+            break;
+        }
+    }
+    switch (Wheel_ErrorID)
+    {
+        case WHEEL_FL:
+        case WHEEL_RR:
+            Wheel_Set = 45.f + (atan2f(-Controller.Move.LR.Set.Limited, Controller.Move.FB.Set.Limited) * 57.f );
+            break;
+        case WHEEL_FR:
+        case WHEEL_RL:	
+            Wheel_Set = -45.f + (atan2f(-Controller.Move.LR.Set.Limited, Controller.Move.FB.Set.Limited) * 57.f );
+            break; 
+        default:
+            Wheel_Set = 0;
+            break;
+    }
+    return Wheel_Set;
+	    
+}
 void ChassisTask(void const* argument)
 {
     uint32_t PreviousWakeTime = osKernelSysTick();
@@ -97,8 +128,11 @@ void ChassisTask(void const* argument)
         //底盘跟随环
         if (Controller.isSpinMode == RESET)
         {
+            float Wheel_Set = Chassis_MotorDetect();
+            Wheel_Set += fabsf(AngleDiffF(YawInitPosDegree + Wheel_Set, MotorYawPosDegree, 360)) > 120 ? 180 : 0;
+					
             Chassis.FollowPID.DeadBand = !Gimbal.AimingOn ? 1 : 20;
-            Chassis_FollowPID_Calc(&Chassis.FollowPID, MotorYawPosDegree, YawInitPosDegree);
+            Chassis_FollowPID_Calc(&Chassis.FollowPID, MotorYawPosDegree, YawInitPosDegree + Wheel_Set);
             CCW_CW = Chassis.FollowPID.Output;
         }
         else
@@ -116,6 +150,7 @@ void ChassisTask(void const* argument)
             // Chassis.Wheel[i].SpeedPID.MaxOut = 14000 - Constrain(SpeedError * f1, 12800, 0);
             Motor_SpeedPID_Calc(&Chassis.Wheel[i].Motor, &Chassis.Wheel[i].SpeedPID);
         }
+
 
         Chassis_MotorOutput();
     }
