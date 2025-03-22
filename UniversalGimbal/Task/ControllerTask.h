@@ -25,7 +25,6 @@ typedef struct
     int FrictionOn;
     int ShootingOn;
     int LastShootingOn;
-    int ShootingCount;
     int isBossMode; //老板键 开启后忽略裁判系统的限制
 
     int AimingOn;

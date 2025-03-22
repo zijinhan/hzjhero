@@ -32,6 +32,7 @@ void ControllerTask(void const* argument)
     Daemon.ErrorFlag = 0;
     Controller.FrictionOn = RESET;
     Controller.ShootingOn = RESET;
+    Controller.LastShootingOn = RESET;
     Controller.AimingOn = RESET;
     Controller.VisionMode = VISION_MODE_ARMOR;
     Controller.AimingInvRotateEnable = SET;
@@ -108,7 +109,6 @@ void Controller_Pad(void)
     if (Key_Update(&Controller.PadS1.Down) == KEY_LONG_PRESS && Controller.FrictionOn == SET)
     {
         Controller.ShootingOn = SET;
-        Controller.ShootingCount = 1;
     }
     else
         Controller.ShootingOn = RESET;
@@ -169,7 +169,6 @@ void Controller_MouseKeyboard(void)
     if (Key_Update(&Mouse.L) == KEY_PRESSED && Controller.FrictionOn == SET)
     {
         Controller.ShootingOn = SET;
-        Controller.ShootingCount = 1;
     }
     else
     {

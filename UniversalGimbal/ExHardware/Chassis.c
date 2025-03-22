@@ -285,7 +285,6 @@ void ChassisBoard_SendShooting(void)
         ShootingMail->ID = BOARD_COMM_GIMBAL_SHOOTING_CANID;
         ShootingMail->DLC = 1;
         ShootingMail->Data[0] = 0;
-        ShootingMail->Data[0] |= (Shooting.Feeding.isEnable ? 1 : 0) << 0;
         osMailPut(BoardCommTxMailQueue, ShootingMail);
     }
 }

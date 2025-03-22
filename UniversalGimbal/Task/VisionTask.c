@@ -136,9 +136,9 @@ void VisionAnalyseTask(void const* argument)
         for (int i = VISION_FFT_LEN; i < VISION_FFT_POINT; i++)   //补零 提高频率分辨率
             FftBuf[i] = 0;
         arm_rfft_fast_f32(&Vision.Yaw.FFT, FftBuf, Spectrum, 0);
-        arm_cmplx_mag_f32(Spectrum, Vision.Yaw.FreqMag, 48);  //只分析前48个频点
+        arm_cmplx_mag_f32(Spectrum, Vision.Yaw.FreqMag, 128);  //只分析前128个频点
 
-        for (int i = 0; i < 48; i++)
+        for (int i = 0; i < 128; i++)
         {
             if ((float)i * ((float)Vision.NUC->Freq / VISION_FFT_POINT) > 1.6f)
                 break;
@@ -147,7 +147,7 @@ void VisionAnalyseTask(void const* argument)
 
         float MaxFreqMag;
         uint32_t MaxMagFreqIndex;
-        arm_max_f32(Vision.Yaw.FreqMag, 48, &MaxFreqMag, &MaxMagFreqIndex);
+        arm_max_f32(Vision.Yaw.FreqMag, 128, &MaxFreqMag, &MaxMagFreqIndex);
         Vision.Yaw.PeakFreq = KalmanFilter1st_Update(&PeakFreqFilter, MaxMagFreqIndex * ((float)Vision.NUC->Freq / VISION_FFT_POINT));
         Vision.Yaw.PeakFreqPhase += 2 * PI * Vision.Yaw.PeakFreq * (VISION_ANALYSE_TASK_UPDATE_TICK / 1000.f);
         Vision.Yaw.PeakFreqPhase = ConstrainF(Vision.Yaw.PeakFreqPhase, 2 * PI, 0);
@@ -159,7 +159,7 @@ void VisionAnalyseTask(void const* argument)
         TempTargetCenterAngle += Vision.Yaw.AngularSpeed * tempm;   //手动补一下滤波器造成的延迟
         Vision.Yaw.TargetCenterAngle = TempTargetCenterAngle;
 
-        Vision.Yaw.isRotate = (MaxFreqMag > 2.f && Vision.Yaw.PeakFreq > 1.75f && (NowTick - Vision.Yaw.LastTargetChangeTick) < 750) ? SET : RESET;
+        Vision.Yaw.isRotate = (MaxFreqMag > 2.f && Vision.Yaw.PeakFreq > 2.f && (NowTick - Vision.Yaw.LastTargetChangeTick) < 750) ? SET : RESET;
 
 #if DEBUG_MODE == DEBUG_MODE_FFT
         if (DebugHandle)
@@ -195,7 +195,7 @@ void VisionTask(void const* argument)
     Vision.isDetected = RESET;
     Vision.Yaw.RotateDir = 1;
     Vision.Yaw.LastTargetChangeTick = 0;
-    Vision.AmmoSpeed = 22;
+    Vision.AmmoSpeed = 18;
     Vision.Pitch.HeightErr = 0;
     Vision.Pitch.PrevHeightErr = 0;
     arm_rfft_fast_init_f32(&Vision.Yaw.FFT, VISION_FFT_POINT);
@@ -203,7 +203,7 @@ void VisionTask(void const* argument)
     AngleUnwrap_Init(&Vision.Yaw.Angle, Inertial.Yaw, 360);
     Vision.Yaw.AngularSpeed = 0;
     MeanQueue_Init(&Vision.Yaw.ArcQueue, VISION_FFT_LEN, 1);  //用目标在极坐标系下的弧长对FFT输入量进行归一化 弧长计算注意解卷绕
-    for (int i = 0; i < 48; i++)
+    for (int i = 0; i < 128; i++)
         Vision.Yaw.FreqMag[i] = 0;
 
     osThreadDef(VisionDaemon, VisionDaemonTask, osPriorityAboveNormal, 0, 128);
@@ -216,8 +216,8 @@ void VisionTask(void const* argument)
     {
         osThreadSuspend(osThreadGetId());
 
-        if (Referee.ShootData.InitialSpeed > 16)
-            Vision.AmmoSpeed = Referee.ShootData.InitialSpeed;
+        //        if (Referee.ShootData.InitialSpeed > 10)
+        //            Vision.AmmoSpeed = Referee.ShootData.InitialSpeed;
 
         uint32_t NowTick = HAL_GetTick();
         float DeltaTime = 1.f / Vision.NUC->Freq;
@@ -273,17 +273,30 @@ float Vision_ShootingPhaseErr_Calc(void)
 
 int Vision_ShootingControl(void)
 {
-    if (fabsf(DEG2RAD(AngleDiffF(Vision.Yaw.Target, Inertial.Yaw, 360)) * Vision.NUC->Distance) > 0.05f)    //瞄准位置不超出装甲板范围
-        return RESET;
-    if (Vision.Yaw.isRotate)
+    static int PrevCtrlShootingOn = RESET;
+    int tempPrevCtrlShootingOn = PrevCtrlShootingOn;
+
+    switch (Controller.VisionMode)
     {
-        float ShootingPhase = PI - Vision_ShootingPhaseErr_Calc();
-        float MagicVal = 0.1f;   //补偿玄学因素造成的延迟
-        ShootingPhase -= MagicVal * Vision.Yaw.PeakFreq * Vision.Yaw.PeakFreq;
-        if (fabsf(AngleDiffF(ShootingPhase, Vision.Yaw.PeakFreqPhase, 2 * PI)) > (2 * PI * 0.25f / 2))   //目的是在相位180°处命中目标 假设装甲板占侧面面积的25%
+    case VISION_MODE_ARMOR:
+        if (fabsf(DEG2RAD(AngleDiffF(Vision.Yaw.Target, Inertial.Yaw, 360)) * Vision.NUC->Distance) > 0.05f)    //瞄准位置不超出装甲板范围
             return RESET;
+        if (Vision.Yaw.isRotate)
+        {
+            float ShootingPhase = PI - Vision_ShootingPhaseErr_Calc();
+            float MagicVal = 0.1f;   //补偿玄学因素造成的延迟
+            ShootingPhase -= MagicVal * Vision.Yaw.PeakFreq * Vision.Yaw.PeakFreq;
+            if (fabsf(AngleDiffF(ShootingPhase, Vision.Yaw.PeakFreqPhase, 2 * PI)) > (2 * PI * 0.25f / 2))   //目的是在相位180°处命中目标 假设装甲板占侧面面积的25%
+                return RESET;
+        }
+        return SET;
+    case VISION_MODE_POWER_RUNE_LITTLE:
+    case VISION_MODE_POWER_RUNE_BIG:
+        PrevCtrlShootingOn = Controller.ShootingOn;
+        return (!tempPrevCtrlShootingOn && Controller.ShootingOn) ? SET : RESET;
+    default:
+        return RESET;
     }
-    return SET;
 }
 
 /// @brief 水平预瞄
@@ -316,7 +329,7 @@ float Vision_PitchTrajectory(void)
     temph = HeightErr;
 
     float MagicValue = 0;//(4.f - distance) * 0.05f / 4;
-    float Tau = 3.2e-3f / (0.25f * (16.8e-3f * 16.8e-3f)) / Vision.AmmoSpeed;
+    float Tau = 41e-3f / (0.25f * (42.5e-3f * 42.5e-3f)) / Vision.AmmoSpeed;
     float T = Tau * (expf(Vision.NUC->Distance / (Vision.AmmoSpeed * Tau)) - 1.f);
     float SinTheta = 1.f / (Vision.AmmoSpeed * T) * ((HeightErr + MagicValue) + 0.5f * 9.8f * T * T);
     float Theta = asinf(SinTheta);

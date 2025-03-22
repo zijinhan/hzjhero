@@ -19,20 +19,13 @@ void Shooting_FrictionSynchronizedPID_Calc(void);
 void Shooting_MotorOutput(void);
 void Shooting_Disable(void);
 
-void Feeding_Enable(void)
+void Shooting_TryFeedingOnce(void)
 {
-    if (Shooting.Feeding.isEnable == RESET)
-    {
-        Shooting.Feeding.isEnable = SET;
-        ChassisBoard_SendShooting();
-    }
-}
+    static uint32_t PrevFeedingTick = 0;
 
-void Feeding_Disable(void)
-{
-    if (Shooting.Feeding.isEnable == SET)
+    if (HAL_GetTick() - PrevFeedingTick > FEEDING_PERIOD_TICK)
     {
-        Shooting.Feeding.isEnable = RESET;
+        PrevFeedingTick = HAL_GetTick();
         ChassisBoard_SendShooting();
     }
 }
@@ -41,7 +34,7 @@ void ShootingTask(void const* argument)
 {
     uint32_t PreviousWakeTime = osKernelSysTick();
 
-    Controller.LastShootingOn = RESET;
+    Shooting.Feeding.PrevTick = 0;
 
     PID_InitStruct_t PID_InitParam = { 0 };
     PID_InitParam.DeltaTime = SHOOTING_TASK_UPDATE_TICK / 1000.f;
@@ -92,21 +85,27 @@ void ShootingTask(void const* argument)
             continue;
         }
 
-        if (Controller.FrictionOn)
+        if (Controller.ShootingOn && Controller.FrictionOn)
         {
-            if (!Controller.AimingOn || Vision_ShootingControl())
+            if (!Controller.AimingOn || !Vision.isDetected)
             {
-                if (Controller.ShootingOn && !Controller.LastShootingOn)
-                    Feeding_Enable();
-                else
-                    Feeding_Disable();
+                if (!Controller.LastShootingOn)
+                    Shooting_TryFeedingOnce();
             }
-            Controller.LastShootingOn = Controller.ShootingOn;
+            else if (Vision_ShootingControl())
+            {
+                if (Vision.Yaw.isRotate)
+                {
+                    Shooting_TryFeedingOnce();
+                }
+                else
+                {
+                    if (!Controller.LastShootingOn)
+                        Shooting_TryFeedingOnce();
+                }
+            }
         }
-        else
-        {
-            Shooting_Disable();
-        }
+        Controller.LastShootingOn = Controller.ShootingOn;
 
         if (Controller.FrictionOn == SET)
         {

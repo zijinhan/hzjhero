@@ -165,14 +165,12 @@ void ChassisBoard_ReceiveShooting(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8
     switch (canHeader->StdId)
     {
     case BOARD_COMM_GIMBAL_SHOOTING_CANID:
-    Shooting_Once();    
-	Shooting.Feeding.isEnable = (data[0] >> 0) & 0x1;
+        Feeding_Once();
         break;
     default:
         break;
     }
 }
-
 
 void GimbalBoard_ReceiveFusionInsSpeed(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
 {
@@ -209,7 +207,7 @@ void GimbalBoard_SendState(void)
     {
         StateMail->ID = BOARD_COMM_CHASSIS_STATE_CANID;
         StateMail->DLC = 1;
-        StateMail->Data[0] = 
+        StateMail->Data[0] =
             ((Controller.isSpinMode ? 1 : 0) << 0);
         osMailPut(BoardCommTxMailQueue, StateMail);
     }

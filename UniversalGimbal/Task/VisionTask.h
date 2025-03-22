@@ -45,7 +45,7 @@ typedef struct
         arm_rfft_fast_instance_f32 FFT;
         float HanningWindow[VISION_FFT_LEN];
         MeanQueue_t ArcQueue;
-        float FreqMag[48];
+        float FreqMag[128];
 
         float PeakFreq;
         float PeakFreqPhase;

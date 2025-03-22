@@ -31,7 +31,7 @@ typedef struct
 
     struct
     {
-        int isEnable;
+        int PrevTick;
     } Feeding;
     
 } Shooting_t;
