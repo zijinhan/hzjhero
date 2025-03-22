@@ -105,7 +105,7 @@ void VisionAnalyseTask(void const* argument)
 
         //目标切换更新 目标旋转方向更新 目标中心点更新
         float DeltaArcLen = Vision.Yaw.ArcQueue.Data[0] - PrevArcLen;
-        if (fabsf(DeltaArcLen) > 0.25f && (NowTick - Vision.Yaw.LastTargetChangeTick) > 100) //移动超过0.25m则认为是一次切换
+        if (fabsf(DeltaArcLen) > 0.15f && (NowTick - Vision.Yaw.LastTargetChangeTick) > 100) //移动超过0.25m则认为是一次切换
         {
             Vision.Yaw.LastTargetChangeTick = NowTick;
             Vision.Yaw.PeakFreqPhase = 0;   //锯齿波零相位处为阶跃点
@@ -159,7 +159,7 @@ void VisionAnalyseTask(void const* argument)
         TempTargetCenterAngle += Vision.Yaw.AngularSpeed * tempm;   //手动补一下滤波器造成的延迟
         Vision.Yaw.TargetCenterAngle = TempTargetCenterAngle;
 
-        Vision.Yaw.isRotate = (MaxFreqMag > 2.f && Vision.Yaw.PeakFreq > 2.f && (NowTick - Vision.Yaw.LastTargetChangeTick) < 750) ? SET : RESET;
+        Vision.Yaw.isRotate = (MaxFreqMag > 2.f && Vision.Yaw.PeakFreq > 1.5f && (NowTick - Vision.Yaw.LastTargetChangeTick) < 750) ? SET : RESET;
 
 #if DEBUG_MODE == DEBUG_MODE_FFT
         if (DebugHandle)
@@ -271,6 +271,7 @@ float Vision_ShootingPhaseErr_Calc(void)
     return 2 * PI * Vision.Yaw.PeakFreq * Vision.NUC->Distance / Vision.AmmoSpeed;
 }
 
+float MagicVal = 0.3f;   //补偿玄学因素造成的延迟 主要是拨弹盘转动造成的群延迟
 int Vision_ShootingControl(void)
 {
     static int PrevCtrlShootingOn = RESET;
@@ -284,8 +285,8 @@ int Vision_ShootingControl(void)
         if (Vision.Yaw.isRotate)
         {
             float ShootingPhase = PI - Vision_ShootingPhaseErr_Calc();
-            float MagicVal = 0.1f;   //补偿玄学因素造成的延迟
-            ShootingPhase -= MagicVal * Vision.Yaw.PeakFreq * Vision.Yaw.PeakFreq;
+            //float MagicVal = 0.1f;   //补偿玄学因素造成的延迟 主要是拨弹盘转动造成的群延迟
+            ShootingPhase -= MagicVal * Vision.Yaw.PeakFreq;
             if (fabsf(AngleDiffF(ShootingPhase, Vision.Yaw.PeakFreqPhase, 2 * PI)) > (2 * PI * 0.25f / 2))   //目的是在相位180°处命中目标 假设装甲板占侧面面积的25%
                 return RESET;
         }

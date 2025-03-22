@@ -14,8 +14,8 @@ uint8_t NucRxBuf[NUC_PACKAGE_LENGTH] = { 0 };
 uint8_t NucTxBuf[8] = { 0 };
 NUC_t NUC;
 
-float tempy = -3.36;//4.f;
-float tempp = 0;
+float tempy = -1;//4.f;
+float tempp = -1.5f;
 
 extern osThreadId VisionHandle;
 
