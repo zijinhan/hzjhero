@@ -290,7 +290,7 @@ int Vision_ShootingControl(void)
             if (fabsf(AngleDiffF(ShootingPhase, Vision.Yaw.PeakFreqPhase, 2 * PI)) > (2 * PI * 0.25f / 2))   //目的是在相位180°处命中目标 假设装甲板占侧面面积的25%
                 return RESET;
         }
-        return SET;
+        return Vision.Yaw.isRotate ? SET : RESET;
     case VISION_MODE_POWER_RUNE_LITTLE:
     case VISION_MODE_POWER_RUNE_BIG:
         PrevCtrlShootingOn = Controller.ShootingOn;

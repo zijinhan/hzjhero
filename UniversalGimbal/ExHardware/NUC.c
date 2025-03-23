@@ -15,7 +15,7 @@ uint8_t NucTxBuf[8] = { 0 };
 NUC_t NUC;
 
 float tempy = -1;//4.f;
-float tempp = -1.5f;
+float tempp = -1.1f;
 
 extern osThreadId VisionHandle;
 
