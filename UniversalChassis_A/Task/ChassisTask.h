@@ -21,7 +21,9 @@ typedef struct
     struct
     {
         M3508_t Motor;
+        GM6020_t YawMotor;
         PID_t SpeedPID;
+        uint32_t ForwardDierction;
     } Wheel[4];
     
     struct
@@ -43,6 +45,9 @@ typedef struct
         } CCW_CW;   //Counter clockwise  Clockwise
     } Move; // RPM
 
+    float HurtFeedbackAngle;
+
+    float PowerLimitValue;//功率限制值，单位W
     PID_t FollowPID;
 } Chassis_t;
 

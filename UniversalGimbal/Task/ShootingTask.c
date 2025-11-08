@@ -30,19 +30,19 @@ void Shooting_TryFeedingOnce(void)
     }
 }
 
-void ShootingTask(void const* argument)
+void ShootingTask(void const *argument)
 {
     uint32_t PreviousWakeTime = osKernelSysTick();
 
     Shooting.Feeding.PrevTick = 0;
 
-    PID_InitStruct_t PID_InitParam = { 0 };
+    PID_InitStruct_t PID_InitParam = {0};
     PID_InitParam.DeltaTime = SHOOTING_TASK_UPDATE_TICK / 1000.f;
 
     M3508_Init(&Shooting.Friction[SHOOTING_FRI_L].Motor, 1);
     M3508_Init(&Shooting.Friction[SHOOTING_FRI_R].Motor, 2);
 
-    //摩擦轮采用分段参数 PID参数在计算函数中根据误差大小赋值
+    // 摩擦轮采用分段参数 PID参数在计算函数中根据误差大小赋值
     PID_InitParam.kP = 7.2;
     PID_InitParam.kI = 15;
     PID_InitParam.kD = 0.0002;
@@ -140,7 +140,6 @@ void Shooting_FrictionSynchronizedPID_Calc(void)
     PID_Calc(&Shooting.Friction_Synchronize.SpeedPID, Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Real + Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Set, 0);
     Shooting.Friction[SHOOTING_FRI_L].Motor.Current.Set = Shooting.Friction[SHOOTING_FRI_L].SpeedPID.Output + Shooting.Friction_Synchronize.SpeedPID.Output;
     Shooting.Friction[SHOOTING_FRI_R].Motor.Current.Set = Shooting.Friction[SHOOTING_FRI_R].SpeedPID.Output + Shooting.Friction_Synchronize.SpeedPID.Output;
-
 }
 
 void Shooting_MotorOutput(void)

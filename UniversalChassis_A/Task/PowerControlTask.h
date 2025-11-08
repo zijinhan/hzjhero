@@ -11,10 +11,7 @@
 typedef struct
 {
     SuperCap_t* Cap;
-
-    PID_t PowerPID;
-
-    float TotalEnergy;
+    
 } PowerControl_t;
 
 void PowerControlTask(void const *argument);

@@ -7,7 +7,6 @@
 
 #include "stdint.h"
 #include "cmsis_os.h"
-#include "header.h"
 
 #define AX 0    //垂直于Pitch平面
 #define AY 1    //垂直于Roll平面
@@ -24,14 +23,9 @@ typedef struct
 
     float Gyro[3];  // 角速度
     float Accel[3]; // 加速度
-
-    LPF_1stOrderIIR_t AccelLPF[3];
     float MotionAccel_b[3]; // 机体坐标加速度
     float MotionAccel_n[3]; // 绝对系加速度
-
-    LPF_1stOrderIIR_t GyroLPF[3];
-    float dGyro[3];
-    LPF_1stOrderIIR_t dGyroLPF[3];
+    float AccelLPF; // 加速度低通滤波系数
 
     // 加速度在绝对系的向量表示
     float xn[3];

@@ -23,6 +23,7 @@ typedef struct
 
     int FrictionOn;
     int ShootingOn;
+    int isBoxOn;
 
     int isBossMode;
 
@@ -31,22 +32,21 @@ typedef struct
     VisionMode_t VisionMode;
     int AimingInvRotateEnable;
     int VisionTargetID;
-    
+
     uint32_t LastOnlineTick;
 } Gimbal_t;
 
 void Gimbal_Init(void);
 void GimbalBoard_ReceiveDBUS(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]);
 void GimbalBoard_ReceiveVTM(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]);
-void GimbalBoard_ReceiveRcVision(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8]);
-void GimbalBoard_ReceiveYawOutput(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8]);
-void GimbalBoard_ReceiveError(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8]);
-void GimbalBoard_ReceiveState(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8]);
-void ChassisBoard_ReceiveShooting(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8]);
-void GimbalBoard_ReceiveFusionInsSpeed(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8]);
-void GimbalBoard_SendReferee(const uint8_t *RefereeRxBuf)  ;
-void GimbalBoard_SendState(void);
+void GimbalBoard_ReceiveRcVision(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]);
+void GimbalBoard_ReceiveYawOutput(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]);
+void GimbalBoard_ReceiveError(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]);
+void GimbalBoard_ReceiveState(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]);
+void ChassisBoard_ReceiveShooting(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]);
+void GimbalBoard_ReceiveFusionInsSpeed(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]);
 void GimbalBoard_SendError(void);
+void GimbalBoard_SendState(void);
 void GimbalBoard_SendSpeed(void);
 void GimbalBoard_SendReferee(const uint8_t *RefereeRxBuf);
 void Gimbal_Output(void);

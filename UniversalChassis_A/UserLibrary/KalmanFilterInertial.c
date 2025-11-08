@@ -316,17 +316,17 @@ void Kalman_Filter_Inertial_SetK(KalmanFilter_inertial_t *kf)
         kf->MatStatus = Matrix_Transpose(&kf->H, &kf->HT); // z|x => x|z
         kf->temp_matrix.numRows = kf->H.numRows;
         kf->temp_matrix.numCols = kf->Pminus.numCols;
-        kf->MatStatus = Matrix_Multiply(&kf->H, &kf->Pminus, &kf->temp_matrix); // temp_matrix = H·P'(k)
+        kf->MatStatus = Matrix_Multiply(&kf->H, &kf->Pminus, &kf->temp_matrix); // temp_matrix = H・P'(k)
         kf->temp_matrix1.numRows = kf->temp_matrix.numRows;
         kf->temp_matrix1.numCols = kf->HT.numCols;
-        kf->MatStatus = Matrix_Multiply(&kf->temp_matrix, &kf->HT, &kf->temp_matrix1); // temp_matrix1 = H·P'(k)·HT
+        kf->MatStatus = Matrix_Multiply(&kf->temp_matrix, &kf->HT, &kf->temp_matrix1); // temp_matrix1 = H・P'(k)・HT
         kf->S.numRows = kf->R.numRows;
         kf->S.numCols = kf->R.numCols;
         kf->MatStatus = Matrix_Add(&kf->temp_matrix1, &kf->R, &kf->S); // S = H P'(k) HT + R
-        kf->MatStatus = Matrix_Inverse(&kf->S, &kf->temp_matrix1);     // temp_matrix1 = inv(H·P'(k)·HT + R)
+        kf->MatStatus = Matrix_Inverse(&kf->S, &kf->temp_matrix1);     // temp_matrix1 = inv(H・P'(k)・HT + R)
         kf->temp_matrix.numRows = kf->Pminus.numRows;
         kf->temp_matrix.numCols = kf->HT.numCols;
-        kf->MatStatus = Matrix_Multiply(&kf->Pminus, &kf->HT, &kf->temp_matrix); // temp_matrix = P'(k)·HT
+        kf->MatStatus = Matrix_Multiply(&kf->Pminus, &kf->HT, &kf->temp_matrix); // temp_matrix = P'(k)・HT
         kf->MatStatus = Matrix_Multiply(&kf->temp_matrix, &kf->temp_matrix1, &kf->K);
     }
 }
@@ -339,10 +339,10 @@ void Kalman_Filter_Inertial_xhatUpdate(KalmanFilter_inertial_t *kf)
         kf->MatStatus = Matrix_Multiply(&kf->H, &kf->xhatminus, &kf->temp_vector); // temp_vector = H xhat'(k)
         kf->temp_vector1.numRows = kf->z.numRows;
         kf->temp_vector1.numCols = 1;
-        kf->MatStatus = Matrix_Subtract(&kf->z, &kf->temp_vector, &kf->temp_vector1); // temp_vector1 = z(k) - H·xhat'(k)
+        kf->MatStatus = Matrix_Subtract(&kf->z, &kf->temp_vector, &kf->temp_vector1); // temp_vector1 = z(k) - H・xhat'(k)
         kf->temp_vector.numRows = kf->K.numRows;
         kf->temp_vector.numCols = 1;
-        kf->MatStatus = Matrix_Multiply(&kf->K, &kf->temp_vector1, &kf->temp_vector); // temp_vector = K(k)·(z(k) - H·xhat'(k))
+        kf->MatStatus = Matrix_Multiply(&kf->K, &kf->temp_vector1, &kf->temp_vector); // temp_vector = K(k)・(z(k) - H・xhat'(k))
         kf->MatStatus = Matrix_Add(&kf->xhatminus, &kf->temp_vector, &kf->xhat);
     }
 }
@@ -354,8 +354,8 @@ void Kalman_Filter_Inertial_P_Update(KalmanFilter_inertial_t *kf)
         kf->temp_matrix.numCols = kf->H.numCols;
         kf->temp_matrix1.numRows = kf->temp_matrix.numRows;
         kf->temp_matrix1.numCols = kf->Pminus.numCols;
-        kf->MatStatus = Matrix_Multiply(&kf->K, &kf->H, &kf->temp_matrix);                 // temp_matrix = K(k)·H
-        kf->MatStatus = Matrix_Multiply(&kf->temp_matrix, &kf->Pminus, &kf->temp_matrix1); // temp_matrix1 = K(k)·H·P'(k)
+        kf->MatStatus = Matrix_Multiply(&kf->K, &kf->H, &kf->temp_matrix);                 // temp_matrix = K(k)・H
+        kf->MatStatus = Matrix_Multiply(&kf->temp_matrix, &kf->Pminus, &kf->temp_matrix1); // temp_matrix1 = K(k)・H・P'(k)
         kf->MatStatus = Matrix_Subtract(&kf->Pminus, &kf->temp_matrix1, &kf->P);
     }
 }
@@ -374,13 +374,13 @@ float *Kalman_Filter_Inertial_Update(KalmanFilter_inertial_t *kf)
         kf->User_Func0_f(kf);
 
     // 先验估计
-    // 1. xhat'(k)= A·xhat(k-1) + B·u
+    // 1. xhat'(k)= A・xhat(k-1) + B・u
     Kalman_Filter_Inertial_xhatMinusUpdate(kf);
     if (kf->User_Func1_f != NULL)
         kf->User_Func1_f(kf);
 
     // 预测更新
-    // 2. P'(k) = A·P(k-1)·AT + Q
+    // 2. P'(k) = A・P(k-1)・AT + Q
     Kalman_Filter_Inertial_PminusUpdate(kf);
     if (kf->User_Func2_f != NULL)
         kf->User_Func2_f(kf);
@@ -388,21 +388,21 @@ float *Kalman_Filter_Inertial_Update(KalmanFilter_inertial_t *kf)
     if (kf->MeasurementValidNum != 0 || kf->UseAutomaticAdjustment == 0)
     {
         // 量测更新
-        // 3. K(k) = P'(k)·HT / (H·P'(k)·HT + R)
+        // 3. K(k) = P'(k)・HT / (H・P'(k)・HT + R)
         Kalman_Filter_Inertial_SetK(kf);
 
         if (kf->User_Func3_f != NULL)
             kf->User_Func3_f(kf);
 
         // 融合
-        // 4. xhat(k) = xhat'(k) + K(k)·(z(k) - H·xhat'(k))
+        // 4. xhat(k) = xhat'(k) + K(k)・(z(k) - H・xhat'(k))
         Kalman_Filter_Inertial_xhatUpdate(kf);
 
         if (kf->User_Func4_f != NULL)
             kf->User_Func4_f(kf);
 
         // 修正方差
-        // 5. P(k) = (1-K(k)·H)·P'(k) ==> P(k) = P'(k)-K(k)·H·P'(k)
+        // 5. P(k) = (1-K(k)・H)・P'(k) ==> P(k) = P'(k)-K(k)・H・P'(k)
         Kalman_Filter_Inertial_P_Update(kf);
     }
     else

@@ -10,12 +10,12 @@
 #include "header.h"
 
 #define NUC_PACKAGE_LENGTH 32
-uint8_t NucRxBuf[NUC_PACKAGE_LENGTH] = { 0 };
-uint8_t NucTxBuf[8] = { 0 };
+uint8_t NucRxBuf[NUC_PACKAGE_LENGTH] = {0};
+uint8_t NucTxBuf[8] = {0};
 NUC_t NUC;
 
-float tempy = -1;//4.f;
-float tempp = -1.1f;
+float tempy = 1.5f; // 4.f;
+float tempp = 1.2f;
 
 extern osThreadId VisionHandle;
 
@@ -37,30 +37,29 @@ void NUC_SendConfig(void)
     NucTxBuf[1] = 0xFF;
     NucTxBuf[2] = Controller.VisionMode;
     NucTxBuf[3] = Controller.AimingInvRotateEnable ? 0xE9 : 0x53;
-    NucTxBuf[5] = 0x00;   //?
-    NucTxBuf[6] = Referee.RobotStatus.RobotId < 100 ? 0x53 : 0xE9;   //53为瞄准蓝色，E9瞄准红色
+    NucTxBuf[5] = Referee.ShootData.InitialSpeed * 10 > 255 ? 255 : Referee.ShootData.InitialSpeed * 10; //?
+    NucTxBuf[6] = Referee.RobotStatus.RobotId < 100 ? 0x53 : 0xE9;                                       // 53为瞄准蓝色，E9瞄准红色
     NucTxBuf[7] = Controller.AimingOn ? 0xE9 : 0x53;
 
     HAL_UART_Transmit_IT(&huart1, NucTxBuf, 8);
-    // CDC_Transmit_FS(NucTxBuf, 8);
+    CDC_Transmit_FS(NucTxBuf, 8);
 }
 
 void NUC_RC_RxCallback(void)
 {
     uint32_t NowTick = HAL_GetTick();
 
+    NUC.RC.Mouse.X = NucRxBuf[22] | (NucRxBuf[23] << 8); // Mouse X axis
+    NUC.RC.Mouse.Y = NucRxBuf[24] | (NucRxBuf[25] << 8); // Mouse Y axis
+    NUC.RC.Mouse.Z = NucRxBuf[26] | (NucRxBuf[27] << 8); // Mouse Z axis
+    NUC.RC.Mouse.L = NucRxBuf[28];                       // Mouse Left Is Press
+    NUC.RC.Mouse.R = NucRxBuf[29];                       // Mouse Right Is Press
+    NUC.RC.Key.Raw = NucRxBuf[30] | (NucRxBuf[31] << 8); // KeyBoard value
     if (NowTick - RC_VTM.LastOnlineTick > 100)
     {
-        NUC.RC.Mouse.X = NucRxBuf[22] | (NucRxBuf[23] << 8);	//Mouse X axis
-        NUC.RC.Mouse.Y = NucRxBuf[24] | (NucRxBuf[25] << 8);	//Mouse Y axis
-        NUC.RC.Mouse.Z = NucRxBuf[26] | (NucRxBuf[27] << 8);	//Mouse Z axis
-        NUC.RC.Mouse.L = NucRxBuf[28];							//Mouse Left Is Press
-        NUC.RC.Mouse.R = NucRxBuf[29];							//Mouse Right Is Press
-        NUC.RC.Key.Raw = NucRxBuf[30] | (NucRxBuf[31] << 8);	//KeyBoard value
-
-        Mouse.X = NUC.RC.Mouse.X * 0.5f;
-        Mouse.Y = NUC.RC.Mouse.Y * 0.5f;
-        Mouse.Z = NUC.RC.Mouse.Z;
+        Mouse.X = (int)(NUC.RC.Mouse.X * 0.5f);
+        Mouse.Y = (int)(NUC.RC.Mouse.Y * 0.5f);
+        Mouse.Z = NUC.RC.Mouse.Z | Mouse.Z;
         Mouse.L.Value = NUC.RC.Mouse.L;
         Mouse.R.Value = NUC.RC.Mouse.R;
 
@@ -94,7 +93,7 @@ void NUC_RxCallback(int isFromUart)
         if (NucRxBuf[FrameHeaderOffset] == 0xFF)
             break;
 
-    if (FrameHeaderOffset != 0) //出现数据包错位
+    if (FrameHeaderOffset != 0) // 出现数据包错位
     {
         NUC.ErrorCount++;
 
@@ -102,27 +101,27 @@ void NUC_RxCallback(int isFromUart)
         {
             if (isFromUart)
             {
-//                HAL_UART_DMAStop(&huart1);
-//                HAL_UART_Receive(&huart1, NucRxBuf, FrameHeaderOffset, 1);
-//                HAL_UART_Receive_DMA(&huart1, NucRxBuf, NUC_PACKAGE_LENGTH);
+                HAL_UART_DMAStop(&huart1);
+                HAL_UART_Receive(&huart1, NucRxBuf, FrameHeaderOffset, 1);
+                HAL_UART_Receive_DMA(&huart1, NucRxBuf, NUC_PACKAGE_LENGTH);
             }
             return;
         }
     }
 
-    NUC.PitchAngle = ((float)((NucRxBuf[2] << 8) | NucRxBuf[3]) - 32768) / 100 - tempp;// / 180 * NORMAL_PI;
+    NUC.PitchAngle = ((float)((NucRxBuf[2] << 8) | NucRxBuf[3]) - 32768) / 100 - tempp; // / 180 * NORMAL_PI;
     // NUC.YawAngle = ((float)((NucRxBuf[4] << 8) | NucRxBuf[5]) - 32768) / 100;// / 180 * NORMAL_PI;
     NUC.Distance = ((float)((NucRxBuf[6] << 8) | (NucRxBuf[7]))) / 1000.0f;
     if (NucRxBuf[8] != 0xB0 || NucRxBuf[10] != 0xD7)
         return;
     NUC.Position.X = NucRxBuf[9];
     NUC.Position.Y = NucRxBuf[11];
-    NUC.YawAngleRaw = ((float)((NucRxBuf[12] << 8) | NucRxBuf[13]) - 32768) / 100;// / 180 * NORMAL_PI;
-    NUC.YawAngle = ((float)((NucRxBuf[12] << 8) | NucRxBuf[13]) - 32768) / 100 - tempy;// / 180 * NORMAL_PI;
+    NUC.YawAngleRaw = ((float)((NucRxBuf[12] << 8) | NucRxBuf[13]) - 32768) / 100;      // / 180 * NORMAL_PI;
+    NUC.YawAngle = ((float)((NucRxBuf[12] << 8) | NucRxBuf[13]) - 32768) / 100 - tempy; // / 180 * NORMAL_PI;
 
     NUC.LossFrame = NucRxBuf[14];
     NUC.TargetID = NucRxBuf[15] - 10;
-    
+
     NUC_RC_RxCallback();
 
     NUC.UpdateCounter++;

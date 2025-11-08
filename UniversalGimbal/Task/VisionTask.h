@@ -14,6 +14,9 @@
 #define VISION_FFT_ZERO_PADDING 4   //4倍补0
 #define VISION_FFT_POINT (VISION_FFT_LEN * VISION_FFT_ZERO_PADDING)
 
+#define VISION_YAW_SPIN_RANGE 0.15f  //反小陀螺云台跟踪百分比
+#define VISION_YAW_SPIN_POSITION 0.1f
+
 typedef enum
 {
     VISION_MODE_ARMOR = 0x3B,
@@ -40,6 +43,7 @@ typedef struct
         PID_t CompensatePID;
 
         AngleUnwrap_t Angle;    //目标瞄准点方位角
+        float AngleAmplitude;
         float AngularSpeed;     //目标角速度 rad/s
 
         arm_rfft_fast_instance_f32 FFT;
@@ -61,6 +65,11 @@ typedef struct
 
         float Target;   //最终输出的方位角
     } Pitch;
+
+    //测试
+    float deltaHigh;// 抛物线计算
+    float resultHigh;
+    float tempData2;
 
 } Vision_t;
 

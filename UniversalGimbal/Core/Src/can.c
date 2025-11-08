@@ -215,33 +215,32 @@ void HAL_CAN_MspDeInit(CAN_HandleTypeDef* canHandle)
 
 /* USER CODE BEGIN 1 */
 /**
- * @attention   采用UTF-8字符集编�??
- * @brief       CAN初始�?? 回调
- * @authors     北工大PIP战队 樊郡�??
+ * @attention   ����UTF-8�ַ������1�7?
+ * @brief       CAN��ʼ�1�7? �ص�
+ * @authors     ������PIPս�� �����1�7?
  * @version     v1.0
  * @date        2024-10-14
- * @details     
+ * @details
  */
 
 #include "header.h"
 
 void CAN1_UniversalInit(void)
 {
-  HAL_CAN_MspInit(&hcan1);
   HAL_CAN_Start(&hcan1);
 
-  //在我们的�??求中无需过滤报文 因此初始化一个允许一切报文�?�过的过滤器
+  //�����ǵĄ1�7?����������˱��� ��˳�ʼ��һ������һ�б��Ą1�7?�1�7���Ĺ�����
   CAN_FilterTypeDef FilterConfig;
-  FilterConfig.FilterBank = 0;                      //过滤器组�??
-  FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  //过滤模式：屏蔽位模式/列表模式
-  FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //过滤器位宽：32�??
-  FilterConfig.FilterIdHigh = 0x0000;               //32位ID
+  FilterConfig.FilterBank = 0;                      //��������1�7?
+  FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  //����ģ�y���б���ģ�y/�б�ģ�y
+  FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //����������32�1�7?
+  FilterConfig.FilterIdHigh = 0x0000;               //32��ID
   FilterConfig.FilterIdLow = 0x0000;
-  FilterConfig.FilterMaskIdHigh = 0x0000;           //32位MASK
+  FilterConfig.FilterMaskIdHigh = 0x0000;           //32��MASK
   FilterConfig.FilterMaskIdLow = 0x0000;
-  FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO0; //过滤�??0关联到FIFO0
-  FilterConfig.FilterActivation = ENABLE;           //�??活滤波器0
-  FilterConfig.SlaveStartFilterBank = 14;           //使用单个CAN外设时此参数无意�??
+  FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO0; //���˄1�7?0���f��FIFO0
+  FilterConfig.FilterActivation = ENABLE;           //�1�7?���˲���0
+  FilterConfig.SlaveStartFilterBank = 14;           //ʹ�Èi��CAN����ʱ�������ސ݄1�7?
   HAL_CAN_ConfigFilter(&hcan1, &FilterConfig);
 
   HAL_CAN_ActivateNotification(&hcan1, CAN_IT_RX_FIFO0_MSG_PENDING);
@@ -249,21 +248,20 @@ void CAN1_UniversalInit(void)
 
 void CAN2_UniversalInit(void)
 {
-  HAL_CAN_MspInit(&hcan2);
   HAL_CAN_Start(&hcan2);
 
-  //在我们的�??求中无需过滤报文 因此初始化一个允许一切报文�?�过的过滤器
+  //�����ǵĄ1�7?����������˱��� ��˳�ʼ��һ������һ�б��Ą1�7?�1�7���Ĺ�����
   CAN_FilterTypeDef FilterConfig;
-  FilterConfig.FilterBank = 15;                     //过滤器组�??
-  FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  //过滤模式：屏蔽位模式/列表模式
-  FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //过滤器位宽：32�??
-  FilterConfig.FilterIdHigh = 0x0000;               //32位ID
+  FilterConfig.FilterBank = 15;                     //��������1�7?
+  FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  //����ģ�y���б���ģ�y/�б�ģ�y
+  FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //����������32�1�7?
+  FilterConfig.FilterIdHigh = 0x0000;               //32��ID
   FilterConfig.FilterIdLow = 0x0000;
-  FilterConfig.FilterMaskIdHigh = 0x0000;           //32位MASK
+  FilterConfig.FilterMaskIdHigh = 0x0000;           //32��MASK
   FilterConfig.FilterMaskIdLow = 0x0000;
-  FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO1; //过滤�??15关联到FIFO1
-  FilterConfig.FilterActivation = ENABLE;           //�??活滤波器15
-  FilterConfig.SlaveStartFilterBank = 14;           //使用单个CAN外设时此参数无意�??
+  FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO1; //���˄1�7?15���f��FIFO1
+  FilterConfig.FilterActivation = ENABLE;           //�1�7?���˲���15
+  FilterConfig.SlaveStartFilterBank = 14;           //ʹ�Èi��CAN����ʱ�������ސ݄1�7?
   HAL_CAN_ConfigFilter(&hcan2, &FilterConfig);
 
   HAL_CAN_ActivateNotification(&hcan2, CAN_IT_RX_FIFO1_MSG_PENDING);
@@ -283,20 +281,20 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef* hcan)
     case 0x202:
     case 0x203:
     case 0x204:
-      if (DjiMotor_CanID_0x200_List[RxMessage.StdId - 0x201] != NULL) //ID1-4的M3508/M2006
+      if (DjiMotor_CanID_0x200_List[RxMessage.StdId - 0x201] != NULL) //ID1-4��M3508/M2006
         DjiMotor_Update(DjiMotor_CanID_0x200_List[RxMessage.StdId - 0x201], Data);
       break;
     case 0x205:
     case 0x206:
     case 0x207:
     case 0x208:
-      if (DjiMotor_CanID_0x1FF_List[RxMessage.StdId - 0x205] != NULL) //ID5-8的M3508/M2006 ID1-4的GM6020
+      if (DjiMotor_CanID_0x1FF_List[RxMessage.StdId - 0x205] != NULL) //ID5-8��M3508/M2006 ID1-4��GM6020
         DjiMotor_Update(DjiMotor_CanID_0x1FF_List[RxMessage.StdId - 0x205], Data);
       break;
     case 0x209:
     case 0x20A:
     case 0x20B:
-      if (DjiMotor_CanID_0x2FF_List[RxMessage.StdId - 0x209] != NULL) //ID5-7的GM6020
+      if (DjiMotor_CanID_0x2FF_List[RxMessage.StdId - 0x209] != NULL) //ID5-7��GM6020
         DjiMotor_Update(DjiMotor_CanID_0x2FF_List[RxMessage.StdId - 0x209], Data);
       break;
     default:
@@ -321,14 +319,15 @@ void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef* hcan)
       break;
     case BOARD_COMM_CHASSIS_STATE_CANID:
       ChassisBoard_ReceiveState(&RxMessage, Data);
+      break;
     case BOARD_COMM_CHASSIS_ODOMETER_SPEED_CANID:
       ChassisBoard_ReceiveSpeed(&RxMessage, Data);
       break;
     default:
-    if (RxMessage.StdId >= REFEREE_CAN_BUF1_BASE_ID && RxMessage.StdId < REFEREE_CAN_BUF1_BASE_ID + REFEREE_CAN_MAX_PACKET)
-    GimbalBoard_ReceiveRefereeBuf1(&RxMessage, Data);
-  if (RxMessage.StdId >= REFEREE_CAN_BUF2_BASE_ID && RxMessage.StdId < REFEREE_CAN_BUF2_BASE_ID + REFEREE_CAN_MAX_PACKET)
-    GimbalBoard_ReceiveRefereeBuf2(&RxMessage, Data);
+      if (RxMessage.StdId >= REFEREE_CAN_BUF1_BASE_ID && RxMessage.StdId < REFEREE_CAN_BUF1_BASE_ID + REFEREE_CAN_MAX_PACKET)
+        GimbalBoard_ReceiveRefereeBuf1(&RxMessage, Data);
+      if (RxMessage.StdId >= REFEREE_CAN_BUF2_BASE_ID && RxMessage.StdId < REFEREE_CAN_BUF2_BASE_ID + REFEREE_CAN_MAX_PACKET)
+        GimbalBoard_ReceiveRefereeBuf2(&RxMessage, Data);
       break;
     }
   }

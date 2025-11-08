@@ -59,8 +59,7 @@ void RC_DBUS_RxCallback(void)
     uint32_t NowTick = HAL_GetTick();
     RC_DBUS.LastOnlineTick = NowTick;
 
-    if (NowTick - RC_VTM.LastOnlineTick > 100 &&
-        NowTick - NUC.LastOnlineTick > 100)
+    if (NowTick - RC_VTM.LastOnlineTick > 100 && NowTick - NUC.LastOnlineTick >100)
     {
         Mouse.X = RC_DBUS.Mouse.X;
         Mouse.Y = RC_DBUS.Mouse.Y;

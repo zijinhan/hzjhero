@@ -1,21 +1,21 @@
 /* USER CODE BEGIN Header */
 /**
-  ******************************************************************************
-  * @file    can.c
-  * @brief   This file provides code for the configuration
-  *          of the CAN instances.
-  ******************************************************************************
-  * @attention
-  *
-  * Copyright (c) 2024 STMicroelectronics.
-  * All rights reserved.
-  *
-  * This software is licensed under terms that can be found in the LICENSE file
-  * in the root directory of this software component.
-  * If no LICENSE file comes with this software, it is provided AS-IS.
-  *
-  ******************************************************************************
-  */
+ ******************************************************************************
+ * @file    can.c
+ * @brief   This file provides code for the configuration
+ *          of the CAN instances.
+ ******************************************************************************
+ * @attention
+ *
+ * Copyright (c) 2024 STMicroelectronics.
+ * All rights reserved.
+ *
+ * This software is licensed under terms that can be found in the LICENSE file
+ * in the root directory of this software component.
+ * If no LICENSE file comes with this software, it is provided AS-IS.
+ *
+ ******************************************************************************
+ */
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "can.h"
@@ -39,11 +39,11 @@ void MX_CAN1_Init(void)
 
   /* USER CODE END CAN1_Init 1 */
   hcan1.Instance = CAN1;
-  hcan1.Init.Prescaler = 5;
+  hcan1.Init.Prescaler = 6;
   hcan1.Init.Mode = CAN_MODE_NORMAL;
   hcan1.Init.SyncJumpWidth = CAN_SJW_1TQ;
   hcan1.Init.TimeSeg1 = CAN_BS1_3TQ;
-  hcan1.Init.TimeSeg2 = CAN_BS2_5TQ;
+  hcan1.Init.TimeSeg2 = CAN_BS2_3TQ;
   hcan1.Init.TimeTriggeredMode = DISABLE;
   hcan1.Init.AutoBusOff = DISABLE;
   hcan1.Init.AutoWakeUp = DISABLE;
@@ -71,11 +71,11 @@ void MX_CAN2_Init(void)
 
   /* USER CODE END CAN2_Init 1 */
   hcan2.Instance = CAN2;
-  hcan2.Init.Prescaler = 5;
+  hcan2.Init.Prescaler = 6;
   hcan2.Init.Mode = CAN_MODE_NORMAL;
   hcan2.Init.SyncJumpWidth = CAN_SJW_1TQ;
   hcan2.Init.TimeSeg1 = CAN_BS1_3TQ;
-  hcan2.Init.TimeSeg2 = CAN_BS2_5TQ;
+  hcan2.Init.TimeSeg2 = CAN_BS2_3TQ;
   hcan2.Init.TimeTriggeredMode = DISABLE;
   hcan2.Init.AutoBusOff = DISABLE;
   hcan2.Init.AutoWakeUp = DISABLE;
@@ -142,10 +142,10 @@ void HAL_CAN_MspInit(CAN_HandleTypeDef* canHandle)
 
     __HAL_RCC_GPIOB_CLK_ENABLE();
     /**CAN2 GPIO Configuration
-    PB12     ------> CAN2_RX
-    PB13     ------> CAN2_TX
+    PB5     ------> CAN2_RX
+    PB6     ------> CAN2_TX
     */
-    GPIO_InitStruct.Pin = GPIO_PIN_12|GPIO_PIN_13;
+    GPIO_InitStruct.Pin = GPIO_PIN_5|GPIO_PIN_6;
     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
     GPIO_InitStruct.Pull = GPIO_NOPULL;
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
@@ -200,10 +200,10 @@ void HAL_CAN_MspDeInit(CAN_HandleTypeDef* canHandle)
     }
 
     /**CAN2 GPIO Configuration
-    PB12     ------> CAN2_RX
-    PB13     ------> CAN2_TX
+    PB5     ------> CAN2_RX
+    PB6     ------> CAN2_TX
     */
-    HAL_GPIO_DeInit(GPIOB, GPIO_PIN_12|GPIO_PIN_13);
+    HAL_GPIO_DeInit(GPIOB, GPIO_PIN_5|GPIO_PIN_6);
 
     /* CAN2 interrupt Deinit */
     HAL_NVIC_DisableIRQ(CAN2_RX1_IRQn);
@@ -229,18 +229,18 @@ void CAN1_UniversalInit(void)
 {
   HAL_CAN_Start(&hcan1);
 
-  //在我们的�??求中无需过滤报文 因此初始化一个兝许一切报文�?�过的过滤器
+  // 在我们的�??求中无需过滤报文 因此初始化一个兝许一切报文�?�过的过滤器
   CAN_FilterTypeDef FilterConfig;
-  FilterConfig.FilterBank = 0;                      //过滤器组�??
-  FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  //过滤模弝：屝蔽佝模弝/列表模弝
-  FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //过滤器佝宽：32�??
-  FilterConfig.FilterIdHigh = 0x0000;               //32佝ID
+  FilterConfig.FilterBank = 0;                      // 过滤器组�??
+  FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  // 过滤模弝：屝蔽佝模弝/列表模弝
+  FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; // 过滤器佝宽：32�??
+  FilterConfig.FilterIdHigh = 0x0000;               // 32佝ID
   FilterConfig.FilterIdLow = 0x0000;
-  FilterConfig.FilterMaskIdHigh = 0x0000;           //32佝MASK
+  FilterConfig.FilterMaskIdHigh = 0x0000; // 32佝MASK
   FilterConfig.FilterMaskIdLow = 0x0000;
-  FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO0; //过滤�??0关蝔到FIFO0
-  FilterConfig.FilterActivation = ENABLE;           //�??活滤波器0
-  FilterConfig.SlaveStartFilterBank = 14;           //使用坕个CAN外设时此坂数无愝�??
+  FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO0; // 过滤�??0关蝔到FIFO0
+  FilterConfig.FilterActivation = ENABLE;           // �??活滤波器0
+  FilterConfig.SlaveStartFilterBank = 14;           // 使用坕个CAN外设时此坂数无愝�??
   HAL_CAN_ConfigFilter(&hcan1, &FilterConfig);
 
   HAL_CAN_ActivateNotification(&hcan1, CAN_IT_RX_FIFO0_MSG_PENDING);
@@ -250,27 +250,27 @@ void CAN2_UniversalInit(void)
 {
   HAL_CAN_Start(&hcan2);
 
-  //在我们的�??求中无需过滤报文 因此初始化一个兝许一切报文�?�过的过滤器
+  // 在我们的�??求中无需过滤报文 因此初始化一个兝许一切报文�?�过的过滤器
   CAN_FilterTypeDef FilterConfig;
-  FilterConfig.FilterBank = 15;                     //过滤器组�??
-  FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  //过滤模弝：屝蔽佝模弝/列表模弝
-  FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; //过滤器佝宽：32�??
-  FilterConfig.FilterIdHigh = 0x0000;               //32佝ID
+  FilterConfig.FilterBank = 15;                     // 过滤器组�??
+  FilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;  // 过滤模弝：屝蔽佝模弝/列表模弝
+  FilterConfig.FilterScale = CAN_FILTERSCALE_32BIT; // 过滤器佝宽：32�??
+  FilterConfig.FilterIdHigh = 0x0000;               // 32佝ID
   FilterConfig.FilterIdLow = 0x0000;
-  FilterConfig.FilterMaskIdHigh = 0x0000;           //32佝MASK
+  FilterConfig.FilterMaskIdHigh = 0x0000; // 32佝MASK
   FilterConfig.FilterMaskIdLow = 0x0000;
-  FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO1; //过滤�??15关蝔到FIFO1
-  FilterConfig.FilterActivation = ENABLE;           //�??活滤波器15
-  FilterConfig.SlaveStartFilterBank = 14;           //使用坕个CAN外设时此坂数无愝�??
+  FilterConfig.FilterFIFOAssignment = CAN_RX_FIFO1; // 过滤�??15关蝔到FIFO1
+  FilterConfig.FilterActivation = ENABLE;           // �??活滤波器15
+  FilterConfig.SlaveStartFilterBank = 14;           // 使用坕个CAN外设时此坂数无愝�??
   HAL_CAN_ConfigFilter(&hcan2, &FilterConfig);
 
   HAL_CAN_ActivateNotification(&hcan2, CAN_IT_RX_FIFO1_MSG_PENDING);
 }
 
-void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef* hcan)
+void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
 {
   CAN_RxHeaderTypeDef RxMessage;
-  uint8_t Data[8] = { 0 };
+  uint8_t Data[8] = {0};
   HAL_CAN_GetRxMessage(hcan, CAN_RX_FIFO0, &RxMessage, Data);
 
   if (hcan->Instance == CAN1)
@@ -281,26 +281,24 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef* hcan)
     case 0x202:
     case 0x203:
     case 0x204:
-      if (DjiMotor_CanID_0x200_List[RxMessage.StdId - 0x201] != NULL) //ID1-4的M3508/M2006
+      if (DjiMotor_CanID_0x200_List[RxMessage.StdId - 0x201] != NULL) // ID1-4的M3508/M2006
         DjiMotor_Update(DjiMotor_CanID_0x200_List[RxMessage.StdId - 0x201], Data);
       break;
     case 0x205:
     case 0x206:
     case 0x207:
     case 0x208:
-      if (DjiMotor_CanID_0x1FF_List[RxMessage.StdId - 0x205] != NULL) //ID5-8的M3508/M2006 ID1-4的GM6020
+      if (DjiMotor_CanID_0x1FF_List[RxMessage.StdId - 0x205] != NULL) // ID5-8的M3508/M2006 ID1-4的GM6020
         DjiMotor_Update(DjiMotor_CanID_0x1FF_List[RxMessage.StdId - 0x205], Data);
       break;
     case 0x209:
     case 0x20A:
     case 0x20B:
-      if (DjiMotor_CanID_0x2FF_List[RxMessage.StdId - 0x209] != NULL) //ID5-7的GM6020
+      if (DjiMotor_CanID_0x2FF_List[RxMessage.StdId - 0x209] != NULL) // ID5-7的GM6020
         DjiMotor_Update(DjiMotor_CanID_0x2FF_List[RxMessage.StdId - 0x209], Data);
       break;
-    case 0x610:
-    case 0x611:
-    case 0x612:
-      SuperCap_RxCallback(&RxMessage, Data);
+    case 0x051:
+      SuperCap_RxCallback(Data);
       break;
     default:
       break;
@@ -308,10 +306,10 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef* hcan)
   }
 }
 
-void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef* hcan)
+void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef *hcan)
 {
   CAN_RxHeaderTypeDef RxMessage;
-  uint8_t Data[8] = { 0 };
+  uint8_t Data[8] = {0};
   HAL_CAN_GetRxMessage(hcan, CAN_RX_FIFO1, &RxMessage, Data);
 
   if (hcan->Instance == CAN2)
@@ -325,6 +323,7 @@ void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef* hcan)
       break;
     case BOARD_COMM_VTM_MOUSE_CANID:
     case BOARD_COMM_VTM_KEY_CANID:
+    case BOARD_COMM_VTM_Pad_CANID:
       GimbalBoard_ReceiveVTM(&RxMessage, Data);
       break;
     case BOARD_COMM_RC_VISION_MOUSE_CANID:

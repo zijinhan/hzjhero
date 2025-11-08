@@ -12,9 +12,13 @@
 #include "DjiMotor.h"
 #include "UniversalPID.h"
 
-#define RC_DBUS_S2_PAD_CTRL         1
-#define RC_DBUS_S2_COMPUTER_CTRL    2
-#define RC_DBUS_S2_DISABLE_CTRL     3
+#define RC_DBUS_S2_PAD_CTRL 1
+#define RC_DBUS_S2_COMPUTER_CTRL 2
+#define RC_DBUS_S2_DISABLE_CTRL 3
+
+#define RC_VTM_Switch_PAD_CTRL 0
+#define RC_VTM_Switch_COMPUTER_CTRL 2
+#define RC_VTM_Switch_DISABLE_CTRL 1
 
 typedef struct
 {
@@ -24,7 +28,7 @@ typedef struct
         PID_t PositionPID;
         PID_t SpeedPID;
     } Pitch;
-    
+
     struct
     {
         PID_t PositionPID;
@@ -32,7 +36,7 @@ typedef struct
     } Yaw;
 } Gimbal_t;
 
-void GimbalTask(void const* argument);
+void GimbalTask(void const *argument);
 
 extern Gimbal_t Gimbal;
 extern LPF_1stOrderIIR_t PitchSpeedSet;

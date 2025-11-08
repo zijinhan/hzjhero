@@ -14,12 +14,14 @@
 
 #define CONTROLLER_TASK_UPDATE_TICK 10
 
-Controller_t Controller = { 0 };
+Controller_t Controller = {0};
 
-void Controller_Pad(void);
+void Controller_Pad_DBUS(void);
+void Controller_Pad_VTM(void);
 void Controller_MouseKeyboard(void);
+Key_t tempAimon;
 
-void ControllerTask(void const* argument)
+void ControllerTask(void const *argument)
 {
     uint32_t PreviousWakeTime = osKernelSysTick();
 
@@ -43,6 +45,10 @@ void ControllerTask(void const* argument)
     Controller.Move.LR.Real = 0;
     Controller.View.Pitch = 0;
     Controller.View.Yaw = 0;
+    Controller.View.YawVisionOffset = 0;
+    Controller.View.PitchVisionOffset = 0;
+    Controller.View.YawVisionOffset_LittlePowerRune = 0.969999552;
+    Controller.View.PitchVisionOffset_LittlePowerRune = 1.51999843 - 0.00499986345;
 
     Key_Init(&Controller.PadS1.Up, 0);
     Key_Init(&Controller.PadS1.Down, 0);
@@ -53,39 +59,65 @@ void ControllerTask(void const* argument)
 
         uint32_t NowTick = HAL_GetTick();
 
-        if ((RC_DBUS.Pad.S2 == 1 || RC_DBUS.Pad.S2 == 2) && //S2拨杆不在中位
-            (NowTick - RC_DBUS.LastOnlineTick < 100 || (RC_DBUS.Pad.S2 == RC_DBUS_S2_COMPUTER_CTRL && NowTick - RC_VTM.LastOnlineTick < 200)) &&    //DBUS或VTM在线
-            !Daemon.ErrorFlag)                          //底盘和云台均无错误标记
+        if (((NowTick - RC_DBUS.LastOnlineTick < 100 && (RC_DBUS.Pad.S2 == 1 || RC_DBUS.Pad.S2 == 2)) ||                                               // 当DBUS在线 并且S2拨杆不在中位
+             (NowTick - RC_DBUS.LastOnlineTick >= 100 && NowTick - RC_VTM.LastOnlineTick < 100 && (RC_VTM.Pad.Switch == 0 || RC_VTM.Pad.Switch == 2))) //  或者 当DBUS掉线VTM在线 并且Switchwitch不在中位
+            && !Daemon.ErrorFlag)
             Controller.isEnable = SET;
         else
             Controller.isEnable = RESET;
 
-        switch (RC_DBUS.Pad.S2)
+        if (NowTick - RC_DBUS.LastOnlineTick < 100) // 如果DBUS在线 采用DBUS控制
         {
-        case RC_DBUS_S2_PAD_CTRL:       //上
-            Controller_Pad();
-            break;
-        case RC_DBUS_S2_COMPUTER_CTRL:  //下
-            Controller_MouseKeyboard();
-            break;
-        case RC_DBUS_S2_DISABLE_CTRL:   //中
-        default:
-            Controller.Move.FB.Set = 0;
-            Controller.Move.LR.Set = 0;
-            Controller.View.Pitch = 0;
-            Controller.View.Yaw = Inertial.Yaw;
-            Controller.FrictionOn = RESET;
-            Controller.ShootingOn = RESET;
-            Controller.AimingOn = RESET;
-            Controller.isBossMode = RESET;
-            break;
+            switch (RC_DBUS.Pad.S2)
+            {
+            case RC_DBUS_S2_PAD_CTRL: // 上
+                Controller_Pad_DBUS();
+                break;
+            case RC_DBUS_S2_COMPUTER_CTRL: // 中
+                Controller_MouseKeyboard();
+                break;
+            case RC_DBUS_S2_DISABLE_CTRL: // 下
+            default:
+                Controller.Move.FB.Set = 0;
+                Controller.Move.LR.Set = 0;
+                Controller.View.Pitch = 0;
+                Controller.View.Yaw = Inertial.Yaw;
+                Controller.FrictionOn = RESET;
+                Controller.ShootingOn = RESET;
+                Controller.AimingOn = RESET;
+                Controller.isBossMode = RESET;
+                break;
+            }
+        }
+        else // 如果DUBS掉线 VTM在线 采用VTM控制
+        {
+            switch (RC_VTM.Pad.Switch)
+            {
+            case RC_VTM_Switch_PAD_CTRL: // 左
+                Controller_Pad_VTM();
+                break;
+            case RC_VTM_Switch_COMPUTER_CTRL: // 中
+                Controller_MouseKeyboard();
+                break;
+            case RC_VTM_Switch_DISABLE_CTRL: // 右
+            default:
+                Controller.Move.FB.Set = 0;
+                Controller.Move.LR.Set = 0;
+                Controller.View.Pitch = 0;
+                Controller.View.Yaw = Inertial.Yaw;
+                Controller.FrictionOn = RESET;
+                Controller.ShootingOn = RESET;
+                Controller.AimingOn = RESET;
+                Controller.isBossMode = RESET;
+                break;
+            }
         }
     }
 }
 
-void Controller_Pad(void)
+void Controller_Pad_DBUS(void)
 {
-    Controller.Move.FB.Set = (RC_DBUS.Pad.CH1 - 1024) / 660.f * CHASSIS_SPEED;  // m/s
+    Controller.Move.FB.Set = (RC_DBUS.Pad.CH1 - 1024) / 660.f * CHASSIS_SPEED; // m/s
     Controller.Move.LR.Set = -(RC_DBUS.Pad.CH0 - 1024) / 660.f * CHASSIS_SPEED;
 
     if (!Controller.AimingOn)
@@ -93,9 +125,7 @@ void Controller_Pad(void)
         Controller.View.Yaw += -(RC_DBUS.Pad.CH2 - 1024) / 660.f * YAW_SENSITY_PAD * (CONTROLLER_TASK_UPDATE_TICK / 1000.f);
         Controller.View.Pitch =
             PITCH_INIT_DEGREE +
-            (((RC_DBUS.Pad.CH3 - 1024) > 0) ?
-                ((RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MAX_DEGREE) :
-                (-(RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MIN_DEGREE));
+            (((RC_DBUS.Pad.CH3 - 1024) > 0) ? ((RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MAX_DEGREE) : (-(RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MIN_DEGREE));
     }
 
     Controller.AimingOn = ((int)RC_DBUS.Pad.CH4 - 1024) < -500;
@@ -105,15 +135,39 @@ void Controller_Pad(void)
         Controller.FrictionOn = !Controller.FrictionOn;
 
     Controller.PadS1.Down.Value = RC_DBUS.Pad.S1 == 2;
-
-    if (Key_Update(&Controller.PadS1.Down) == KEY_LONG_PRESS && Controller.FrictionOn == SET)
-    {
+    if (Key_Update(&Controller.PadS1.Down) == KEY_PRESSED && Controller.FrictionOn == SET)
         Controller.ShootingOn = SET;
-    }
     else
         Controller.ShootingOn = RESET;
 }
 
+void Controller_Pad_VTM(void)
+{
+    Controller.Move.FB.Set = (RC_VTM.Pad.CH1 - 1024) / 660.f * CHASSIS_SPEED; // m/s
+    Controller.Move.LR.Set = -(RC_VTM.Pad.CH0 - 1024) / 660.f * CHASSIS_SPEED;
+
+    if (!Controller.AimingOn)
+    {
+        Controller.View.Yaw += -(RC_VTM.Pad.CH3 - 1024) / 660.f * YAW_SENSITY_PAD * (CONTROLLER_TASK_UPDATE_TICK / 1000.f);
+        Controller.View.Pitch =
+            PITCH_INIT_DEGREE +
+            (((RC_VTM.Pad.CH2 - 1024) > 0) ? ((RC_VTM.Pad.CH2 - 1024) / 660.f * PITCH_MAX_DEGREE) : (-(RC_VTM.Pad.CH2 - 1024) / 660.f * PITCH_MIN_DEGREE));
+    }
+
+    tempAimon.Value = RC_VTM.Pad.S2 == 1;
+    if (Key_Update(&tempAimon) == KEY_LONG_PRESS)
+        Controller.AimingOn = !Controller.AimingOn;
+
+    Controller.PadS1.Up.Value = RC_VTM.Pad.S1 == 1;
+    if (Key_Update(&Controller.PadS1.Up) == KEY_LONG_PRESS)
+        Controller.FrictionOn = !Controller.FrictionOn;
+
+    Controller.PadS1.Down.Value = RC_VTM.Pad.Trigger == 1;
+    if (Key_Update(&Controller.PadS1.Down) == KEY_PRESSED && Controller.FrictionOn == SET)
+        Controller.ShootingOn = SET;
+    else
+        Controller.ShootingOn = RESET;
+}
 void Controller_MouseKeyboard(void)
 {
     if (Key_Update(&Mouse.R) == KEY_PRESSED)
@@ -136,26 +190,35 @@ void Controller_MouseKeyboard(void)
         Controller.View.Pitch += -Mouse.Y * PITCH_SENSITY_MOUSE;
     }
     else
+    // else if (Key_Update(&Keyboard.Q) == KEY_PRESSED && Vision.isDetected)
     {
         Controller.View.YawVisionOffset += -Mouse.X * YAW_SENSITY_MOUSE * 0.1f;
         Controller.View.PitchVisionOffset += -Mouse.Y * PITCH_SENSITY_MOUSE * 0.1f;
     }
 
     float MoveFB = 0, MoveLR = 0;
-    if (Key_Update(&Keyboard.W) == KEY_PRESSED)
+    if (Key_Update(&Keyboard.W) == KEY_PRESSED && Key_Update(&Keyboard.C) != KEY_PRESSED)
         MoveFB += CHASSIS_SPEED * 0.5f;
-    if (Key_Update(&Keyboard.S) == KEY_PRESSED)
+    else
+        MoveFB += CHASSIS_SPEED * 0.1f;
+    if (Key_Update(&Keyboard.S) == KEY_PRESSED && Key_Update(&Keyboard.C) != KEY_PRESSED)
         MoveFB += -CHASSIS_SPEED * 0.5f;
-    if (Key_Update(&Keyboard.A) == KEY_PRESSED)
+    else
+        MoveFB += -CHASSIS_SPEED * 0.1f;
+    if (Key_Update(&Keyboard.A) == KEY_PRESSED && Key_Update(&Keyboard.C) != KEY_PRESSED)
         MoveLR += CHASSIS_SPEED * 0.5f;
-    if (Key_Update(&Keyboard.D) == KEY_PRESSED)
+    else
+        MoveLR += CHASSIS_SPEED * 0.1f;
+    if (Key_Update(&Keyboard.D) == KEY_PRESSED && Key_Update(&Keyboard.C) != KEY_PRESSED)
         MoveLR += -CHASSIS_SPEED * 0.5f;
+    else
+        MoveLR += -CHASSIS_SPEED * 0.1f;
     if (MoveFB != 0 && MoveLR != 0)
     {
         MoveFB /= SQRT2;
         MoveLR /= SQRT2;
     }
-    if (Key_Update(&Keyboard.Shift) == KEY_PRESSED)
+    if (Key_Update(&Keyboard.Shift) == KEY_PRESSED && Key_Update(&Keyboard.C) != KEY_PRESSED)
     {
         MoveFB *= 2;
         MoveLR *= 2;
@@ -167,13 +230,9 @@ void Controller_MouseKeyboard(void)
         Controller.FrictionOn = !Controller.FrictionOn;
 
     if (Key_Update(&Mouse.L) == KEY_PRESSED && Controller.FrictionOn == SET)
-    {
         Controller.ShootingOn = SET;
-    }
     else
-    {
         Controller.ShootingOn = RESET;
-    }
 
     if (Key_Update(&Keyboard.V) == KEY_LONG_PRESS)
     {
@@ -187,4 +246,10 @@ void Controller_MouseKeyboard(void)
 
     if (Key_Update(&Keyboard.B) == KEY_LONG_PRESS)
         Controller.isBossMode = !Controller.isBossMode;
+
+    if (Key_Update(&Keyboard.E) == KEY_LONG_PRESS)
+        HAL_NVIC_SystemReset();
+
+    if (Key_Update(&Keyboard.X) == KEY_LONG_PRESS)
+        Controller.AimingInvRotateEnable = !Controller.AimingInvRotateEnable;
 }

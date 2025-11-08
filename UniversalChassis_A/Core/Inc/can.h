@@ -44,6 +44,11 @@ void MX_CAN1_Init(void);
 void MX_CAN2_Init(void);
 
 /* USER CODE BEGIN Prototypes */
+
+/**
+ * @attention   采用UTF-8字符集编�?
+ */
+
 void CAN1_UniversalInit(void);
 void CAN2_UniversalInit(void);
 /* USER CODE END Prototypes */

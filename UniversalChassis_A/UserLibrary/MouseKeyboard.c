@@ -63,7 +63,7 @@ void Keyboard_Init(void)
     Key_Init(&Keyboard.G, 0);
     Key_Init(&Keyboard.Z, 0);
     Key_Init(&Keyboard.X, 250);
-    Key_Init(&Keyboard.C, 0);
+    Key_Init(&Keyboard.C, 250);
     Key_Init(&Keyboard.V, 250);
-    Key_Init(&Keyboard.B, 250);
+    Key_Init(&Keyboard.B, 1500);
 }

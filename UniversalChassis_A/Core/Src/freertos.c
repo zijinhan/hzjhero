@@ -47,9 +47,6 @@
 /* USER CODE BEGIN Variables */
 
 /* USER CODE END Variables */
-osThreadId BoardCommHandle;
-uint32_t BoardCommBuffer[ 128 ];
-osStaticThreadDef_t BoardCommControlBlock;
 osThreadId DaemonHandle;
 uint32_t DaemonBuffer[ 128 ];
 osStaticThreadDef_t DaemonControlBlock;
@@ -62,15 +59,18 @@ osStaticThreadDef_t ShootingControlBlock;
 osThreadId VisionHandle;
 uint32_t VisionBuffer[ 128 ];
 osStaticThreadDef_t VisionControlBlock;
-osThreadId DebugHandle;
-uint32_t DebugBuffer[ 256 ];
-osStaticThreadDef_t DebugControlBlock;
-osThreadId ControllerHandle;
-uint32_t ControllerBuffer[ 128 ];
-osStaticThreadDef_t ControllerControlBlock;
 osThreadId InertialHandle;
 uint32_t InertialBuffer[ 1024 ];
 osStaticThreadDef_t InertialControlBlock;
+osThreadId DebugHandle;
+uint32_t DebugTaskBuffer[ 256 ];
+osStaticThreadDef_t DebugTaskControlBlock;
+osThreadId ControllerHandle;
+uint32_t ControllerBuffer[ 128 ];
+osStaticThreadDef_t ControllerControlBlock;
+osThreadId BoardCommHandle;
+uint32_t BoardCommBuffer[ 128 ];
+osStaticThreadDef_t BoardCommControlBlock;
 osThreadId PowerControlHandle;
 uint32_t SuperCapBuffer[ 128 ];
 osStaticThreadDef_t SuperCapControlBlock;
@@ -83,17 +83,18 @@ osStaticThreadDef_t UiControlBlock;
 
 /* USER CODE END FunctionPrototypes */
 
-void BoardCommTask(void const * argument);
 void DaemonTask(void const * argument);
 void ChassisTask(void const * argument);
 void ShootingTask(void const * argument);
 void VisionTask(void const * argument);
+void InertialTask(void const * argument);
 void DebugTask(void const * argument);
 void ControllerTask(void const * argument);
-void InertialTask(void const * argument);
+void BoardCommTask(void const * argument);
 void PowerControlTask(void const * argument);
 void UiTask(void const * argument);
 
+extern void MX_USB_DEVICE_Init(void);
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
 /* GetIdleTaskMemory prototype (linked to static allocation support) */
@@ -139,10 +140,6 @@ void MX_FREERTOS_Init(void) {
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
-  /* definition and creation of BoardComm */
-  osThreadStaticDef(BoardComm, BoardCommTask, osPriorityAboveNormal, 0, 128, BoardCommBuffer, &BoardCommControlBlock);
-  BoardCommHandle = osThreadCreate(osThread(BoardComm), NULL);
-
   /* definition and creation of Daemon */
   osThreadStaticDef(Daemon, DaemonTask, osPriorityHigh, 0, 128, DaemonBuffer, &DaemonControlBlock);
   DaemonHandle = osThreadCreate(osThread(Daemon), NULL);
@@ -159,17 +156,21 @@ void MX_FREERTOS_Init(void) {
   osThreadStaticDef(Vision, VisionTask, osPriorityNormal, 0, 128, VisionBuffer, &VisionControlBlock);
   VisionHandle = osThreadCreate(osThread(Vision), NULL);
 
+  /* definition and creation of Inertial */
+  osThreadStaticDef(Inertial, InertialTask, osPriorityHigh, 0, 1024, InertialBuffer, &InertialControlBlock);
+  InertialHandle = osThreadCreate(osThread(Inertial), NULL);
+
   /* definition and creation of Debug */
-  osThreadStaticDef(Debug, DebugTask, osPriorityLow, 0, 256, DebugBuffer, &DebugControlBlock);
+  osThreadStaticDef(Debug, DebugTask, osPriorityLow, 0, 256, DebugTaskBuffer, &DebugTaskControlBlock);
   DebugHandle = osThreadCreate(osThread(Debug), NULL);
 
   /* definition and creation of Controller */
   osThreadStaticDef(Controller, ControllerTask, osPriorityHigh, 0, 128, ControllerBuffer, &ControllerControlBlock);
   ControllerHandle = osThreadCreate(osThread(Controller), NULL);
 
-  /* definition and creation of Inertial */
-  osThreadStaticDef(Inertial, InertialTask, osPriorityHigh, 0, 1024, InertialBuffer, &InertialControlBlock);
-  InertialHandle = osThreadCreate(osThread(Inertial), NULL);
+  /* definition and creation of BoardComm */
+  osThreadStaticDef(BoardComm, BoardCommTask, osPriorityAboveNormal, 0, 128, BoardCommBuffer, &BoardCommControlBlock);
+  BoardCommHandle = osThreadCreate(osThread(BoardComm), NULL);
 
   /* definition and creation of PowerControl */
   osThreadStaticDef(PowerControl, PowerControlTask, osPriorityNormal, 0, 128, SuperCapBuffer, &SuperCapControlBlock);
@@ -185,33 +186,17 @@ void MX_FREERTOS_Init(void) {
 
 }
 
-/* USER CODE BEGIN Header_BoardCommTask */
-/**
-* @brief Function implementing the BoardComm thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_BoardCommTask */
-__weak void BoardCommTask(void const * argument)
-{
-  /* USER CODE BEGIN BoardCommTask */
-  /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
-  }
-  /* USER CODE END BoardCommTask */
-}
-
 /* USER CODE BEGIN Header_DaemonTask */
 /**
-* @brief Function implementing the Daemon thread.
-* @param argument: Not used
-* @retval None
-*/
+  * @brief  Function implementing the Daemon thread.
+  * @param  argument: Not used
+  * @retval None
+  */
 /* USER CODE END Header_DaemonTask */
 __weak void DaemonTask(void const * argument)
 {
+  /* init code for USB_DEVICE */
+  MX_USB_DEVICE_Init();
   /* USER CODE BEGIN DaemonTask */
   /* Infinite loop */
   for(;;)
@@ -275,6 +260,24 @@ __weak void VisionTask(void const * argument)
   /* USER CODE END VisionTask */
 }
 
+/* USER CODE BEGIN Header_InertialTask */
+/**
+* @brief Function implementing the Inertial thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_InertialTask */
+__weak void InertialTask(void const * argument)
+{
+  /* USER CODE BEGIN InertialTask */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END InertialTask */
+}
+
 /* USER CODE BEGIN Header_DebugTask */
 /**
 * @brief Function implementing the Debug thread.
@@ -311,22 +314,22 @@ __weak void ControllerTask(void const * argument)
   /* USER CODE END ControllerTask */
 }
 
-/* USER CODE BEGIN Header_InertialTask */
+/* USER CODE BEGIN Header_BoardCommTask */
 /**
-* @brief Function implementing the Inertial thread.
+* @brief Function implementing the BoardComm thread.
 * @param argument: Not used
 * @retval None
 */
-/* USER CODE END Header_InertialTask */
-__weak void InertialTask(void const * argument)
+/* USER CODE END Header_BoardCommTask */
+__weak void BoardCommTask(void const * argument)
 {
-  /* USER CODE BEGIN InertialTask */
+  /* USER CODE BEGIN BoardCommTask */
   /* Infinite loop */
   for(;;)
   {
     osDelay(1);
   }
-  /* USER CODE END InertialTask */
+  /* USER CODE END BoardCommTask */
 }
 
 /* USER CODE BEGIN Header_PowerControlTask */

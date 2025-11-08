@@ -16,12 +16,12 @@ void Chassis_Init(void)
     Chassis.LastOnlineTick = 0;
 }
 
-void ChassisBoard_ReceiveError(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
+void ChassisBoard_ReceiveError(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
 {
     switch (canHeader->StdId)
     {
     case BOARD_COMM_CHASSIS_ERROR_CANID:
-        Daemon.ErrorFlag &= ~0x0000FFFF;    //清空低16位
+        Daemon.ErrorFlag &= ~0x0000FFFF; // 清空低16位
         Daemon.ErrorFlag |= ((data[0] << 8) | data[1]);
         Chassis.LastOnlineTick = HAL_GetTick();
         break;
@@ -30,19 +30,19 @@ void ChassisBoard_ReceiveError(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
     }
 }
 
-void ChassisBoard_ReceiveState(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
+void ChassisBoard_ReceiveState(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
 {
     switch (canHeader->StdId)
     {
     case BOARD_COMM_CHASSIS_STATE_CANID:
-        Chassis.isSpinMode = (data[0] & (1 << 0)) ? SET : RESET;
+        Chassis.isSpinMode = data[0] ? SET : RESET;
         break;
     default:
         break;
     }
 }
 
-void ChassisBoard_ReceiveSpeed(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
+void ChassisBoard_ReceiveSpeed(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
 {
     switch (canHeader->StdId)
     {
@@ -59,11 +59,11 @@ void ChassisBoard_ReceiveSpeed(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
 /// @brief 接收底盘转发的裁判数据 将其重组成完整数据包后 交由Referee模块进行解析
 /// @param canHeader    CAN报文头
 /// @param data         数据
-void GimbalBoard_ReceiveRefereeBuf1(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
+void GimbalBoard_ReceiveRefereeBuf1(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
 {
-    static uint8_t s_RefereeRxBuf[REFEREE_CAN_MAX_LEN] = { 0 };    // 累计接收的帧数据暂存
-    static uint16_t s_BytesReceived = 0;   // 当前已收到的总字节数
-    static uint16_t s_TotalFrameLen = 0;   // 维护当前整帧数据长度(还未确定的话为0)
+    static uint8_t s_RefereeRxBuf[REFEREE_CAN_MAX_LEN] = {0}; // 累计接收的帧数据暂存
+    static uint16_t s_BytesReceived = 0;                      // 当前已收到的总字节数
+    static uint16_t s_TotalFrameLen = 0;                      // 维护当前整帧数据长度(还未确定的话为0)
 
     if (canHeader->StdId < REFEREE_CAN_BUF1_BASE_ID || canHeader->StdId >= REFEREE_CAN_BUF1_BASE_ID + REFEREE_CAN_MAX_PACKET)
         return;
@@ -108,11 +108,11 @@ void GimbalBoard_ReceiveRefereeBuf1(CAN_RxHeaderTypeDef* canHeader, uint8_t data
 /// @brief 接收底盘转发的裁判数据 将其重组成完整数据包后 交由Referee模块进行解析
 /// @param canHeader    CAN报文头
 /// @param data         数据
-void GimbalBoard_ReceiveRefereeBuf2(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
+void GimbalBoard_ReceiveRefereeBuf2(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
 {
-    static uint8_t s_RefereeRxBuf[REFEREE_CAN_MAX_LEN] = { 0 };    // 累计接收的帧数据暂存
-    static uint16_t s_BytesReceived = 0;   // 当前已收到的总字节数
-    static uint16_t s_TotalFrameLen = 0;   // 维护当前整帧数据长度(还未确定的话为0)
+    static uint8_t s_RefereeRxBuf[REFEREE_CAN_MAX_LEN] = {0}; // 累计接收的帧数据暂存
+    static uint16_t s_BytesReceived = 0;                      // 当前已收到的总字节数
+    static uint16_t s_TotalFrameLen = 0;                      // 维护当前整帧数据长度(还未确定的话为0)
 
     if (canHeader->StdId < REFEREE_CAN_BUF2_BASE_ID || canHeader->StdId >= REFEREE_CAN_BUF2_BASE_ID + REFEREE_CAN_MAX_PACKET)
         return;
@@ -157,82 +157,89 @@ void GimbalBoard_ReceiveRefereeBuf2(CAN_RxHeaderTypeDef* canHeader, uint8_t data
 /// @brief 每当云台接收到DBUS数据的时候 将其转发至底盘
 void ChassisBoard_SendDBUS(void)
 {
-    BoardCommCanMail_t* PadMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
+    BoardCommCanMail_t *PadMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
     if (PadMail != NULL)
     {
         PadMail->ID = BOARD_COMM_DBUS_PAD_CANID;
         PadMail->DLC = 8;
-        memcpy(&PadMail->Data[0], &DbusBuf[0], 6);      //ch0-ch3 s1 s2
-        memcpy(&PadMail->Data[6], &DbusBuf[16], 2);     //ch4
+        memcpy(&PadMail->Data[0], &DbusBuf[0], 6);  // ch0-ch3 s1 s2
+        memcpy(&PadMail->Data[6], &DbusBuf[16], 2); // ch4
         osMailPut(BoardCommTxMailQueue, PadMail);
     }
 
-    BoardCommCanMail_t* MouseMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
+    BoardCommCanMail_t *MouseMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
     if (MouseMail != NULL)
     {
         MouseMail->ID = BOARD_COMM_DBUS_MOUSE_CANID;
         MouseMail->DLC = 8;
-        memcpy(&MouseMail->Data[0], &DbusBuf[6], 8);    //x y z l r
+        memcpy(&MouseMail->Data[0], &DbusBuf[6], 8); // x y z l r
         osMailPut(BoardCommTxMailQueue, MouseMail);
     }
 
-    BoardCommCanMail_t* KeyMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
+    BoardCommCanMail_t *KeyMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
     if (KeyMail != NULL)
     {
         KeyMail->ID = BOARD_COMM_DBUS_KEY_CANID;
         KeyMail->DLC = 2;
-        memcpy(&KeyMail->Data[0], &DbusBuf[14], 2);     //key raw
+        memcpy(&KeyMail->Data[0], &DbusBuf[14], 2); // key raw
         osMailPut(BoardCommTxMailQueue, KeyMail);
     }
 }
 
-/// @brief 每当云台接收到图传链路的控制数据的时候 将其转发至底盘
 void ChassisBoard_SendVTM(void)
 {
-    BoardCommCanMail_t* MouseMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
+    BoardCommCanMail_t *MouseMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
     if (MouseMail != NULL)
     {
         MouseMail->ID = BOARD_COMM_VTM_MOUSE_CANID;
         MouseMail->DLC = 8;
-        memcpy(&MouseMail->Data[0], &VtmBuf[7], 8);    //x y z l r
+        memcpy(&MouseMail->Data[0], &VtmBuf[8], 8); // x y z l r
         osMailPut(BoardCommTxMailQueue, MouseMail);
     }
 
-    BoardCommCanMail_t* KeyMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
+    BoardCommCanMail_t *KeyMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
     if (KeyMail != NULL)
     {
         KeyMail->ID = BOARD_COMM_VTM_KEY_CANID;
-        KeyMail->DLC = 2;
-        memcpy(&KeyMail->Data[0], &VtmBuf[15], 2);     //key raw
+        KeyMail->DLC = 5;
+        memcpy(&KeyMail->Data[0], &VtmBuf[16], 5); // key raw
         osMailPut(BoardCommTxMailQueue, KeyMail);
+    }
+    BoardCommCanMail_t *PadMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
+    if (PadMail != NULL)
+    {
+        PadMail->ID = BOARD_COMM_VTM_Pad_CANID;
+        PadMail->DLC = 8;
+        memcpy(&PadMail->Data[0], &VtmBuf[0], 8); // key raw
+        osMailPut(BoardCommTxMailQueue, PadMail);
     }
 }
 
 /// @brief 每当云台接收到视觉控制链路的控制数据的时候 将其转发至底盘
 void ChassisBoard_SendRcVision(void)
 {
-    BoardCommCanMail_t* MouseMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
+    BoardCommCanMail_t *MouseMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
     if (MouseMail != NULL)
     {
         MouseMail->ID = BOARD_COMM_RC_VISION_MOUSE_CANID;
         MouseMail->DLC = 8;
-        memcpy(&MouseMail->Data[0], &NucRxBuf[22], 8);  //x y z l r
+        memcpy(&MouseMail->Data[0], &NucRxBuf[22], 8); // x y z l r
         osMailPut(BoardCommTxMailQueue, MouseMail);
     }
 
-    BoardCommCanMail_t* KeyMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
+    BoardCommCanMail_t *KeyMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
     if (KeyMail != NULL)
     {
         KeyMail->ID = BOARD_COMM_RC_VISION_KEY_CANID;
         KeyMail->DLC = 2;
-        memcpy(&KeyMail->Data[0], &NucRxBuf[30], 2);    //key raw
+        memcpy(&KeyMail->Data[0], &NucRxBuf[30], 2); // key raw
         osMailPut(BoardCommTxMailQueue, KeyMail);
     }
 }
 
 void ChassisBoard_SendYawOutput(float YawCurrentSet)
 {
-    BoardCommCanMail_t* YawOutputMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
+    BoardCommCanMail_t *YawOutputMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
     if (YawOutputMail != NULL)
     {
         YawOutputMail->ID = BOARD_COMM_YAW_OUTPUT_CANID;
@@ -246,7 +253,7 @@ void ChassisBoard_SendYawOutput(float YawCurrentSet)
 
 void ChassisBoard_SendError(void)
 {
-    BoardCommCanMail_t* ErrorMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
+    BoardCommCanMail_t *ErrorMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
     if (ErrorMail != NULL)
     {
         ErrorMail->ID = BOARD_COMM_GIMBAL_ERROR_CANID;
@@ -259,7 +266,7 @@ void ChassisBoard_SendError(void)
 
 void ChassisBoard_SendState(void)
 {
-    BoardCommCanMail_t* StateMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
+    BoardCommCanMail_t *StateMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
     if (StateMail != NULL)
     {
         StateMail->ID = BOARD_COMM_GIMBAL_STATE_CANID;
@@ -270,7 +277,7 @@ void ChassisBoard_SendState(void)
             ((Controller.AimingOn ? 1 : 0) << 2) |
             ((Controller.AimingInvRotateEnable ? 1 : 0) << 3) |
             ((HAL_GetTick() - Vision.NUC->LastOnlineTick < 200 ? 1 : 0) << 4) |
-            (Controller.isBossMode << 5);
+            ((Controller.isBossMode ? 1 : 0) << 5);
         StateMail->Data[1] = (int)Controller.VisionMode;
         StateMail->Data[2] = Vision.NUC->TargetID + 10;
         osMailPut(BoardCommTxMailQueue, StateMail);
@@ -279,7 +286,7 @@ void ChassisBoard_SendState(void)
 
 void ChassisBoard_SendShooting(void)
 {
-    BoardCommCanMail_t* ShootingMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
+    BoardCommCanMail_t *ShootingMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
     if (ShootingMail != NULL)
     {
         ShootingMail->ID = BOARD_COMM_GIMBAL_SHOOTING_CANID;
@@ -291,7 +298,7 @@ void ChassisBoard_SendShooting(void)
 
 void ChassisBoard_SendFusionInsSpeed(void)
 {
-    BoardCommCanMail_t* SpeedMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
+    BoardCommCanMail_t *SpeedMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
     if (SpeedMail != NULL)
     {
         SpeedMail->ID = BOARD_COMM_GIMBAL_FUSION_INS_SPEED_CANID;

@@ -8,91 +8,41 @@
 #include "stdint.h"
 #include "cmsis_os.h"
 
-#define SUPERCAP_CAPACITY (5.f) //5F
+#define SUPERCAP_CAPACITY (5.f) // 5F
+
+#define ERROR_UNDER_VOLTAGE 0b00000001
+#define ERROR_OVER_VOLTAGE 0b00000010
+#define ERROR_BUCK_BOOST 0b00000100
+#define ERROR_SHORT_CIRCUIT 0b00001000
+#define ERROR_HIGH_TEMPERATURE 0b00010000
+#define ERROR_NO_POWER_INPUT 0b00100000
+#define ERROR_CAPACITOR 0b01000000 // 电容不同故障的对应位
 
 typedef struct
 {
-    union
-    {
-        struct
-        {
-            int Ready : 1;
-            int Running : 1;
-            int Warning : 1;
-            int PowerSwitch : 1;
-            int LoadSwitch : 1;
-            int ConstCurrent : 1;
-            int ConstVoltage : 1;
-            int ConstPower : 1;
-            int Reserve : 7;
-            int Fault : 1;
-        } Code;
-        uint16_t Raw;
-    } State;
-
-    union
-    {
-        struct
-        {
-            int NoFault : 1;
-            int InputUnderVoltage : 1;
-            int InputOverVoltage : 1;
-            int InputOverCurrent : 1;
-            int InputOverPower : 1;
-            int OverTemperature : 1;
-            int UnderTemperature : 1;
-            int OutputOverVoltage : 1;
-            int OutputOverCurrent : 1;
-            int OutputOverPower : 1;
-            int OverZeroDrift : 1;
-            int ConnectReverse : 1;
-            int OutOfControl : 1;
-            int Communication : 1;
-            int EEPROM : 1;
-            int Reserve : 1;
-        } Code;
-        uint16_t Raw;
-    } Fault;
-
     struct
     {
-        float Set;
-        float Real;
-    } InputPower;
+        uint8_t errorCode;
+        float chassisPower;
+        uint16_t chassisPowerLimit;
+        uint8_t capEnergy;
+    } Rx;
 
-    struct
+    __packed struct
     {
-        float Real;
-    } InputVoltage;
+        uint8_t enableDCDC : 1;
+        uint8_t systemRestart : 1;
+        uint8_t resv0 : 6;
+        uint16_t feedbackRefereePowerLimit;
+        uint16_t feedbackRefereeEnergyBuffer;
+        uint8_t resv1[3];
+    } Tx;
 
-    struct
-    {
-        float Real;
-    } InputCurrent;
-
-    struct
-    {
-        float Real;
-    } OutputPower;
-
-    struct
-    {
-        float Set;
-        float Real;
-    } OutputVoltage;
-
-    struct
-    {
-        float Set;
-        float Real;
-    } OutputCurrent;
+    uint32_t LastOnlineTick;
 } SuperCap_t;
 
-void SuperCap_SendRemotePower(void);
-void SuperCap_SendRemoteState(void);
-void SuperCap_SendInputPower(void);
-void SuperCap_SendOutputVoltage(void);
-void SuperCap_RxCallback(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8]);
+void SuperCap_RxCallback(uint8_t data[8]);
+void SuperCap_SendMessage(void);
 
 extern SuperCap_t SuperCap;
 

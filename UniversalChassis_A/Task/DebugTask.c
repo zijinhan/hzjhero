@@ -30,12 +30,12 @@ void DebugTask(void const* argument)
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
 
         DebugData.Value[0] = FusionINS.Robot.Speed.FB;
-        DebugData.Value[1] = PowerControl.TotalEnergy;
-        DebugData.Value[2] = PowerControl.Cap->OutputVoltage.Set;
-        DebugData.Value[3] = SuperCap.InputPower.Real;
-        DebugData.Value[4] = PowerControl.Cap->OutputVoltage.Real;
-        DebugData.Value[5] = SuperCap.OutputVoltage.Real;
+        DebugData.Value[1] = 0;
+        DebugData.Value[2] =0;
+        DebugData.Value[3] = 0;
+        DebugData.Value[4] = 0;
+        DebugData.Value[5] =0;
 
-        HAL_UART_Transmit_DMA(&huart7, (uint8_t*)&DebugData, sizeof(DebugData));
+        HAL_UART_Transmit_DMA(&huart1, (uint8_t*)&DebugData, sizeof(DebugData));
     }
 }

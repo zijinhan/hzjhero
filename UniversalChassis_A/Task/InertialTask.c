@@ -8,12 +8,9 @@
  *              实现了陀螺仪校准
  *              实现了陀螺仪校准数据在Flash中的保存和读取(通过修改header.h中的校准时间戳来触发校准)
  *              目前只实现了EKF扩展卡尔曼姿态解算(玺佬的开源)
- * @cite        韭菜的菜(王洪玺) - 四元数&向量外积补偿IMU姿态解算: https://bbs.robomaster.com/article/7419
- * @todo        C板上有磁力计 但是咱们一直没用过 玺佬后来的这篇开源里有9轴融合算法: https://bbs.robomaster.com/wiki/4574/7420
  */
 
 #include "header.h"
-#include "bsp_imu.h"
 
 #define INERTIAL_TASK_UPDATE_TICK 2
 
@@ -56,11 +53,11 @@ void InertialCalibrateTask(void const* argument)
         TempErrorFadingFilter *= FadingFactor;
         TempErrorFadingFilter += fabsf(Inertial.ImuHeaterPID.Error[0]) * (1 - FadingFactor);
 
-        if (TempErrorFadingFilter < 0.04f)
+        if (TempErrorFadingFilter < 0.1f)
             break;
     }
 
-    mpu_device_init(1);
+    while (BMI088_init(&hspi1, 1) != BMI088_NO_ERROR);  //重新初始化 并执行校准
 
     Inertial.IMU->TempWhenCali = IMU_HEATER_TEMP_SET;   //作为温度PID的设置值
 
@@ -102,42 +99,10 @@ void InertialCalibrateTask(void const* argument)
 }
 
 /// @brief 初始化惯导的IMU部分 尝试从Flash中读取校准参数 若出错则重新校准并保存到Flash
-/// @param
-void Inertial_ImuInit(int calibrate)
+/// @param  
+void Inertial_ImuInit(void)
 {
     SET_BIT(Daemon.ErrorFlag, ERR_CHASSIS_INERTIAL_INIT);
-
-    Inertial.IMU = &MPU6500;
-
-    mpu_device_init(0);
-
-    if (IMU_FlashCaliData->TimeStamp == IMU_CALI_TIMESTAMP && !calibrate)
-    {
-        Inertial.IMU->TempWhenCali = Constrain(IMU_FlashCaliData->TempWhenCali, 70, 40);
-        for (int i = 0; i < 3; i++)
-            Inertial.IMU->GyroOffset[i] = IMU_FlashCaliData->GyroOffset[i].Value;
-        Inertial.IMU->AccelScale = IMU_FlashCaliData->AccelScale.Value;
-
-        CLEAR_BIT(Daemon.ErrorFlag, ERR_CHASSIS_INERTIAL_INIT);
-    }
-    else
-    {
-        osThreadDef(InertialCalibrate, InertialCalibrateTask, osPriorityAboveNormal, 0, 256);
-        osThreadCreate(osThread(InertialCalibrate), NULL);
-
-        SET_BIT(Daemon.ErrorFlag, ERR_CHASSIS_INERTIAL_INIT);
-    }
-}
-float gravity_b[3];
-
-void InertialTask(void const* argument)
-{
-    uint32_t PreviousWakeTime = osKernelSysTick();
-
-    const float Gravity[3] = { 0, 0, 9.81f };
-    const float xb[3] = { 1, 0, 0 };
-    const float yb[3] = { 0, 1, 0 };
-    const float zb[3] = { 0, 0, 1 };
 
     PID_InitStruct_t PID_InitParam = { 0 };
     PID_InitParam.kP = 500;
@@ -150,30 +115,53 @@ void InertialTask(void const* argument)
     PID_InitParam.DeadBand = 0;
     PID_InitParam.IntegralBand = 8;
     PID_Init(&Inertial.ImuHeaterPID, &PID_InitParam);
-    HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_2);
+    HAL_TIM_PWM_Start(&htim10, TIM_CHANNEL_1);
 
-    Inertial_ImuInit(0); //1校准，以这次校准数据为准；0不校准，使用flash中数据
+    Inertial.IMU = &BMI088;
+    while (BMI088_init(&hspi1, 0) != BMI088_NO_ERROR);  //即使需要校准 也需要先初始化芯片才能读取芯片温度
 
-    for (int i = 0; i < 3; i++)
+    if (IMU_FlashCaliData->TimeStamp == IMU_CALI_TIMESTAMP)
     {
-        LPF_1stOrderIIR_Init(&Inertial.AccelLPF[i], INERTIAL_TASK_UPDATE_TICK / 1000.f, 20);
-        LPF_1stOrderIIR_Init(&Inertial.GyroLPF[i], INERTIAL_TASK_UPDATE_TICK / 1000.f, 10);
-        LPF_1stOrderIIR_Init(&Inertial.dGyroLPF[i], INERTIAL_TASK_UPDATE_TICK / 1000.f, 50);
+        Inertial.IMU->TempWhenCali = Constrain(IMU_FlashCaliData->TempWhenCali, 70, 40);
+        for (int i = 0; i < 3; i++)
+            Inertial.IMU->GyroOffset[i] = IMU_FlashCaliData->GyroOffset[i].Value;
+        Inertial.IMU->AccelScale = IMU_FlashCaliData->AccelScale.Value;
+
+        CLEAR_BIT(Daemon.ErrorFlag, ERR_CHASSIS_INERTIAL_INIT);
     }
+    else
+    {
+        osThreadDef(InertialCalibrate, InertialCalibrateTask, osPriorityAboveNormal, 0, 128);
+        osThreadCreate(osThread(InertialCalibrate), NULL);
+
+        SET_BIT(Daemon.ErrorFlag, ERR_CHASSIS_INERTIAL_INIT);
+    }
+}
+
+void InertialTask(void const* argument)
+{
+    uint32_t PreviousWakeTime = osKernelSysTick();
+
+    const float Gravity[3] = { 0, 0, 9.81f };
+    const float xb[3] = { 1, 0, 0 };
+    const float yb[3] = { 0, 1, 0 };
+    const float zb[3] = { 0, 0, 1 };
+
+    Inertial_ImuInit();
 
     IMU_QuaternionEKF_Init(10, 0.001f, 1000000, 0.9996, 0);
+    Inertial.AccelLPF = 0.0085;
 
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, INERTIAL_TASK_UPDATE_TICK);
 
-        mpu_get_data();
+        BMI088_Read(Inertial.IMU);
 
         PID_Calc(&Inertial.ImuHeaterPID, Inertial.IMU->Temperature, Inertial.IMU->TempWhenCali);
-			
-        __HAL_TIM_SetCompare(&htim3, TIM_CHANNEL_2, Constrain(Inertial.ImuHeaterPID.Output, 2000, 0));
+        __HAL_TIM_SetCompare(&htim10, TIM_CHANNEL_1, Constrain(Inertial.ImuHeaterPID.Output, 2000, 0));
 
-        if (READ_BIT(Daemon.ErrorFlag, ERR_CHASSIS_INERTIAL_INIT))
+        if (READ_BIT(Daemon.ErrorFlag, ERR_CHASSIS_INERTIAL_INIT))  //陀螺仪校准好之前只计算温度闭环PID
             continue;
 
         float DeltaTime = INERTIAL_TASK_UPDATE_TICK / 1000.f;
@@ -203,21 +191,13 @@ void InertialTask(void const* argument)
         BodyFrameToEarthFrame(zb, Inertial.zn, Inertial.Q);
 
         // 将重力从导航坐标系n转换到机体系b,随后根据加速度计数据计算运动加速度
+        float gravity_b[3];
         EarthFrameToBodyFrame(Gravity, gravity_b, Inertial.Q);
         for (uint8_t i = 0; i < 3; i++) // 同样过一个低通滤波
         {
-            LPF_1stOrderIIR_Update(&Inertial.AccelLPF[i], Inertial.Accel[i] - gravity_b[i]);
-            Inertial.MotionAccel_b[i] = Inertial.AccelLPF[i].Output;
+            Inertial.MotionAccel_b[i] = (Inertial.Accel[i] - gravity_b[i]) * DeltaTime / (Inertial.AccelLPF + DeltaTime) + Inertial.MotionAccel_b[i] * Inertial.AccelLPF / (Inertial.AccelLPF + DeltaTime);
         }
         BodyFrameToEarthFrame(Inertial.MotionAccel_b, Inertial.MotionAccel_n, Inertial.Q);// 转换回导航系n
-
-        for (int i = 0; i < 3; i++)
-        {
-            float GypoLpfPrev = Inertial.GyroLPF[i].Output;
-            LPF_1stOrderIIR_Update(&Inertial.GyroLPF[i], Inertial.Gyro[i]);
-            Inertial.dGyro[i] = (Inertial.GyroLPF[i].Output - GypoLpfPrev) / DeltaTime;
-            LPF_1stOrderIIR_Update(&Inertial.dGyroLPF[i], Inertial.dGyro[i]);
-        }
 
         // 获取最终数据
         Inertial.Yaw = QEKF_INERTIAL.Yaw;

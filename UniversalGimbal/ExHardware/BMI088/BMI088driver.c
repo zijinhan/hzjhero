@@ -127,18 +127,18 @@ uint8_t BMI088_init(SPI_HandleTypeDef *bmi088_SPI, uint8_t calibrate)
     error |= bmi088_gyro_init();
     if (calibrate)
         Calibrate_MPU_Offset(&BMI088);
-//    else
-//    {
-//        BMI088.GyroOffset[0] = GxOFFSET;
-//        BMI088.GyroOffset[1] = GyOFFSET;
-//        BMI088.GyroOffset[2] = GzOFFSET;
-////			  BMI088.GyroOffset[0] = imu_comp[0];
-////        BMI088.GyroOffset[1] = imu_comp[1];
-////        BMI088.GyroOffset[2] = imu_comp[2];
-//        BMI088.gNorm = gNORM;
-//        BMI088.AccelScale = 9.81f / BMI088.gNorm;
-//        BMI088.TempWhenCali = 42;
-//    }
+    else
+    {
+        BMI088.GyroOffset[0] = GxOFFSET;
+        BMI088.GyroOffset[1] = GyOFFSET;
+        BMI088.GyroOffset[2] = GzOFFSET;
+//			  BMI088.GyroOffset[0] = imu_comp[0];
+//        BMI088.GyroOffset[1] = imu_comp[1];
+//        BMI088.GyroOffset[2] = imu_comp[2];
+        BMI088.gNorm = gNORM;
+        BMI088.AccelScale = 9.81f / BMI088.gNorm;
+        BMI088.TempWhenCali = 42;
+    }
 
     return error;
 }
@@ -163,7 +163,7 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
             bmi088->GyroOffset[1] = GyOFFSET;
             bmi088->GyroOffset[2] = GzOFFSET;
             bmi088->gNorm = gNORM;
-            bmi088->TempWhenCali = 50;
+            bmi088->TempWhenCali = 42;
             break;
         }
 
@@ -172,7 +172,6 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
         bmi088->GyroOffset[0] = 0;
         bmi088->GyroOffset[1] = 0;
         bmi088->GyroOffset[2] = 0;
-				caliOffset = 0;
 
         for (uint16_t i = 0; i < CaliTimes; i++)
         {
@@ -246,13 +245,12 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
             bmi088->GyroOffset[i] /= (float)CaliTimes;
 
         // 记录标定时IMU温度
-        // BMI088_accel_read_muli_reg(BMI088_TEMP_M, buf, 2);
-        // bmi088_raw_temp = (int16_t)((buf[0] << 3) | (buf[1] >> 5));
-        // if (bmi088_raw_temp > 1023)
-        //     bmi088_raw_temp -= 2048;
-        // bmi088->Temperature = bmi088_raw_temp * BMI088_TEMP_FACTOR + BMI088_TEMP_OFFSET;
-				
-				caliOffset = 1;
+        BMI088_accel_read_muli_reg(BMI088_TEMP_M, buf, 2);
+        bmi088_raw_temp = (int16_t)((buf[0] << 3) | (buf[1] >> 5));
+        if (bmi088_raw_temp > 1023)
+            bmi088_raw_temp -= 2048;
+        bmi088->TempWhenCali = bmi088_raw_temp * BMI088_TEMP_FACTOR + BMI088_TEMP_OFFSET;
+
         caliCount++;
     } while (gNormDiff > 0.5f ||
              fabsf(bmi088->gNorm - 9.8f) > 0.5f ||

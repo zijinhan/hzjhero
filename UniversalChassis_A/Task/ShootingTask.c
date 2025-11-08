@@ -134,7 +134,7 @@ void Shooting_MotorOutput(void)
 {
 
     // DjiMotor_CanID_0x1FF_Output();
-    DjiMotor_CanID_0x200_Output();
+    //DjiMotor_CanID_0x200_Output();
 }
 
 void Shooting_Disable(void)

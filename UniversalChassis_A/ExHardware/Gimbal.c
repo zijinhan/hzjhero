@@ -21,9 +21,9 @@ void Gimbal_Init(void)
 /// @brief 接收云台转发的DBUS数据 将其重组成完整数据包后 交由DBUS模块进行解析
 /// @param canHeader    CAN报文头
 /// @param data         数据
-void GimbalBoard_ReceiveDBUS(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
+void GimbalBoard_ReceiveDBUS(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
 {
-    static unsigned DbusCanMessageFlag = 0; //CAN标准报文只能传输8个字节 上下板通信将DBUS数据拆分为三个包
+    static unsigned DbusCanMessageFlag = 0; // CAN标准报文只能传输8个字节 上下板通信将DBUS数据拆分为三个包
 
     switch (canHeader->StdId)
     {
@@ -51,28 +51,31 @@ void GimbalBoard_ReceiveDBUS(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
     }
 }
 
-/// @brief 接收云台转发的图传链路控制数据 将其重组成完整数据包后 交由图传链路控制模块进行解析
+/// @brief 接收云台转发的DBUS数据 将其重组成完整数据包后 交由DBUS模块进行解析
 /// @param canHeader    CAN报文头
 /// @param data         数据
-void GimbalBoard_ReceiveVTM(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
+void GimbalBoard_ReceiveVTM(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
 {
-    static unsigned VtmCanMessageFlag = 0; //CAN标准报文只能传输8个字节 上下板通信将DBUS数据拆分为三个包
+    static unsigned VtmCanMessageFlag = 0; // CAN标准报文只能传输8个字节 上下板通信将DBUS数据拆分为三个包
 
     switch (canHeader->StdId)
     {
     case BOARD_COMM_VTM_MOUSE_CANID:
-        memcpy(&VtmBuf[0], &data[0], 8);
+        memcpy(&VtmBuf[8], &data[0], 8);
         VtmCanMessageFlag |= (1 << 0);
         break;
     case BOARD_COMM_VTM_KEY_CANID:
-        memcpy(&VtmBuf[8], &data[0], 2);
+        memcpy(&VtmBuf[16], &data[0], 5);
         VtmCanMessageFlag |= (1 << 1);
         break;
+    case BOARD_COMM_VTM_Pad_CANID:
+        memcpy(&VtmBuf[0], &data[0], 8);
+        VtmCanMessageFlag |= (1 << 2);
     default:
         break;
     }
 
-    if (VtmCanMessageFlag == 0x3)
+    if (VtmCanMessageFlag == 0x7)
     {
         VtmCanMessageFlag = 0;
         RC_VTM_RxCallback();
@@ -82,7 +85,7 @@ void GimbalBoard_ReceiveVTM(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
 /// @brief 接收云台转发的视觉遥控数据 将其重组成完整数据包后 交由视觉遥控模块进行解析
 /// @param canHeader    CAN报文头
 /// @param data         数据
-void GimbalBoard_ReceiveRcVision(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
+void GimbalBoard_ReceiveRcVision(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
 {
     static unsigned RcVisionCanMessageFlag = 0;
 
@@ -107,7 +110,7 @@ void GimbalBoard_ReceiveRcVision(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8]
     }
 }
 
-void GimbalBoard_ReceiveYawOutput(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
+void GimbalBoard_ReceiveYawOutput(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
 {
     switch (canHeader->StdId)
     {
@@ -120,12 +123,12 @@ void GimbalBoard_ReceiveYawOutput(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8
     }
 }
 
-void GimbalBoard_ReceiveError(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
+void GimbalBoard_ReceiveError(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
 {
     switch (canHeader->StdId)
     {
     case BOARD_COMM_GIMBAL_ERROR_CANID:
-        Daemon.ErrorFlag &= ~0xFFFF0000;    //清空高16位
+        Daemon.ErrorFlag &= ~0xFFFF0000; // 清空高16位
         Daemon.ErrorFlag |= ((data[0] << 8) | data[1]) << 16;
         Gimbal.LastOnlineTick = HAL_GetTick();
         break;
@@ -134,11 +137,7 @@ void GimbalBoard_ReceiveError(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
     }
 }
 
-/// @brief 云台接收到状态信息后的处理函数
-/// @param canHeader
-/// @param data
-/// @return void
-void GimbalBoard_ReceiveState(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
+void GimbalBoard_ReceiveState(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
 {
     switch (canHeader->StdId)
     {
@@ -148,7 +147,8 @@ void GimbalBoard_ReceiveState(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
         Gimbal.AimingOn = (data[0] & (1 << 2)) ? SET : RESET;
         Gimbal.AimingInvRotateEnable = (data[0] & (1 << 3)) ? SET : RESET;
         Gimbal.isNucOnline = (data[0] & (1 << 4) ? SET : RESET);
-        Gimbal.isBossMode = (data[0] & (1 << 5) ? SET : RESET);
+        Gimbal.isBoxOn = (data[0] & (1 << 5) ? SET : RESET);
+        Gimbal.isBossMode = (data[0] & (1 << 6) ? SET : RESET);
         Gimbal.VisionMode = (VisionMode_t)data[1];
         Gimbal.VisionTargetID = data[2] - 10;
         break;
@@ -158,9 +158,9 @@ void GimbalBoard_ReceiveState(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
 }
 
 /// @brief 底盘接收到射击信息后的处理函数
-/// @param canHeader 
-/// @param data 
-void ChassisBoard_ReceiveShooting(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
+/// @param canHeader
+/// @param data
+void ChassisBoard_ReceiveShooting(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
 {
     switch (canHeader->StdId)
     {
@@ -172,7 +172,7 @@ void ChassisBoard_ReceiveShooting(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8
     }
 }
 
-void GimbalBoard_ReceiveFusionInsSpeed(CAN_RxHeaderTypeDef* canHeader, uint8_t data[8])
+void GimbalBoard_ReceiveFusionInsSpeed(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
 {
     switch (canHeader->StdId)
     {
@@ -189,7 +189,7 @@ void GimbalBoard_ReceiveFusionInsSpeed(CAN_RxHeaderTypeDef* canHeader, uint8_t d
 
 void GimbalBoard_SendError(void)
 {
-    BoardCommCanMail_t* ErrorMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
+    BoardCommCanMail_t *ErrorMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
     if (ErrorMail != NULL)
     {
         ErrorMail->ID = BOARD_COMM_CHASSIS_ERROR_CANID;
@@ -202,34 +202,33 @@ void GimbalBoard_SendError(void)
 
 void GimbalBoard_SendState(void)
 {
-    BoardCommCanMail_t* StateMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
+    BoardCommCanMail_t *StateMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
     if (StateMail != NULL)
     {
         StateMail->ID = BOARD_COMM_CHASSIS_STATE_CANID;
         StateMail->DLC = 1;
-        StateMail->Data[0] =
-            ((Controller.isSpinMode ? 1 : 0) << 0);
+        StateMail->Data[0] = ((Controller.isSpinMode ? 1 : 0) << 0);
         osMailPut(BoardCommTxMailQueue, StateMail);
     }
 }
 
 void GimbalBoard_SendSpeed(void)
 {
-    BoardCommCanMail_t* SpeedMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
+    BoardCommCanMail_t *SpeedMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
     if (SpeedMail != NULL)
     {
         SpeedMail->ID = BOARD_COMM_CHASSIS_ODOMETER_SPEED_CANID;
         SpeedMail->DLC = 8;
-        memcpy(&SpeedMail->Data[0], (uint8_t*)&Controller.Move.FB.Real, 4);
-        memcpy(&SpeedMail->Data[4], (uint8_t*)&Controller.Move.LR.Real, 4);
+        memcpy(&SpeedMail->Data[0], (uint8_t *)&Controller.Move.FB.Real, 4);
+        memcpy(&SpeedMail->Data[4], (uint8_t *)&Controller.Move.LR.Real, 4);
         osMailPut(BoardCommTxMailQueue, SpeedMail);
     }
 }
 
-/// @brief 每当底盘接收到裁判数据的时候 将其转发至云台  
-void GimbalBoard_SendReferee(const uint8_t* RefereeRxBuf)
+/// @brief 每当底盘接收到裁判数据的时候 将其转发至云台
+void GimbalBoard_SendReferee(const uint8_t *RefereeRxBuf)
 {
-    static int BufUsing = 0;    //使用双缓冲区 避免粘包后连续发送导致互相覆盖
+    static int BufUsing = 0; // 使用双缓冲区 避免粘包后连续发送导致互相覆盖
 
     int dataLen = (RefereeRxBuf[1]) | (RefereeRxBuf[2] << 8);
     int totalLen = 5 + 2 + dataLen + 2;
@@ -240,7 +239,7 @@ void GimbalBoard_SendReferee(const uint8_t* RefereeRxBuf)
     unsigned int packIndex = 0; // 用于标记发送第几个分包
     while (offset < totalLen)
     {
-        BoardCommCanMail_t* pMail = (BoardCommCanMail_t*)osMailCAlloc(BoardCommTxMailQueue, 0);
+        BoardCommCanMail_t *pMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
         if (pMail != NULL)
         {
             pMail->ID = (BufUsing ? REFEREE_CAN_BUF1_BASE_ID : REFEREE_CAN_BUF2_BASE_ID) + packIndex;
@@ -248,7 +247,7 @@ void GimbalBoard_SendReferee(const uint8_t* RefereeRxBuf)
             uint8_t remain = totalLen - offset;
             pMail->DLC = (remain > 8) ? 8 : remain;
 
-            // 拷贝数据并放入发送队列  
+            // 拷贝数据并放入发送队列
             memcpy(pMail->Data, &RefereeRxBuf[offset], pMail->DLC);
             osMailPut(BoardCommTxMailQueue, pMail);
         }

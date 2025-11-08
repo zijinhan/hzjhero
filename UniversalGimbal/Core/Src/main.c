@@ -1,8 +1,8 @@
 /* USER CODE BEGIN Header */
 /**
- * @attention   采用UTF-8字符集编�??
- * @brief       主函�??
- * @authors     北工大PIP战队 樊郡�??
+ * @attention   采用UTF-8字符集编�?
+ * @brief       主函�?
+ * @authors     北工大PIP战队 樊郡�?
  * @version     v1.0
  * @date        2024-10-14
  * @details     非必要不在此编写控制逻辑的初始化 而是将其转到各模块的任务主循环前
@@ -116,7 +116,7 @@ int main(void)
   HAL_Delay(500);
   CAN1_UniversalInit();
   CAN2_UniversalInit();
-  RC_VTM_Init();
+	RC_VTM_Init();
   /* USER CODE END 2 */
 
   /* Call init function for freertos objects (in freertos.c) */

@@ -16,6 +16,7 @@ typedef enum
     MOTOR_TYPE_M2006,
     MOTOR_TYPE_GM6020,
     MOTOR_TYPE_DM4310,
+    MOTOR_TYPE_MF7015,
 } MotorType_t;
 
 typedef struct

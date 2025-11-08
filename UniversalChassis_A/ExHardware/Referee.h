@@ -216,6 +216,7 @@ typedef struct
     } MapCommand;
 } Referee_t;
 
+void Referee_Set(void);
 void Referee_Init(void);
 void Referee_RxCallback(uint8_t* rxBuf, int rxSize);
 

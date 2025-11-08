@@ -216,6 +216,7 @@ typedef struct
 } Referee_t;
 
 void Referee_RxCallback_Parsing(uint8_t *rxBuf, int frameLen);
+void Referee_Set(void);
 
 extern uint8_t RefereeRxBuf[192];
 extern Referee_t Referee;

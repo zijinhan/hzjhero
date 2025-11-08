@@ -395,6 +395,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef* huart)
     RC_DBUS_RxCallback();
   }
 }
+
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
   if (huart->Instance == USART6)

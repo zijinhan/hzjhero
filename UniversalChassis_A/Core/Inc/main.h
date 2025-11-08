@@ -57,28 +57,18 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define Laser_Pin GPIO_PIN_13
-#define Laser_GPIO_Port GPIOG
-#define LED_H_Pin GPIO_PIN_8
-#define LED_H_GPIO_Port GPIOG
-#define LED_G_Pin GPIO_PIN_7
-#define LED_G_GPIO_Port GPIOG
-#define LED_F_Pin GPIO_PIN_6
-#define LED_F_GPIO_Port GPIOG
-#define LED_E_Pin GPIO_PIN_5
-#define LED_E_GPIO_Port GPIOG
-#define LED_D_Pin GPIO_PIN_4
-#define LED_D_GPIO_Port GPIOG
-#define LED_C_Pin GPIO_PIN_3
-#define LED_C_GPIO_Port GPIOG
-#define LED_B_Pin GPIO_PIN_2
-#define LED_B_GPIO_Port GPIOG
-#define LED_A_Pin GPIO_PIN_1
-#define LED_A_GPIO_Port GPIOG
-#define LED_Red_Pin GPIO_PIN_11
-#define LED_Red_GPIO_Port GPIOE
-#define LED_Green_Pin GPIO_PIN_14
-#define LED_Green_GPIO_Port GPIOF
+#define LED_G_Pin GPIO_PIN_11
+#define LED_G_GPIO_Port GPIOH
+#define CS1_Accel_Pin GPIO_PIN_4
+#define CS1_Accel_GPIO_Port GPIOA
+#define INT1_Accel_Pin GPIO_PIN_4
+#define INT1_Accel_GPIO_Port GPIOC
+#define INT1_Accel_EXTI_IRQn EXTI4_IRQn
+#define INT1_Gyro_Pin GPIO_PIN_5
+#define INT1_Gyro_GPIO_Port GPIOC
+#define INT1_Gyro_EXTI_IRQn EXTI9_5_IRQn
+#define CS1_Gyro_Pin GPIO_PIN_0
+#define CS1_Gyro_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

@@ -16,12 +16,14 @@ struct
     uint32_t Head;
     float Value[6];
     uint32_t Tail;
-} DebugData = { 0 };
+} DebugData = {0};
 
 extern float temph;
-extern float AngleAmplitude;
 float Vision_YawPathPreview(void);
-void DebugTask(void const* argument)
+float Vision_YawSpinAiming(void);
+float Vision_YawSpinAimingFunction(float phase);
+float Vision_YawSpinTargetPhase(void);
+void DebugTask(void const *argument)
 {
     uint32_t PreviousWakeTime = osKernelSysTick();
 
@@ -33,14 +35,14 @@ void DebugTask(void const* argument)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
 
-        DebugData.Value[0] = Vision.Pitch.PrevHeightErr;
-        DebugData.Value[1] = Vision.Yaw.PeakFreqPhase; 
-        DebugData.Value[2] = Vision.Yaw.TargetCenterAngle;
-        DebugData.Value[3] = Vision.Pitch.HeightErr;
-        DebugData.Value[4] = temph;
-        DebugData.Value[5] = 2 * PI * Vision.Yaw.PeakFreq * Vision.NUC->Distance / Vision.AmmoSpeed;
+        DebugData.Value[0] = Gimbal.Pitch.PositionPID.Error[0];
+        DebugData.Value[1] = Gimbal.Pitch.PositionPID.Output;
+        DebugData.Value[2] = Gimbal.Pitch.SpeedPID.Output;
+        DebugData.Value[3] = Vision_ShootingControl();
+        DebugData.Value[4] = Vision.AmmoSpeed;
+        DebugData.Value[5] = Vision_YawSpinAimingFunction(Vision_YawSpinTargetPhase());
 
-        HAL_UART_Transmit_DMA(&huart6, (uint8_t*)&DebugData, sizeof(DebugData));
+        HAL_UART_Transmit_DMA(&huart6, (uint8_t *)&DebugData, sizeof(DebugData));
 
         // CDC_Transmit_FS((uint8_t*)&DebugData, sizeof(DebugData));
     }
@@ -59,10 +61,10 @@ void DebugTask(void const* argument)
 
         DebugDataFFT.Head = 0x12345678;
         DebugDataFFT.Tail = 0x87654321;
-    
+
         for (int i = 0; i < 48; i++)
             DebugDataFFT.Value[i] = Vision.Yaw.FreqMag[i];
-        HAL_UART_Transmit_DMA(&huart6, (uint8_t*)&DebugDataFFT, sizeof(DebugDataFFT));
+        HAL_UART_Transmit_DMA(&huart6, (uint8_t *)&DebugDataFFT, sizeof(DebugDataFFT));
 
         // CDC_Transmit_FS((uint8_t*)&DebugData, sizeof(DebugData));
     }

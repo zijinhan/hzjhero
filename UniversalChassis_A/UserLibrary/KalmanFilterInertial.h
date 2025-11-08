@@ -22,7 +22,7 @@
 #define ARM_MATH_DSP    // define in arm_math.h
 */
 
-#include "stm32f427xx.h"
+#include "stm32f407xx.h"
 #include "arm_math.h"
 //#include "dsp/matrix_functions.h"
 #include "math.h"
@@ -59,12 +59,12 @@ typedef struct kf_t
     uint8_t MeasurementValidNum;
 
     uint8_t *MeasurementMap;      // 量测与状态的关系 how measurement relates to the state
-    float *MeasurementDegree;     // 测量值�?�应H矩阵元素�? elements of each measurement in H
+    float *MeasurementDegree;     // 测量值对应H矩阵元素值 elements of each measurement in H
     float *MatR_DiagonalElements; // 量测方差 variance for each measurement
-    float *StateMinVariance;      // 最小方�? 避免方差过度收敛 suppress filter excessive convergence
+    float *StateMinVariance;      // 最小方差 避免方差过度收敛 suppress filter excessive convergence
     uint8_t *temp;
 
-    // 配合用户定义函数使用,作为标志位用于判�?�?否�?�跳过标准KF�?五个�?节中的任意一�?
+    // 配合用户定义函数使用,作为标志位用于判断是否要跳过标准KF中五个环节中的任意一个
     uint8_t SkipEq1, SkipEq2, SkipEq3, SkipEq4, SkipEq5;
 
     // definiion of struct mat: rows & cols & pointer to vars
@@ -84,7 +84,7 @@ typedef struct kf_t
 
     int8_t MatStatus;
 
-    // 用户定义函数,�?以替换或扩展基准KF的功�?
+    // 用户定义函数,可以替换或扩展基准KF的功能
     void (*User_Func0_f)(struct kf_t *kf);
     void (*User_Func1_f)(struct kf_t *kf);
     void (*User_Func2_f)(struct kf_t *kf);

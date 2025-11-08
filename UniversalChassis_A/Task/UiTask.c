@@ -74,7 +74,7 @@ void UiTask(void const* argument)
             else
                 ui_Main_HighFreq_IndicatorFriction->color = Gimbal.FrictionOn ? UI_COLOR_GREEN : UI_COLOR_ORANGE;
 
-            Persent = ConstrainF((PowerControl.Cap->OutputVoltage.Real - 18) / (24 - 18), 1, 0);
+            Persent = ConstrainF(PowerControl.Cap->Rx.capEnergy / 255.0f, 1, 0);
             ui_Main_HighFreq_Energy->start_angle = 180 - Persent * 50;
             ui_Main_HighFreq_Energy->end_angle = 180 + Persent * 50 + 1;
             ui_Main_HighFreq_Energy->color = Gimbal.isBossMode ? UI_COLOR_PURPLISH_RED : ((Persent > 0.25f) ? UI_COLOR_WHITE : UI_COLOR_YELLOW);
@@ -90,7 +90,10 @@ void UiTask(void const* argument)
             ui_update_Main_HighFreq();
             break;
         case UI_UPDATE_LOWFREQ:
-            ui_Main_LowFreq_IndicatorSpin->color = Controller.isSpinMode ? UI_COLOR_GREEN : UI_COLOR_ORANGE;
+            ui_Main_LowFreq_IndicatorBox->color = Gimbal.isBoxOn ? UI_COLOR_GREEN : UI_COLOR_ORANGE;
+
+            ui_Main_LowFreq_IndicatorSpin->color = Controller.isSpinMode ? UI_COLOR_GREEN : (Controller.isHurtFeedbackOn ? UI_COLOR_ORANGE : UI_COLOR_PURPLISH_RED);
+
 
             ui_Main_LowFreq_AimingCenter->color = Gimbal.isNucOnline ? (Gimbal.AimingInvRotateEnable ? UI_COLOR_GREEN : UI_COLOR_CYAN) : UI_COLOR_YELLOW;
 

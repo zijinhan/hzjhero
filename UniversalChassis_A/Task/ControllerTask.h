@@ -15,7 +15,8 @@ typedef struct
 
     int isSpinMode;
     int isRapid;
-
+    
+    int isHurtFeedbackOn;
     struct
     {
         struct
@@ -24,6 +25,7 @@ typedef struct
             {
                 float Raw;
                 float Limited;
+                float Ramped;
             } Set;
             float Real;
         } FB;   //Front Back
@@ -33,6 +35,7 @@ typedef struct
             {
                 float Raw;
                 float Limited;
+                float Ramped;
             } Set;
             float Real;
         } LR;   //Left Right

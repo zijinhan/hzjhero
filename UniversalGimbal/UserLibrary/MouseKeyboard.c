@@ -57,7 +57,7 @@ void Keyboard_Init(void)
     Key_Init(&Keyboard.Shift, 0);
     Key_Init(&Keyboard.Ctrl, 0);
     Key_Init(&Keyboard.Q, 0);
-    Key_Init(&Keyboard.E, 0);
+    Key_Init(&Keyboard.E, 1500);
     Key_Init(&Keyboard.R, 0);
     Key_Init(&Keyboard.F, 500);
     Key_Init(&Keyboard.G, 0);
@@ -65,5 +65,5 @@ void Keyboard_Init(void)
     Key_Init(&Keyboard.X, 500);
     Key_Init(&Keyboard.C, 0);
     Key_Init(&Keyboard.V, 500);
-    Key_Init(&Keyboard.B, 500);
+    Key_Init(&Keyboard.B, 250);
 }

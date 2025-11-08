@@ -33,10 +33,10 @@ typedef struct
     {
         int PrevTick;
     } Feeding;
-    
+
 } Shooting_t;
 
-void ShootingTask(void const* argument);
+void ShootingTask(void const *argument);
 
 extern Shooting_t Shooting;
 
