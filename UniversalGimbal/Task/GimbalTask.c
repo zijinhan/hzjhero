@@ -12,7 +12,6 @@
 #define GIMBAL_TASK_UPDATE_TICK 2
 
 Gimbal_t Gimbal;
-LPF_1stOrderIIR_t PitchSpeedSet;
 float PitchCompensateFactor = 9000; // 重力补偿系数
 float PitchSin, PitchCos;
 
@@ -26,8 +25,6 @@ void GimbalTask(void const *argument)
 
     PID_InitStruct_t PID_InitParam = {0};
     PID_InitParam.DeltaTime = GIMBAL_TASK_UPDATE_TICK / 1000.f;
-
-    LPF_1stOrderIIR_Init(&PitchSpeedSet, GIMBAL_TASK_UPDATE_TICK / 1000.f, 50);
 
     GM6020_Init(&Gimbal.Pitch.Motor, 2);
 
@@ -63,9 +60,9 @@ void GimbalTask(void const *argument)
     PID_InitParam.IntegralBand = 0;
     PID_Init(&Gimbal.Pitch.PositionPID, &PID_InitParam);
 
-    PID_InitParam.kP = 12000;
+    PID_InitParam.kP = 8000;
     PID_InitParam.kI = 0;
-    PID_InitParam.kD = 3;
+    PID_InitParam.kD = 0;
     PID_InitParam.MaxError = 36;
     PID_InitParam.MaxOutput = 27000;
     PID_InitParam.I_Max = 0;
@@ -136,7 +133,15 @@ void Gimbal_PitchPID_CalcWithConstrain(void)
 
     PID_Calc(&Gimbal.Pitch.SpeedPID, Inertial.Gyro[AX], Gimbal.Pitch.PositionPID.Output);
 
-    Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output;
+    // Gimbal.Pitch.SpeedPID.Output = 0;
+    //  重力补偿
+    arm_sin_cos_f32(Inertial.Pitch, &PitchSin, &PitchCos);
+    if (fabs(Gimbal.Pitch.SpeedPID.Output - PitchCompensateFactor * PitchSin) <= Gimbal.Pitch.SpeedPID.MaxOut)
+        Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output - PitchCompensateFactor * PitchSin;
+    else
+        Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output;
+
+    // Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output;
 }
 
 void Gimbal_Disable(void)

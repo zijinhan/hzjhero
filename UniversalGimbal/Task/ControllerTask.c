@@ -122,7 +122,9 @@ void Controller_Pad_DBUS(void)
 
     if (!Controller.AimingOn)
     {
+      if(abs(RC_DBUS.Pad.CH2 - 1024)>4){
         Controller.View.Yaw += -(RC_DBUS.Pad.CH2 - 1024) / 660.f * YAW_SENSITY_PAD * (CONTROLLER_TASK_UPDATE_TICK / 1000.f);
+      }
         Controller.View.Pitch =
             PITCH_INIT_DEGREE +
             (((RC_DBUS.Pad.CH3 - 1024) > 0) ? ((RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MAX_DEGREE) : (-(RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MIN_DEGREE));

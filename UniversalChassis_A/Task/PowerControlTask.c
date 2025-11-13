@@ -11,14 +11,13 @@
 
 #define POWER_CONTROL_TASK_UPDATE_TICK 20
 
-PowerControl_t PowerControl = { 0 };
+PowerControl_t PowerControl = {0};
 
-void PowerControlTask(void const* argument)
+void PowerControlTask(void const *argument)
 {
     uint32_t PreviousWakeTime = osKernelSysTick();
 
     PowerControl.Cap = &SuperCap;
-
 
     while (1)
     {
@@ -31,6 +30,6 @@ void PowerControlTask(void const* argument)
         PowerControl.Cap->Tx.resv0 = 0;
         memset(PowerControl.Cap->Tx.resv1, 0, sizeof(PowerControl.Cap->Tx.resv1));
 
-        SuperCap_SendMessage();
+        // SuperCap_SendMessage();
     }
 }

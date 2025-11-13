@@ -177,11 +177,11 @@ void InertialTask(void const *argument)
 
         float DeltaTime = INERTIAL_TASK_UPDATE_TICK / 1000.f;
 
-        Inertial.Accel[AX] = Inertial.IMU->Accel[AX];
-        Inertial.Accel[AY] = Inertial.IMU->Accel[AY];
+        Inertial.Accel[AX] = Inertial.IMU->Accel[AY];
+        Inertial.Accel[AY] = -Inertial.IMU->Accel[AX];
         Inertial.Accel[AZ] = Inertial.IMU->Accel[AZ];
-        Inertial.Gyro[AX] = Inertial.IMU->Gyro[AX];
-        Inertial.Gyro[AY] = Inertial.IMU->Gyro[AY];
+        Inertial.Gyro[AX] = Inertial.IMU->Gyro[AY];
+        Inertial.Gyro[AY] = -Inertial.IMU->Gyro[AX];
         Inertial.Gyro[AZ] = Inertial.IMU->Gyro[AZ];
 
         // demo function,用于修正安装误差,可以不管,本demo暂时没用
@@ -220,8 +220,8 @@ void InertialTask(void const *argument)
 
         // 获取最终数据
         Inertial.Yaw = QEKF_INERTIAL.Yaw;
-        Inertial.Pitch = QEKF_INERTIAL.Roll;
-        Inertial.Roll = -QEKF_INERTIAL.Pitch;
+        Inertial.Pitch = QEKF_INERTIAL.Pitch;
+        Inertial.Roll = QEKF_INERTIAL.Roll;
         Inertial.YawTotalAngle = QEKF_INERTIAL.YawTotalAngle;
     }
 }

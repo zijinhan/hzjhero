@@ -136,8 +136,8 @@ uint8_t BMI088_init(SPI_HandleTypeDef *bmi088_SPI, uint8_t calibrate)
 //        BMI088.GyroOffset[1] = imu_comp[1];
 //        BMI088.GyroOffset[2] = imu_comp[2];
         BMI088.gNorm = gNORM;
-        BMI088.AccelScale = 9.81f / BMI088.gNorm;
-        BMI088.TempWhenCali = 42;
+        BMI088.AccelScale = 9.8015f / BMI088.gNorm;
+        BMI088.TempWhenCali = 50;
     }
 
     return error;
@@ -163,7 +163,7 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
             bmi088->GyroOffset[1] = GyOFFSET;
             bmi088->GyroOffset[2] = GzOFFSET;
             bmi088->gNorm = gNORM;
-            bmi088->TempWhenCali = 42;
+            bmi088->TempWhenCali = 50;
             break;
         }
 
@@ -262,7 +262,7 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
              fabsf(bmi088->GyroOffset[2]) > 0.01f);
 
     // 根据标定结果校准加速度计标度因数
-    bmi088->AccelScale = 9.81f / bmi088->gNorm;
+    bmi088->AccelScale = 9.8015f / bmi088->gNorm;
 }
 
 uint8_t bmi088_accel_init(void)
