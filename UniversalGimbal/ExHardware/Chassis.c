@@ -284,17 +284,22 @@ void ChassisBoard_SendState(void)
     }
 }
 
-void ChassisBoard_SendShooting(void)
-{
-    BoardCommCanMail_t *ShootingMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
-    if (ShootingMail != NULL)
-    {
-        ShootingMail->ID = BOARD_COMM_GIMBAL_SHOOTING_CANID;
-        ShootingMail->DLC = 1;
-        ShootingMail->Data[0] = 0;
-        osMailPut(BoardCommTxMailQueue, ShootingMail);
-    }
-}
+void ChassisBoard_SendShooting(GimbalCommand_e cmd)  
+{  
+    BoardCommCanMail_t *ShootingMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);  
+    if (ShootingMail != NULL)  
+    {  
+        ShootingMail->ID  = BOARD_COMM_GIMBAL_SHOOTING_CANID;  
+        ShootingMail->DLC = 1;            
+        ShootingMail->Data[0] = (uint8_t)cmd;  
+        for (uint8_t i = 1; i < 8; ++i)
+        {
+            ShootingMail->Data[i] = 0;  
+        }
+        osMailPut(BoardCommTxMailQueue, ShootingMail); 
+    }  
+}  
+
 
 void ChassisBoard_SendFusionInsSpeed(void)
 {

@@ -89,4 +89,9 @@ enum RobotNumber
 #define ERR_GIMBAL_INERTIAL_INIT (1 << 0 << 16)
 #define ERR_GIMBAL_OTHER (1 << 15 << 16)
 
+//新增错误标志
+#define ERR_FEEDER_STUCK            (1 << 4)    // 第4位：拨盘卡弹
+#define ERR_FEEDER_FATAL_FAILURE    (1 << 5)    // 第5位：拨盘反转失败
+#define CLEAR_FATAL_ERROR           (1 << 6)    // 第6位：反转成功 清除严重错误
+
 #endif

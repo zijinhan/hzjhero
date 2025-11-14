@@ -10,9 +10,22 @@
 
 #include "DjiMotor.h"
 #include "UniversalPID.h"
+#include "UniversalFilter.h"
 
 #define SHOOTING_FRI_L 0
 #define SHOOTING_FRI_R 1
+
+/**
+ * @brief 向底盘发送的命令
+ */
+typedef enum 
+{
+    GIMBAL_CMD_DISABLE          = 0,    // 0. 禁用拨弹盘
+    GIMBAL_CMD_ENABLE           = 1,    // 1. 使能拨弹盘
+    GIMBAL_CMD_SHOOT_ONE        = 2,    // 2. 请求发射一次
+    //GIMBAL_CMD_CLEAR_STUCK      = 3,    // 3. 清除卡弹计数器
+    //GIMBAL_CMD_MANUAL_RESET     = 4,    // 4. 致命错误中手动复位
+} GimbalCommand_e;
 
 typedef struct
 {
@@ -28,7 +41,7 @@ typedef struct
         M3508_t Motor;
         PID_t SpeedPID;
     } Friction_Synchronize;
-
+    
     struct
     {
         int PrevTick;

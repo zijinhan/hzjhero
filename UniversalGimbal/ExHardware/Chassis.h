@@ -7,6 +7,7 @@
 
 #include "stm32f4xx_hal.h"
 #include "stdint.h"
+#include "ShootingTask.h"
 
 typedef struct
 {
@@ -26,7 +27,7 @@ void ChassisBoard_SendRcVision(void);
 void ChassisBoard_SendYawOutput(float YawCurrentSet);
 void ChassisBoard_SendError(void);
 void ChassisBoard_SendState(void);
-void ChassisBoard_SendShooting(void);
+void ChassisBoard_SendShooting(GimbalCommand_e cmd);
 void ChassisBoard_SendFusionInsSpeed(void);
 
 extern Chassis_t Chassis;

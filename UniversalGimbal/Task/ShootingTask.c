@@ -1,10 +1,11 @@
 /**
  * @attention   采用UTF-8字符集编码
  * @brief       射击火控任务
- * @authors     北工大PIP战队 樊郡捷
- * @version     v1.0
- * @date        2024-10-17
- * @details     实现了定频射击 卡弹检测
+ * @authors     北工大PIP战队 樊郡捷(1.0) 李岢锦（2.0）
+ * @version     v2.0
+ * @date        2025-9-19
+ * @details     v1.0：实现了定频射击 卡弹检测
+ *              v2.0：使用状态机对状态进行维护 增加致命错误处理 通过daemontask接收底盘错误标志
  */
 
 #include "header.h"
@@ -14,21 +15,29 @@
 
 Shooting_t Shooting;
 
+// 底盘错误标志位，控制是否允许发射
+uint8_t isFeederReady;
+uint8_t isFatalError = 1;
+
+//static int PrevEnableState = RESET;
+
 void Shooting_FrictionSpeedPID_Calc(int frictionNum);
 void Shooting_FrictionSynchronizedPID_Calc(void);
+void ChassisShootingErrors(void);
 void Shooting_MotorOutput(void);
 void Shooting_Disable(void);
 
-void Shooting_TryFeedingOnce(void)
-{
-    static uint32_t PrevFeedingTick = 0;
+//void Shooting_TryFeedingOnce(void)
+//{
+    // 如果can2负载过大，需要放宽发弹指令的发送间隔
+    //static uint32_t PrevFeedingTick = 0;
 
-    if (HAL_GetTick() - PrevFeedingTick > FEEDING_PERIOD_TICK)
-    {
-        PrevFeedingTick = HAL_GetTick();
-        ChassisBoard_SendShooting();
-    }
-}
+    //if (HAL_GetTick() - PrevFeedingTick > FEEDING_PERIOD_TICK)
+    //{
+        //PrevFeedingTick = HAL_GetTick();
+        //ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
+    //}
+//}
 
 void ShootingTask(void const *argument)
 {
@@ -75,39 +84,59 @@ void ShootingTask(void const *argument)
     PID_InitParam.IntegralBand = 800;
     PID_Init(&Shooting.Friction_Synchronize.SpeedPID, &PID_InitParam);
 
+    int PrevEnableState = SET;
+    uint32_t lastshootcmdtick = 0;
+
+    ChassisBoard_SendShooting(GIMBAL_CMD_ENABLE);
+
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, SHOOTING_TASK_UPDATE_TICK);
 
-        if (Controller.isEnable == RESET)
+        // 检查底盘拨弹盘状态
+        ChassisShootingErrors();
+
+        if (Controller.isEnable != PrevEnableState)
         {
-            Shooting_Disable();
-            continue;
+            if (Controller.isEnable == RESET)
+            {
+                ChassisBoard_SendShooting(GIMBAL_CMD_DISABLE);
+            }
+
+            if (Controller.isEnable == SET && PrevEnableState == RESET)
+            {
+                ChassisBoard_SendShooting(GIMBAL_CMD_ENABLE);
+            }
+                
+            PrevEnableState = Controller.isEnable;
         }
 
         if (Controller.ShootingOn && Controller.FrictionOn)
         {
             if (!Controller.AimingOn || !Vision.isDetected)
             {
-                if (!Controller.LastShootingOn)
-                    Shooting_TryFeedingOnce();
+                if (!Controller.LastShootingOn && isFeederReady)
+                    ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
+                    //Shooting_TryFeedingOnce();
             }
             else if (Vision_ShootingControl())
             {
-                if (Vision.Yaw.isRotate)
+                if (Vision.Yaw.isRotate && isFeederReady)
                 {
-                    Shooting_TryFeedingOnce();
+                    ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
+                    //Shooting_TryFeedingOnce();
                 }
                 else
                 {
-                    if (!Controller.LastShootingOn)
-                        Shooting_TryFeedingOnce();
+                    if (!Controller.LastShootingOn && isFeederReady)
+                        //Shooting_TryFeedingOnce();
+                        ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
                 }
             }
         }
         Controller.LastShootingOn = Controller.ShootingOn;
 
-        if (Controller.FrictionOn == SET)
+        if (Controller.FrictionOn == SET && isFatalError != 0)
         {
             Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Set = 6000;
             Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Set = -6000;
@@ -125,19 +154,42 @@ void ShootingTask(void const *argument)
     }
 }
 
+/// @brief 接收底盘发来的错误标志 调整错误标志位
+/// @param  
+void ChassisShootingErrors(void)
+{
+    uint16_t Chassis_err_flag = (uint16_t)(Daemon.ErrorFlag & 0x0000FFFF);
+
+    if (Chassis_err_flag & ERR_FEEDER_FATAL_FAILURE)
+    {
+        isFeederReady = 0;
+        isFatalError = 0;
+        // 应该增加更严格的措施
+    }
+    else  
+    {  
+        isFatalError = 1;
+
+        // 在没有致命错误的前提下，再检查是否仍有普通卡弹错误  
+        if (Chassis_err_flag & ERR_FEEDER_STUCK)  
+        {  
+            isFeederReady = 0;  
+        }  
+        else  
+        {  
+            isFeederReady = 1;  
+        }  
+    }  
+}
+
 void Shooting_FrictionSpeedPID_Calc(int frictionNum)
 {
-    //     LPF_1stOrderIIR_Update(&Shooting.Friction[frictionNum].SpeedFilter, Shooting.Friction[frictionNum].Motor.Speed.Real);
-    //     if (Shooting.Friction[frictionNum].Motor.Speed.Set == 0 && fabsf(Shooting.Friction[frictionNum].SpeedPID.Error[0]) < 100)
-    //         Shooting.Friction[frictionNum].SpeedPID.I = 0;
-    //     PID_Calc(&Shooting.Friction[frictionNum].SpeedPID, Shooting.Friction[frictionNum].SpeedFilter.Output, Shooting.Friction[frictionNum].Motor.Speed.Set);
     PID_Calc(&Shooting.Friction[frictionNum].SpeedPID, Shooting.Friction[frictionNum].Motor.Speed.Real, Shooting.Friction[frictionNum].Motor.Speed.Set);
-    //     Shooting.Friction[frictionNum].Motor.Current.Set = Shooting.Friction[frictionNum].SpeedPID.Output;
 }
 
 void Shooting_FrictionSynchronizedPID_Calc(void)
 {
-    PID_Calc(&Shooting.Friction_Synchronize.SpeedPID, Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Real + Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Set, 0);
+    PID_Calc(&Shooting.Friction_Synchronize.SpeedPID, Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Real + Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Real, 0);
     Shooting.Friction[SHOOTING_FRI_L].Motor.Current.Set = Shooting.Friction[SHOOTING_FRI_L].SpeedPID.Output + Shooting.Friction_Synchronize.SpeedPID.Output;
     Shooting.Friction[SHOOTING_FRI_R].Motor.Current.Set = Shooting.Friction[SHOOTING_FRI_R].SpeedPID.Output + Shooting.Friction_Synchronize.SpeedPID.Output;
 }
