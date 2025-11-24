@@ -46,6 +46,7 @@ void GimbalBoard_ReceiveState(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]);
 void ChassisBoard_ReceiveShooting(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]);
 void GimbalBoard_ReceiveFusionInsSpeed(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]);
 void GimbalBoard_SendError(void);
+void GimbalBoard_SendShootingState(void);
 void GimbalBoard_SendState(void);
 void GimbalBoard_SendSpeed(void);
 void GimbalBoard_SendReferee(const uint8_t *RefereeRxBuf);

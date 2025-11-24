@@ -320,6 +320,9 @@ void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef* hcan)
     case BOARD_COMM_CHASSIS_STATE_CANID:
       ChassisBoard_ReceiveState(&RxMessage, Data);
       break;
+    case BOARD_COMM_CHASSIS_SHOOTING_CANID:
+      ChassisBoard_ReceiveShootingError(&RxMessage, Data);
+      break;
     case BOARD_COMM_CHASSIS_ODOMETER_SPEED_CANID:
       ChassisBoard_ReceiveSpeed(&RxMessage, Data);
       break;

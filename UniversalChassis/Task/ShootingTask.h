@@ -14,6 +14,8 @@
 #define SHOOTING_FRI_L 0
 #define SHOOTING_FRI_R 1
 
+#define STUCK_REVERSING_TIME    2000    //允许的卡弹反转时间
+
 /**
  * @brief 从云台板接收的命令
  */
@@ -72,6 +74,9 @@ typedef struct
 
     // 使能标志
     volatile uint8_t isEnable;
+
+    // 错误标志
+    uint8_t Errflag;
 
 } ChassisShooting_t;
 

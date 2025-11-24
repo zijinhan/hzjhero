@@ -18,6 +18,7 @@ typedef struct
 
 void ChassisBoard_ReceiveError(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]);
 void ChassisBoard_ReceiveState(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]);
+void ChassisBoard_ReceiveShootingError(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]);
 void ChassisBoard_ReceiveSpeed(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]);
 void GimbalBoard_ReceiveRefereeBuf1(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]);
 void GimbalBoard_ReceiveRefereeBuf2(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]);

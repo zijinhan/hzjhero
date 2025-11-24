@@ -74,6 +74,7 @@ enum RobotNumber
 #define BOARD_COMM_GIMBAL_ERROR_CANID 0x32
 #define BOARD_COMM_GIMBAL_STATE_CANID 0x33
 #define BOARD_COMM_GIMBAL_SHOOTING_CANID 0x34
+#define BOARD_COMM_CHASSIS_SHOOTING_CANID 0x35
 #define BOARD_COMM_CHASSIS_ODOMETER_SPEED_CANID 0x40
 #define BOARD_COMM_GIMBAL_FUSION_INS_SPEED_CANID 0x41
 
@@ -89,9 +90,9 @@ enum RobotNumber
 #define ERR_GIMBAL_INERTIAL_INIT (1 << 0 << 16)
 #define ERR_GIMBAL_OTHER (1 << 15 << 16)
 
-//新增错误标志
-#define ERR_FEEDER_STUCK            (1 << 4)    // 第4位：拨盘卡弹
-#define ERR_FEEDER_FATAL_FAILURE    (1 << 5)    // 第5位：拨盘反转失败
-#define CLEAR_FATAL_ERROR           (1 << 6)    // 第6位：反转成功 清除严重错误
+//新增错误标志 与Daemon.Errorflag传的不一样
+#define ERR_FEEDER_STUCK            (1 << 1)    // 第1位：拨盘卡弹
+#define ERR_FEEDER_FATAL_FAILURE    (1 << 2)    // 第2位：拨盘反转失败
+#define CLEAR_FATAL_ERROR           (1 << 3)    // 第3位：反转成功 清除严重错误
 
 #endif

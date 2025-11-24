@@ -49,6 +49,8 @@ typedef struct
 
     float PowerLimitValue;//功率限制值，单位W
     PID_t FollowPID;
+
+    float ChassisGimbalAngle; //调试用 角度差
 } Chassis_t;
 
 void ChassisTask(void const* argument);

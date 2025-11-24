@@ -1,11 +1,12 @@
 /**
  * @attention   采用UTF-8字符集编码
  * @brief       射击火控任务
- * @authors     北工大PIP战队 樊郡捷(1.0) 李岢锦（2.0）
+ * @authors     北工大PIP战队 樊郡捷(1.0) 李岢锦（2.1）
  * @version     v2.0
- * @date        2025-9-19
+ * @date        2025-11-18
  * @details     v1.0：实现了定频射击 卡弹检测
  *              v2.0：使用状态机对状态进行维护 增加致命错误处理 通过daemontask将错误标志上传云台板
+ *              v2.1：优化卡弹恢复逻辑 新增接口专门用于上下板火控通信
  */
 
 #include "header.h"
@@ -15,22 +16,20 @@
 
 volatile ChassisShooting_t ChassisShooting;
 
-static void Shooting_CheckStuck(void);      // 状态检测
+static uint32_t LastErrBackTick = 0;
+static uint8_t  LastErrFlag = 0xFF;
 
+static void Shooting_CheckStuck(void);      // 卡弹检测
 void Shooting_Idle();                       // 执行空闲
 void Shooting_Disable(void);                // 执行失能，带自动复位
 void Shooting_FatalErr();                   // 直接断电，不进行任何操作
 static void Feeding_Once(void);             // 执行一次发射
-
+void LEDStateChange(LEDState_e LED);        // LED切换
 static void Shooting_StateActions(void);    // 执行相应状态行为
 static void Shooting_StateTrans(void);      // 处理状态转移
-void LEDStateChange(LEDState_e LED);        // LED切换
-
 void Shooting_MotorOutput(void);            // 拨弹盘电机
 
 void ChassisShooting_OnCANReceive(GimbalCommand_e cmd, uint8_t* data);  // 通信接口
-
-//uint32_t hal_tick_debug = 0;
 
 /// @brief 执行一次发射
 /// @param  
@@ -52,11 +51,9 @@ void ShootingTask(void const* argument)
     PID_InitStruct_t PID_InitParam = { 0 };
     PID_InitParam.DeltaTime = SHOOTING_TASK_UPDATE_TICK / 1000.f;
 
-    //Shooting.Feeding.StuckCounter = 0;
-
     M3508_Init(&ChassisShooting.Motor, 7);
 
-    PID_InitParam.kP = 120;
+    PID_InitParam.kP = 140;
     PID_InitParam.kI = 0;
     PID_InitParam.kD = 0;
     PID_InitParam.MaxError = FLOAT_MAX_VAL;
@@ -66,9 +63,9 @@ void ShootingTask(void const* argument)
     PID_InitParam.IntegralBand = FLOAT_MAX_VAL;
     PID_Init(&ChassisShooting.PositionPID, &PID_InitParam);
 
-    PID_InitParam.kP = 20;
+    PID_InitParam.kP = 15;
     PID_InitParam.kI = 25;
-    PID_InitParam.kD = 0;
+    PID_InitParam.kD = 0.02;
     PID_InitParam.MaxError = FLOAT_MAX_VAL;
     PID_InitParam.MaxOutput = 16000;
     PID_InitParam.I_Max = 1500;
@@ -92,7 +89,9 @@ void ShootingTask(void const* argument)
 
         Shooting_StateTrans();      // 更新状态
 
-        //使能且无致命错误才进行PID解算
+        Shooting_StateSend();       // 向云台发送错误标志 
+
+        //非失能才进行PID解算
         if (ChassisShooting.State != FEEDER_STATE_DISABLED)
         {
             Motor_UnwrapedAfterGearPositionPID_Calc(&ChassisShooting.Motor, &ChassisShooting.PositionPID, &ChassisShooting.SpeedPID);
@@ -142,9 +141,10 @@ static void Shooting_StateActions(void)
 
                 float target_degree = roundf(ChassisShooting.StuckPosition / per_degree) * per_degree;  
                 
-                if (target_degree <= ChassisShooting.StuckPosition)  
+                // 保证反转
+                if (target_degree >= ChassisShooting.StuckPosition)  
                 { 
-                    target_degree += per_degree;  
+                    target_degree -= per_degree;  
                 }  
                 ChassisShooting.Motor.Position.UnwrapedAfterGear.Set = target_degree;  
             }
@@ -164,8 +164,6 @@ static void Shooting_StateActions(void)
         {
             LEDStateChange(LED_R);  //点亮红灯
             
-            //继续尝试反转 云台摩擦轮停止输出
-            //ChassisShooting.Motor.Position.UnwrapedAfterGear.Set += (ChassisShooting.StuckCounter == 0) ? (2 * 360.f / FEEDING_AMMO_PER_TURN) : (1 * 360.f / FEEDING_AMMO_PER_TURN);
             Shooting_FatalErr();
             break;
         }
@@ -226,7 +224,6 @@ static void Shooting_StateTrans(void)
         }
         case FEEDER_STATE_REVERSING:
         {
-            // 最高优先级：失能指令  
             if (!ChassisShooting.isEnable)  
             {  
                 ChassisShooting.State = FEEDER_STATE_DISABLED;  
@@ -238,15 +235,15 @@ static void Shooting_StateTrans(void)
             // 检查反转是否成功到达目标  
             if (fabsf(Error) < 0.25f * 360.f / FEEDING_AMMO_PER_TURN)  
             {  
-                // 反转成功，立刻进入正转恢复阶段  
-                ChassisShooting.State = FEEDER_STATE_FORWARDING_RECOVERY;  
+                // 反转成功，卡弹解决
+                CLEAR_BIT(ChassisShooting.Errflag, ERR_FEEDER_STUCK);  
+                ChassisShooting.StuckCounter = 0;  
+                ChassisShooting.State = FEEDER_STATE_IDLE;   
             }  
-            // 如果反转超时（例如超过1000ms），则认为彻底卡死  
-            else if (NowTick - ChassisShooting.StateChangeTick > 1000)  
+                // 反转超时，尝试正转
+            else if (NowTick - ChassisShooting.StateChangeTick > STUCK_REVERSING_TIME)  
             {  
-                // 反转失败，进入致命错误  
-                SET_BIT(Daemon.ErrorFlag, ERR_FEEDER_FATAL_FAILURE);  
-                ChassisShooting.State = FEEDER_STATE_FATAL_ERROR;  
+                ChassisShooting.State = FEEDER_STATE_FORWARDING_RECOVERY;
             }  
             break;  
         }
@@ -263,34 +260,53 @@ static void Shooting_StateTrans(void)
             // 检查正转是否成功 
             if (fabsf(Error) < 0.25f * 360.f / FEEDING_AMMO_PER_TURN)  
             {  
-                // 卡弹解决  
-                CLEAR_BIT(Daemon.ErrorFlag, ERR_FEEDER_STUCK);  
+                // 正转成功，卡弹解决  
+                CLEAR_BIT(ChassisShooting.Errflag, ERR_FEEDER_STUCK);  
                 ChassisShooting.StuckCounter = 0;  
                 ChassisShooting.State = FEEDER_STATE_IDLE;  
             }  
-            // 超时 放弃  
-            else if (NowTick - ChassisShooting.StateChangeTick > 1000)  
+                // 正转超时，致命错误
+            else if (NowTick - ChassisShooting.StateChangeTick > STUCK_REVERSING_TIME)  
             {  
-                // 正转失败 进入致命错误  
-                SET_BIT(Daemon.ErrorFlag, ERR_FEEDER_FATAL_FAILURE);  
+                //CLEAR_BIT(Daemon.ErrorFlag, ERR_FEEDER_STUCK);  
+                SET_BIT(ChassisShooting.Errflag, ERR_FEEDER_FATAL_FAILURE);  
                 ChassisShooting.State = FEEDER_STATE_FATAL_ERROR;  
             }  
             break;  
         }
         case FEEDER_STATE_FATAL_ERROR:
         {
-            if (!ChassisShooting.isEnable)  
+            if (ChassisShooting.isEnable)  
             {   
                 ChassisShooting.StuckCounter = 0;  
 
-                CLEAR_BIT(Daemon.ErrorFlag, ERR_FEEDER_STUCK);  
-                CLEAR_BIT(Daemon.ErrorFlag, ERR_FEEDER_FATAL_FAILURE);  
+                CLEAR_BIT(ChassisShooting.Errflag, ERR_FEEDER_STUCK);  
+                CLEAR_BIT(ChassisShooting.Errflag, ERR_FEEDER_FATAL_FAILURE);  
 
-                ChassisShooting.State = FEEDER_STATE_DISABLED;  
+                ChassisShooting.State = FEEDER_STATE_IDLE;  
             }  
         }
         default:
             break;
+    }   
+}
+
+/// @brief 降低错误标志发射频率 防止堵占
+/// @param  
+static void Shooting_StateSend(void)
+{
+    uint32_t NowTick = HAL_GetTick();
+    
+    uint8_t IsStateChanged = (ChassisShooting.Errflag != LastErrFlag);
+    uint8_t Timeout = (NowTick - LastErrBackTick >= 100);  
+
+    // 错误标志变化或者到时后再发送
+    if (IsStateChanged || Timeout)  
+    {  
+        GimbalBoard_SendShootingState();
+
+        LastErrFlag = ChassisShooting.Errflag;  
+        LastErrBackTick = NowTick;  
     }   
 }
 
@@ -300,27 +316,27 @@ void LEDStateChange(LEDState_e LED)
 {
     if (LED == LED_R)
     {
-        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_10, GPIO_PIN_SET);    // 蓝灯灭
-        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_11, GPIO_PIN_SET);    // 绿灯灭
-        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_12, GPIO_PIN_RESET);  // 红灯亮
+        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_10, GPIO_PIN_RESET);    // 蓝灯灭
+        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_11, GPIO_PIN_RESET);    // 绿灯灭
+        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_12, GPIO_PIN_SET);      // 红灯亮
     }
     else if (LED == LED_G)
     {
-        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_12, GPIO_PIN_SET);    // 红灯灭
-        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_10, GPIO_PIN_SET);    // 蓝灯灭
-        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_11, GPIO_PIN_RESET);  // 绿灯亮
+        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_12, GPIO_PIN_RESET);    // 红灯灭
+        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_10, GPIO_PIN_RESET);    // 蓝灯灭
+        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_11, GPIO_PIN_SET);      // 绿灯亮
     }
     else if (LED == LED_B)
     {
-        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_12, GPIO_PIN_SET);    // 红灯灭
-        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_11, GPIO_PIN_SET);    // 绿灯灭
-        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_10, GPIO_PIN_RESET);  // 蓝灯亮
+        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_12, GPIO_PIN_RESET);    // 红灯灭
+        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_11, GPIO_PIN_RESET);    // 绿灯灭
+        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_10, GPIO_PIN_SET);      // 蓝灯亮
     }
     else
     {
-        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_12, GPIO_PIN_SET);    // 红灯灭
-        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_11, GPIO_PIN_SET);    // 绿灯灭
-        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_10, GPIO_PIN_SET);    // 蓝灯灭
+        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_12, GPIO_PIN_RESET);    // 红灯灭
+        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_11, GPIO_PIN_RESET);    // 绿灯灭
+        HAL_GPIO_WritePin(GPIOH, GPIO_PIN_10, GPIO_PIN_RESET);    // 蓝灯灭
     }
 }
 
@@ -338,12 +354,16 @@ void Shooting_CheckStuck(void)
         (fabsf(ChassisShooting.Motor.Current.Real) > 0.8f * ChassisShooting.SpeedPID.MaxOut))
     {
         //点燃卡弹标志
-        SET_BIT(Daemon.ErrorFlag, ERR_FEEDER_STUCK);
+        SET_BIT(ChassisShooting.Errflag, ERR_FEEDER_STUCK);
 
         //更新卡弹计数器
         ChassisShooting.StuckCounter = 1;
+
+        //更新卡弹时间
         ChassisShooting.LastStuckTick = NowTick; 
-        ChassisShooting.PendingShots = 0;   //清空发射队列
+
+        //清空发射队列
+        ChassisShooting.PendingShots = 0;   
 
         //记录卡弹时电机信息
         ChassisShooting.StuckPosition = ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
@@ -359,10 +379,10 @@ void Shooting_Idle()
     float current_degree = ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;   // 当前角度
     float per_degree = 360.f / FEEDING_AMMO_PER_TURN;                               // 每弹角度
     float target_degree = roundf(current_degree / per_degree) * per_degree;         // 最近位置
-
+    
     ChassisShooting.Motor.Position.UnwrapedAfterGear.Set = target_degree;
-    //ChassisShooting.Motor.Current.Set = 0;
-    //Shooting_MotorOutput();
+
+    Shooting_MotorOutput();
 }
 
 void Shooting_FatalErr()
@@ -379,11 +399,12 @@ void Shooting_MotorOutput(void)
 
 void Shooting_Disable(void)
 {
-    float Per_degree = 360.f / FEEDING_AMMO_PER_TURN;
-    ChassisShooting.Motor.Position.UnwrapedAfterGear.Set = ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
-    ChassisShooting.Motor.Position.UnwrapedAfterGear.Set -= fmodf(ChassisShooting.Motor.Position.UnwrapedAfterGear.Real, Per_degree);
+    //float Per_degree = 360.f / FEEDING_AMMO_PER_TURN;
+    //ChassisShooting.Motor.Position.UnwrapedAfterGear.Set = ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
+    //ChassisShooting.Motor.Position.UnwrapedAfterGear.Set -= fmodf(ChassisShooting.Motor.Position.UnwrapedAfterGear.Real, Per_degree);
+    //osDelay(500);
     ChassisShooting.Motor.Current.Set = 0;
-    Shooting_MotorOutput();
+    //Shooting_MotorOutput();
 }
 
 /// @brief 通信接口 接收云台发来的标志
@@ -400,7 +421,7 @@ void ChassisShooting_OnCANReceive(GimbalCommand_e cmd, uint8_t* data)
         ChassisShooting.isEnable = 0;
         break;
     case GIMBAL_CMD_SHOOT_ONE:
-        if (ChassisShooting.PendingShots < 2)
+        if (ChassisShooting.PendingShots < 1)
         {
             ChassisShooting.PendingShots++;
         }

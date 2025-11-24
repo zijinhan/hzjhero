@@ -16,8 +16,8 @@
 Shooting_t Shooting;
 
 // 底盘错误标志位，控制是否允许发射
-uint8_t isFeederReady;
-uint8_t isFatalError = 1;
+static uint8_t isFeederReady;
+static uint8_t isFatalError = 1;
 
 //static int PrevEnableState = RESET;
 
@@ -136,6 +136,7 @@ void ShootingTask(void const *argument)
         }
         Controller.LastShootingOn = Controller.ShootingOn;
 
+        // 如果严重错误可能会考虑增加反转逻辑，帮助退弹
         if (Controller.FrictionOn == SET && isFatalError != 0)
         {
             Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Set = 6000;
@@ -158,20 +159,17 @@ void ShootingTask(void const *argument)
 /// @param  
 void ChassisShootingErrors(void)
 {
-    uint16_t Chassis_err_flag = (uint16_t)(Daemon.ErrorFlag & 0x0000FFFF);
-
-    if (Chassis_err_flag & ERR_FEEDER_FATAL_FAILURE)
+    if (Shooting.Errflag & ERR_FEEDER_FATAL_FAILURE)
     {
         isFeederReady = 0;
         isFatalError = 0;
-        // 应该增加更严格的措施
     }
     else  
     {  
         isFatalError = 1;
 
         // 在没有致命错误的前提下，再检查是否仍有普通卡弹错误  
-        if (Chassis_err_flag & ERR_FEEDER_STUCK)  
+        if (Shooting.Errflag & ERR_FEEDER_STUCK)  
         {  
             isFeederReady = 0;  
         }  

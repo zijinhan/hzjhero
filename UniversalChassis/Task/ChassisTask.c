@@ -77,13 +77,13 @@ void ChassisTask(void const *argument)
     M3508_Init(&Chassis.Wheel[WHEEL_RR].Motor, 4);
 
     // 轮组电机速度环PID
-    PID_InitParam.kP = 13;
+    PID_InitParam.kP = 7;  //10
     PID_InitParam.kI = 0.03;
-    PID_InitParam.kD = 0;
+    PID_InitParam.kD = 0.02; //0
     PID_InitParam.MaxError = CHASSIS_MOTOR_MAX_RPM;
     PID_InitParam.MaxOutput = 14000;
     PID_InitParam.I_Max = 2000;
-    PID_InitParam.DeadBand = 0;
+    PID_InitParam.DeadBand = 10; //0
     PID_InitParam.IntegralBand = CHASSIS_MOTOR_MAX_RPM;
     PID_Init(&Chassis.Wheel[WHEEL_FL].SpeedPID, &PID_InitParam);
     PID_Init(&Chassis.Wheel[WHEEL_FR].SpeedPID, &PID_InitParam);
@@ -98,7 +98,7 @@ void ChassisTask(void const *argument)
     PID_InitParam.CircleResolution = 360;
     PID_InitParam.MaxError = 180;
     PID_InitParam.MaxOutput = 360;
-    PID_InitParam.DeadBand = 1; // 左右各1度的死区
+    PID_InitParam.DeadBand = 3; // 左右各 度的死区 如果更改下面自瞄判断处需要同步更改
     PID_Init(&Chassis.FollowPID, &PID_InitParam);
 
     osDelay(1000);
@@ -112,6 +112,7 @@ void ChassisTask(void const *argument)
         MotorYawPosDegree = Motor_GetPositionDegree(&Gimbal.MotorYaw);
         YawInitPosDegree = YAW_INIT_ENCODER * 360.f / Gimbal.MotorYaw.EncoderResolution;
         ChassisGimbalAngle = AngleDiffF(YawInitPosDegree, MotorYawPosDegree, Gimbal.MotorYaw.EncoderResolution);
+        Chassis.ChassisGimbalAngle = ChassisGimbalAngle;
         //arm_sin_cos_f32(ChassisGimbalAngle, &ChassisGimbalAngleSin, &ChassisGimbalAngleCos);
         ChassisGimbalAngleSin = sinf(DEG2RAD(ChassisGimbalAngle));
         ChassisGimbalAngleCos = cosf(DEG2RAD(ChassisGimbalAngle));
@@ -163,7 +164,7 @@ void ChassisTask(void const *argument)
                 }
             }
             // 自瞄跟随死区
-            Chassis.FollowPID.DeadBand = Gimbal.AimingOn ? 10 : 1;
+            Chassis.FollowPID.DeadBand = Gimbal.AimingOn ? 10 : 3;  //死区要初始化同步更改
 
             Chassis_FollowPID_Calc(&Chassis.FollowPID, MotorYawPosDegree, YawInitPosDegree + Wheel_Set + Chassis.HurtFeedbackAngle);
             CCW_CW = Chassis.FollowPID.Output;

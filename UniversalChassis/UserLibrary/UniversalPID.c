@@ -51,6 +51,7 @@ void PID_Calc(PID_t* pid, float real, float set)
     if (fabsf(pid->Error[0]) < pid->DeadBand)
     {
         pid->Error[1] = 0;
+        //pid->I = 0;
         pid->Output = 0;
         return;
     }
@@ -90,6 +91,7 @@ void PID_AngleCalc(PID_t* pid, float real, float set)
     if (fabsf(pid->Error[0]) < pid->DeadBand)
     {
         pid->Error[1] = 0;
+        //pid->I = 0;
         pid->Output = 0;
         return;
     }

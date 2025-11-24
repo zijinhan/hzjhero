@@ -216,6 +216,19 @@ void GimbalBoard_SendState(void)
     }
 }
 
+// 将底盘火控错误标志上传到云台
+void GimbalBoard_SendShootingState(void)
+{
+    BoardCommCanMail_t *StateMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
+    if (StateMail != NULL)
+    {
+        StateMail->ID = BOARD_COMM_CHASSIS_SHOOTING_CANID;
+        StateMail->DLC = 1;
+        StateMail->Data[0] = ChassisShooting.Errflag;
+        osMailPut(BoardCommTxMailQueue, StateMail);
+    }
+}
+
 void GimbalBoard_SendSpeed(void)
 {
     BoardCommCanMail_t *SpeedMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);

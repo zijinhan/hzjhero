@@ -42,6 +42,19 @@ void ChassisBoard_ReceiveState(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
     }
 }
 
+void ChassisBoard_ReceiveShootingError(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
+{
+    switch (canHeader->StdId)
+    {
+    case BOARD_COMM_CHASSIS_SHOOTING_CANID:
+        Shooting.Errflag = data[0];
+        Chassis.LastOnlineTick = HAL_GetTick();
+        break;
+    default:
+        break;
+    }
+}
+
 void ChassisBoard_ReceiveSpeed(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
 {
     switch (canHeader->StdId)

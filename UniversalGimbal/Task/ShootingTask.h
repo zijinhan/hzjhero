@@ -47,6 +47,8 @@ typedef struct
         int PrevTick;
     } Feeding;
 
+    uint8_t Errflag;
+
 } Shooting_t;
 
 void ShootingTask(void const *argument);

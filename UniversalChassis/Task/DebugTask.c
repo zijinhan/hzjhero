@@ -29,13 +29,22 @@ void DebugTask(void const* argument)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
 
-        DebugData.Value[0] = ChassisShooting.Motor.Position.Set;//FusionINS.Robot.Speed.FB;
+        DebugData.Value[0] = ChassisShooting.Motor.Position.Set;
         DebugData.Value[1] = ChassisShooting.Motor.Position.Real;
-        DebugData.Value[2] = ChassisShooting.Motor.Speed.Set;
-        DebugData.Value[3] = ChassisShooting.Motor.Speed.Real;
-        DebugData.Value[4] = 5.f;
+        DebugData.Value[2] = ChassisShooting.PositionPID.P;
+        DebugData.Value[3] = ChassisShooting.PositionPID.I;
+        DebugData.Value[4] = ChassisShooting.PositionPID.D;
         DebugData.Value[5] = 0;
 
         HAL_UART_Transmit_DMA(&huart1, (uint8_t*)&DebugData, sizeof(DebugData));
+			
+				CDC_Transmit_FS((uint8_t*)&DebugData, sizeof(DebugData));
     }
 }
+
+        //DebugData.Value[0] = Chassis.Wheel[0].Motor.Speed.Set;  //ChassisShooting.Motor.Position.Set;//FusionINS.Robot.Speed.FB;
+        //DebugData.Value[1] = Chassis.Wheel[0].Motor.Speed.Real; //ChassisShooting.Motor.Position.Real;
+        //DebugData.Value[2] = Chassis.Wheel[0].SpeedPID.P;       //ChassisShooting.Motor.Speed.Set;
+        //DebugData.Value[3] = Chassis.Wheel[0].SpeedPID.I;       //ChassisShooting.Motor.Speed.Real;
+        //DebugData.Value[4] = Chassis.Wheel[0].SpeedPID.D;
+        //DebugData.Value[5] = Chassis.ChassisGimbalAngle;
