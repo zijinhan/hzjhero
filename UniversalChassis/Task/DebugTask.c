@@ -29,12 +29,12 @@ void DebugTask(void const* argument)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
 
-        DebugData.Value[0] = ChassisShooting.Motor.Position.Set;
+        DebugData.Value[0] = ChassisShooting.Motor.Position.UnwrapedAfterGear.Set;
         DebugData.Value[1] = ChassisShooting.Motor.Position.Real;
         DebugData.Value[2] = ChassisShooting.PositionPID.P;
         DebugData.Value[3] = ChassisShooting.PositionPID.I;
         DebugData.Value[4] = ChassisShooting.PositionPID.D;
-        DebugData.Value[5] = 0;
+        DebugData.Value[5] = ChassisShooting.PositionPID.Output;
 
         HAL_UART_Transmit_DMA(&huart1, (uint8_t*)&DebugData, sizeof(DebugData));
 			
@@ -48,3 +48,10 @@ void DebugTask(void const* argument)
         //DebugData.Value[3] = Chassis.Wheel[0].SpeedPID.I;       //ChassisShooting.Motor.Speed.Real;
         //DebugData.Value[4] = Chassis.Wheel[0].SpeedPID.D;
         //DebugData.Value[5] = Chassis.ChassisGimbalAngle;
+
+        //DebugData.Value[0] = ChassisShooting.Motor.Speed.Set;
+        //DebugData.Value[1] = ChassisShooting.Motor.Speed.Real;
+        //DebugData.Value[2] = ChassisShooting.SpeedPID.P;
+        //DebugData.Value[3] = ChassisShooting.SpeedPID.I;
+        //DebugData.Value[4] = ChassisShooting.SpeedPID.D;
+        //DebugData.Value[5] = 10.f;

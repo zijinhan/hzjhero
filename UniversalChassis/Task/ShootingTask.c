@@ -27,6 +27,7 @@ static void Feeding_Once(void);             // 执行一次发射
 void LEDStateChange(LEDState_e LED);        // LED切换
 static void Shooting_StateActions(void);    // 执行相应状态行为
 static void Shooting_StateTrans(void);      // 处理状态转移
+static void Shooting_StateSend(void);       // 降低错误标志发射频率，防止堵占
 void Shooting_MotorOutput(void);            // 拨弹盘电机
 
 void ChassisShooting_OnCANReceive(GimbalCommand_e cmd, uint8_t* data);  // 通信接口
@@ -53,13 +54,13 @@ void ShootingTask(void const* argument)
 
     M3508_Init(&ChassisShooting.Motor, 7);
 
-    PID_InitParam.kP = 140;
+    PID_InitParam.kP = 300;
     PID_InitParam.kI = 0;
     PID_InitParam.kD = 0;
     PID_InitParam.MaxError = FLOAT_MAX_VAL;
-    PID_InitParam.MaxOutput = 4000;
+    PID_InitParam.MaxOutput = 10000;
     PID_InitParam.I_Max = 0;
-    PID_InitParam.DeadBand = 2;
+    PID_InitParam.DeadBand = 1;
     PID_InitParam.IntegralBand = FLOAT_MAX_VAL;
     PID_Init(&ChassisShooting.PositionPID, &PID_InitParam);
 
@@ -276,15 +277,17 @@ static void Shooting_StateTrans(void)
         }
         case FEEDER_STATE_FATAL_ERROR:
         {
-            if (ChassisShooting.isEnable)  
-            {   
-                ChassisShooting.StuckCounter = 0;  
+            // 只有手动失能才会改变状态
+            if(!ChassisShooting.isEnable)
+            {
+                ChassisShooting.StuckCounter = 0;
+                ChassisShooting.PendingShots = 0;
 
                 CLEAR_BIT(ChassisShooting.Errflag, ERR_FEEDER_STUCK);  
-                CLEAR_BIT(ChassisShooting.Errflag, ERR_FEEDER_FATAL_FAILURE);  
+                CLEAR_BIT(ChassisShooting.Errflag, ERR_FEEDER_FATAL_FAILURE); 
 
-                ChassisShooting.State = FEEDER_STATE_IDLE;  
-            }  
+                ChassisShooting.State = FEEDER_STATE_DISABLED;
+            }
         }
         default:
             break;
@@ -399,12 +402,8 @@ void Shooting_MotorOutput(void)
 
 void Shooting_Disable(void)
 {
-    //float Per_degree = 360.f / FEEDING_AMMO_PER_TURN;
-    //ChassisShooting.Motor.Position.UnwrapedAfterGear.Set = ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
-    //ChassisShooting.Motor.Position.UnwrapedAfterGear.Set -= fmodf(ChassisShooting.Motor.Position.UnwrapedAfterGear.Real, Per_degree);
-    //osDelay(500);
     ChassisShooting.Motor.Current.Set = 0;
-    //Shooting_MotorOutput();
+
 }
 
 /// @brief 通信接口 接收云台发来的标志

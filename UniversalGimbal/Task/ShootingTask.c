@@ -5,7 +5,7 @@
  * @version     v2.0
  * @date        2025-9-19
  * @details     v1.0：实现了定频射击 卡弹检测
- *              v2.0：使用状态机对状态进行维护 增加致命错误处理 通过daemontask接收底盘错误标志
+ *              v2.0：配合底盘状态机火控 增加致命错误处理 接收底盘错误标志
  */
 
 #include "header.h"
@@ -16,8 +16,8 @@
 Shooting_t Shooting;
 
 // 底盘错误标志位，控制是否允许发射
-static uint8_t isFeederReady;
-static uint8_t isFatalError = 1;
+int isFeederReady;
+int isFatalError = 1;
 
 //static int PrevEnableState = RESET;
 
@@ -26,18 +26,6 @@ void Shooting_FrictionSynchronizedPID_Calc(void);
 void ChassisShootingErrors(void);
 void Shooting_MotorOutput(void);
 void Shooting_Disable(void);
-
-//void Shooting_TryFeedingOnce(void)
-//{
-    // 如果can2负载过大，需要放宽发弹指令的发送间隔
-    //static uint32_t PrevFeedingTick = 0;
-
-    //if (HAL_GetTick() - PrevFeedingTick > FEEDING_PERIOD_TICK)
-    //{
-        //PrevFeedingTick = HAL_GetTick();
-        //ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
-    //}
-//}
 
 void ShootingTask(void const *argument)
 {
