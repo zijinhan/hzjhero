@@ -19,7 +19,7 @@ Shooting_t Shooting;
 int isFeederReady;
 int isFatalError = 1;
 
-//static int PrevEnableState = RESET;
+// static int PrevEnableState = RESET;
 
 void Shooting_FrictionSpeedPID_Calc(int frictionNum);
 void Shooting_FrictionSynchronizedPID_Calc(void);
@@ -95,7 +95,7 @@ void ShootingTask(void const *argument)
             {
                 ChassisBoard_SendShooting(GIMBAL_CMD_ENABLE);
             }
-                
+
             PrevEnableState = Controller.isEnable;
         }
 
@@ -105,19 +105,19 @@ void ShootingTask(void const *argument)
             {
                 if (!Controller.LastShootingOn && isFeederReady)
                     ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
-                    //Shooting_TryFeedingOnce();
+                // Shooting_TryFeedingOnce();
             }
             else if (Vision_ShootingControl())
             {
                 if (Vision.Yaw.isRotate && isFeederReady)
                 {
                     ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
-                    //Shooting_TryFeedingOnce();
+                    // Shooting_TryFeedingOnce();
                 }
                 else
                 {
                     if (!Controller.LastShootingOn && isFeederReady)
-                        //Shooting_TryFeedingOnce();
+                        // Shooting_TryFeedingOnce();
                         ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
                 }
             }
@@ -125,7 +125,7 @@ void ShootingTask(void const *argument)
         Controller.LastShootingOn = Controller.ShootingOn;
 
         // 如果严重错误可能会考虑增加反转逻辑，帮助退弹
-        if (Controller.FrictionOn == SET && isFatalError != 0)
+        if (Controller.FrictionOn == SET && isFatalError != 0 && Controller.isEnable == SET)
         {
             Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Set = 6000;
             Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Set = -6000;
@@ -144,7 +144,7 @@ void ShootingTask(void const *argument)
 }
 
 /// @brief 接收底盘发来的错误标志 调整错误标志位
-/// @param  
+/// @param
 void ChassisShootingErrors(void)
 {
     if (Shooting.Errflag & ERR_FEEDER_FATAL_FAILURE)
@@ -152,20 +152,20 @@ void ChassisShootingErrors(void)
         isFeederReady = 0;
         isFatalError = 0;
     }
-    else  
-    {  
+    else
+    {
         isFatalError = 1;
 
-        // 在没有致命错误的前提下，再检查是否仍有普通卡弹错误  
-        if (Shooting.Errflag & ERR_FEEDER_STUCK)  
-        {  
-            isFeederReady = 0;  
-        }  
-        else  
-        {  
-            isFeederReady = 1;  
-        }  
-    }  
+        // 在没有致命错误的前提下，再检查是否仍有普通卡弹错误
+        if (Shooting.Errflag & ERR_FEEDER_STUCK)
+        {
+            isFeederReady = 0;
+        }
+        else
+        {
+            isFeederReady = 1;
+        }
+    }
 }
 
 void Shooting_FrictionSpeedPID_Calc(int frictionNum)

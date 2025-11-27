@@ -178,57 +178,57 @@
         <Ww>
           <count>4</count>
           <WinNumber>1</WinNumber>
-          <ItemText>Controller</ItemText>
+          <ItemText>Shooting</ItemText>
         </Ww>
         <Ww>
           <count>5</count>
           <WinNumber>1</WinNumber>
-          <ItemText>Shooting</ItemText>
+          <ItemText>Controller,0x0A</ItemText>
         </Ww>
         <Ww>
           <count>6</count>
           <WinNumber>1</WinNumber>
-          <ItemText>Controller</ItemText>
+          <ItemText>LastShootingOn</ItemText>
         </Ww>
         <Ww>
           <count>7</count>
           <WinNumber>1</WinNumber>
-          <ItemText>LastShootingOn</ItemText>
+          <ItemText>Gimbal,0x0A</ItemText>
         </Ww>
         <Ww>
           <count>8</count>
           <WinNumber>1</WinNumber>
-          <ItemText>Gimbal,0x0A</ItemText>
+          <ItemText>Controller</ItemText>
         </Ww>
         <Ww>
           <count>9</count>
           <WinNumber>1</WinNumber>
-          <ItemText>Controller</ItemText>
+          <ItemText>Referee,0x0A</ItemText>
         </Ww>
         <Ww>
           <count>10</count>
           <WinNumber>1</WinNumber>
-          <ItemText>Referee,0x0A</ItemText>
+          <ItemText>tempy</ItemText>
         </Ww>
         <Ww>
           <count>11</count>
           <WinNumber>1</WinNumber>
-          <ItemText>tempy</ItemText>
+          <ItemText>tempp</ItemText>
         </Ww>
         <Ww>
           <count>12</count>
           <WinNumber>1</WinNumber>
-          <ItemText>tempp</ItemText>
+          <ItemText>MagicVal</ItemText>
         </Ww>
         <Ww>
           <count>13</count>
           <WinNumber>1</WinNumber>
-          <ItemText>MagicVal</ItemText>
+          <ItemText>PitchCompensateFactor</ItemText>
         </Ww>
         <Ww>
           <count>14</count>
           <WinNumber>1</WinNumber>
-          <ItemText>PitchCompensateFactor</ItemText>
+          <ItemText>isFeederReady</ItemText>
         </Ww>
         <Ww>
           <count>15</count>
@@ -238,7 +238,7 @@
         <Ww>
           <count>16</count>
           <WinNumber>1</WinNumber>
-          <ItemText>isFeederReady</ItemText>
+          <ItemText>RC_VTM</ItemText>
         </Ww>
       </WatchWindow1>
       <WatchWindow2>
