@@ -16,9 +16,9 @@ struct
     uint32_t Head;
     float Value[6];
     uint32_t Tail;
-} DebugData = { 0 };
+} DebugData = {0};
 
-void DebugTask(void const* argument)
+void DebugTask(void const *argument)
 {
     uint32_t PreviousWakeTime = osKernelSysTick();
 
@@ -28,30 +28,28 @@ void DebugTask(void const* argument)
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
+        DebugData.Value[0] = ChassisShooting.Motor.Position.UnwrapedAfterGear.Set;  // 位置设定值
+        DebugData.Value[1] = ChassisShooting.Motor.Position.UnwrapedAfterGear.Real; // 位置实际值;
+        DebugData.Value[5] = ChassisShooting.Motor.Speed.Set;
+        DebugData.Value[5] = ChassisShooting.Motor.Speed.Real;
+        DebugData.Value[5] = ChassisShooting.Motor.Current.Set;
 
-        DebugData.Value[0] = ChassisShooting.Motor.Position.UnwrapedAfterGear.Set;
-        DebugData.Value[1] = ChassisShooting.Motor.Position.Real;
-        DebugData.Value[2] = ChassisShooting.PositionPID.P;
-        DebugData.Value[3] = ChassisShooting.PositionPID.I;
-        DebugData.Value[4] = ChassisShooting.PositionPID.D;
-        DebugData.Value[5] = ChassisShooting.PositionPID.Output;
+        HAL_UART_Transmit_DMA(&huart1, (uint8_t *)&DebugData, sizeof(DebugData));
 
-        HAL_UART_Transmit_DMA(&huart1, (uint8_t*)&DebugData, sizeof(DebugData));
-			
-				CDC_Transmit_FS((uint8_t*)&DebugData, sizeof(DebugData));
+        CDC_Transmit_FS((uint8_t *)&DebugData, sizeof(DebugData));
     }
 }
 
-        //DebugData.Value[0] = Chassis.Wheel[0].Motor.Speed.Set;  //ChassisShooting.Motor.Position.Set;//FusionINS.Robot.Speed.FB;
-        //DebugData.Value[1] = Chassis.Wheel[0].Motor.Speed.Real; //ChassisShooting.Motor.Position.Real;
-        //DebugData.Value[2] = Chassis.Wheel[0].SpeedPID.P;       //ChassisShooting.Motor.Speed.Set;
-        //DebugData.Value[3] = Chassis.Wheel[0].SpeedPID.I;       //ChassisShooting.Motor.Speed.Real;
-        //DebugData.Value[4] = Chassis.Wheel[0].SpeedPID.D;
-        //DebugData.Value[5] = Chassis.ChassisGimbalAngle;
+// DebugData.Value[0] = Chassis.Wheel[0].Motor.Speed.Set;  //ChassisShooting.Motor.Position.Set;//FusionINS.Robot.Speed.FB;
+// DebugData.Value[1] = Chassis.Wheel[0].Motor.Speed.Real; //ChassisShooting.Motor.Position.Real;
+// DebugData.Value[2] = Chassis.Wheel[0].SpeedPID.P;       //ChassisShooting.Motor.Speed.Set;
+// DebugData.Value[3] = Chassis.Wheel[0].SpeedPID.I;       //ChassisShooting.Motor.Speed.Real;
+// DebugData.Value[4] = Chassis.Wheel[0].SpeedPID.D;
+// DebugData.Value[5] = Chassis.ChassisGimbalAngle;
 
-        //DebugData.Value[0] = ChassisShooting.Motor.Speed.Set;
-        //DebugData.Value[1] = ChassisShooting.Motor.Speed.Real;
-        //DebugData.Value[2] = ChassisShooting.SpeedPID.P;
-        //DebugData.Value[3] = ChassisShooting.SpeedPID.I;
-        //DebugData.Value[4] = ChassisShooting.SpeedPID.D;
-        //DebugData.Value[5] = 10.f;
+// DebugData.Value[0] = ChassisShooting.Motor.Speed.Set;
+// DebugData.Value[1] = ChassisShooting.Motor.Speed.Real;
+// DebugData.Value[2] = ChassisShooting.SpeedPID.P;
+// DebugData.Value[3] = ChassisShooting.SpeedPID.I;
+// DebugData.Value[4] = ChassisShooting.SpeedPID.D;
+// DebugData.Value[5] = 10.f;

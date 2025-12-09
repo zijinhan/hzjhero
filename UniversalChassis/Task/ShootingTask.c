@@ -53,7 +53,7 @@ void ShootingTask(void const *argument)
     PID_InitStruct_t PID_InitParam = {0};
     PID_InitParam.DeltaTime = SHOOTING_TASK_UPDATE_TICK / 1000.f;
 
-    M3508_Init(&ChassisShooting.Motor, 7);
+    M3508P100_Init(&ChassisShooting.Motor, 7);
 
     PID_InitParam.kP = 300;
     PID_InitParam.kI = 0;
@@ -217,7 +217,7 @@ static void Shooting_StateTrans(void)
         else if (ChassisShooting.PendingShots == 0)
         {
             float Error = ChassisShooting.Motor.Position.UnwrapedAfterGear.Set - ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
-            if (fabsf(Error) < 0.25f * 360.f / FEEDING_AMMO_PER_TURN)
+            if (fabsf(Error) < 0.05f * 360.f / FEEDING_AMMO_PER_TURN)
             {
                 ChassisShooting.State = FEEDER_STATE_IDLE;
             }
@@ -235,7 +235,7 @@ static void Shooting_StateTrans(void)
         float Error = ChassisShooting.Motor.Position.UnwrapedAfterGear.Set - ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
 
         // 检查反转是否成功到达目标
-        if (fabsf(Error) < 0.25f * 360.f / FEEDING_AMMO_PER_TURN)
+        if (fabsf(Error) < 0.05f * 360.f / FEEDING_AMMO_PER_TURN)
         {
             // 反转成功，卡弹解决
             CLEAR_BIT(ChassisShooting.Errflag, ERR_FEEDER_STUCK);
@@ -260,7 +260,7 @@ static void Shooting_StateTrans(void)
         float Error = ChassisShooting.Motor.Position.UnwrapedAfterGear.Set - ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
 
         // 检查正转是否成功
-        if (fabsf(Error) < 0.25f * 360.f / FEEDING_AMMO_PER_TURN)
+        if (fabsf(Error) < 0.05f * 360.f / FEEDING_AMMO_PER_TURN)
         {
             // 正转成功，卡弹解决
             CLEAR_BIT(ChassisShooting.Errflag, ERR_FEEDER_STUCK);
