@@ -8,10 +8,18 @@
 #include "stdint.h"
 #include "cmsis_os.h"
 
+#define OMEGA 0
+#define TORQUE 1
+
 typedef struct
 {
-    SuperCap_t* Cap;
-    
+    SuperCap_t *Cap;
+
+    float *param;
+    float consparam;
+
+    RLS_t RLS_PowerModel;
+
 } PowerControl_t;
 
 void PowerControlTask(void const *argument);

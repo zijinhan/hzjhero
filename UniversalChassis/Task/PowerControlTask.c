@@ -19,10 +19,19 @@ void PowerControlTask(void const *argument)
 
     PowerControl.Cap = &SuperCap;
 
+    PowerControl.consparam = 2.78f;
+
+    float initParam[2];
+    initParam[0] = 0.0563292131f;
+    initParam[1] = 3.77035546f;
+    RLS_init(&PowerControl.RLS_PowerModel, 2, 1e-5f, 0.999f, initParam);
+    PowerControl.param = RLS_getParamsVector(&PowerControl.RLS_PowerModel);
+
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, POWER_CONTROL_TASK_UPDATE_TICK);
 
+        // 超级电容通信部分
         PowerControl.Cap->Tx.enableDCDC = 1;
         PowerControl.Cap->Tx.systemRestart = 0;
         PowerControl.Cap->Tx.feedbackRefereePowerLimit = Referee.RobotStatus.ChassisPowerLimit;
@@ -31,5 +40,24 @@ void PowerControlTask(void const *argument)
         memset(PowerControl.Cap->Tx.resv1, 0, sizeof(PowerControl.Cap->Tx.resv1));
 
         // SuperCap_SendMessage();
+
+        // 功率模型参数更新
+
+        float sample[2] = {0};
+        float ChassisIdealPower = 0.f; // 理论上电机的功率，就是扭矩乘以角速度
+
+        for (int i = 0; i < 4; i++)
+        {
+            if (Chassis.Wheel[i].Motor.isOffline == SET)
+                continue;
+            float Omega = RPM2RadsAfterGear(Chassis.Wheel[i].Motor.Speed.Real, &Chassis.Wheel->Motor);
+            float Torque = DjiMotor_Current_Command2Real(&Chassis.Wheel[i].Motor, Chassis.Wheel[i].Motor.Current.Real) * Chassis.Wheel->Motor.TorqueConstant;
+
+            ChassisIdealPower += Omega * Torque;
+            sample[OMEGA] += fabsf(Omega);
+            sample[TORQUE] += powf(Torque, 2.f);
+        }
+
+        RLS_update(&PowerControl.RLS_PowerModel, sample, PowerControl.Cap->Rx.chassisPower - ChassisIdealPower - PowerControl.consparam);
     }
 }

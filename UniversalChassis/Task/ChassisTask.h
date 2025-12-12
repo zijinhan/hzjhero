@@ -11,10 +11,10 @@
 #include "UniversalPID.h"
 #include "DjiMotor.h"
 
-#define WHEEL_FL 0 //Wheel Front Left
-#define WHEEL_FR 1 //Wheel Front Right
-#define WHEEL_RL 2 //Wheel Rear Left
-#define WHEEL_RR 3 //Wheel Rear Right
+#define WHEEL_FL 0 // Wheel Front Left
+#define WHEEL_FR 1 // Wheel Front Right
+#define WHEEL_RL 2 // Wheel Rear Left
+#define WHEEL_RR 3 // Wheel Rear Right
 
 typedef struct
 {
@@ -24,8 +24,9 @@ typedef struct
         GM6020_t YawMotor;
         PID_t SpeedPID;
         uint32_t ForwardDierction;
+        float PowerEsm; // 轮子当前功率，单位W
     } Wheel[4];
-    
+
     struct
     {
         struct
@@ -42,18 +43,18 @@ typedef struct
         {
             int Set;
             int Real;
-        } CCW_CW;   //Counter clockwise  Clockwise
-    } Move; // RPM
+        } CCW_CW; // Counter clockwise  Clockwise
+    } Move;       // RPM
 
     float HurtFeedbackAngle;
 
-    float PowerLimitValue;//功率限制值，单位W
-    PID_t FollowPID;
+    float ChassisEsmPower; // 底盘当前功率，单位W
 
-    float ChassisGimbalAngle; //调试用 角度差
+    float PowerLimitValue; // 功率限制值，单位W
+    PID_t FollowPID;
 } Chassis_t;
 
-void ChassisTask(void const* argument);
+void ChassisTask(void const *argument);
 
 extern Chassis_t Chassis;
 

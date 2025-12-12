@@ -699,6 +699,11 @@
               <FileType>1</FileType>
               <FilePath>..\ExHardware\Misc.c</FilePath>
             </File>
+            <File>
+              <FileName>LKMotor.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\ExHardware\LKMotor.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -838,6 +843,11 @@
               <FileName>UniversalCRC.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\UserLibrary\UniversalCRC.c</FilePath>
+            </File>
+            <File>
+              <FileName>Smc.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\UserLibrary\Smc.c</FilePath>
             </File>
           </Files>
         </Group>

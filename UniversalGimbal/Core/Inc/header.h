@@ -48,6 +48,7 @@
 #include "NUC.h"
 #include "Misc.h"
 #include "Referee.h"
+#include "LKMotor.h"
 
 // 外设
 #include "usart.h"
@@ -65,6 +66,7 @@
 #include "MouseKeyboard.h"
 #include "QuaternionEKF.h"
 #include "FusionKF.h"
+#include "smc.h"
 
 // 任务
 #include "DaemonTask.h"

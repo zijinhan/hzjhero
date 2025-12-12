@@ -8,6 +8,7 @@
  */
 
 #include "header.h"
+#include "smc.h"
 
 #define GIMBAL_TASK_UPDATE_TICK 2
 

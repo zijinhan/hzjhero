@@ -21,6 +21,10 @@ void M3508_Init(M3508_t *motor, int ID)
     motor->Type = MOTOR_TYPE_M3508;
     motor->EncoderResolution = 8192;
     motor->GearRatio = 3591.f / 187.f;
+    motor->TorqueConstant = 0.3;
+
+    motor->RealCurrentRange = 20.0f;
+    motor->CommandCurrentRange = 16384.f;
 
     motor->Current.Set = 0;
     motor->Current.Real = 0;
@@ -73,6 +77,10 @@ void M3508P14_Init(M3508_t *motor, int ID)
     motor->Type = MOTOR_TYPE_M3508;
     motor->EncoderResolution = 8192;
     motor->GearRatio = 14;
+    motor->TorqueConstant = 0.3f / (3591.f / 187.f) * 14.0f;
+
+    motor->RealCurrentRange = 20.0f;
+    motor->CommandCurrentRange = 16384.f;
 
     motor->Current.Set = 0;
     motor->Current.Real = 0;
@@ -99,6 +107,10 @@ void M2006_Init(M2006_t *motor, int ID)
     motor->Type = MOTOR_TYPE_M2006;
     motor->EncoderResolution = 8192;
     motor->GearRatio = 36.f;
+    motor->TorqueConstant = 0.18;
+
+    motor->RealCurrentRange = 10.0f;
+    motor->CommandCurrentRange = 10000.f;
 
     motor->Current.Set = 0;
     motor->Current.Real = 0;
@@ -125,6 +137,10 @@ void GM6020_Init(GM6020_t *motor, int ID)
     motor->Type = MOTOR_TYPE_GM6020;
     motor->EncoderResolution = 8192;
     motor->GearRatio = 1;
+    motor->TorqueConstant = 0.0f;
+
+    motor->RealCurrentRange = 0.f;
+    motor->CommandCurrentRange = 0.f;
 
     motor->Current.Set = 0;
     motor->Current.Real = 0;
@@ -150,13 +166,13 @@ void GM6020_Init(GM6020_t *motor, int ID)
 /// @param range
 /// @param raw
 /// @return real current
-float DjiMotor_Current_Command2Real(int32_t command_range, float Real_range, int32_t raw)
+float DjiMotor_Current_Command2Real(DjiMotor_t *motor, int32_t raw)
 {
-    if (raw > command_range)
-        raw = command_range;
-    else if (raw < -command_range)
-        raw = -command_range;
-    return ((float)raw / (float)command_range) * Real_range;
+    if (motor->Type == MOTOR_TYPE_GM6020)
+        return 0;
+    float command_range = motor->CommandCurrentRange;
+    float Real_range = motor->RealCurrentRange;
+    return Int32ToFloat(raw, command_range, Real_range);
 }
 
 /// @brief 将实际电流值转换为DJI电机的电调电流值
@@ -164,84 +180,49 @@ float DjiMotor_Current_Command2Real(int32_t command_range, float Real_range, int
 /// @param Real_range
 /// @param real
 /// @return int32_t
-int32_t DjiMotor_Current_Real2Command(int32_t command_range, float Real_range, float real)
+int32_t DjiMotor_Current_Real2Command(DjiMotor_t *motor, float real)
 {
-    if (real > Real_range)
-        real = Real_range;
-    else if (real < -Real_range)
-        real = -Real_range;
-    return (real / Real_range) * command_range;
+    if (motor->Type == MOTOR_TYPE_GM6020)
+        return 0;
+    float command_range = motor->CommandCurrentRange;
+    float Real_range = motor->RealCurrentRange;
+    return Float2Int32(real, Real_range, command_range);
 }
 
 /// @brief 电机功率估计
 /// @param motor  电机指针
-/// @param Real_current  电流值,单位:A
+/// @param t  电机输出轴力矩，单位:N·m
 /// @param Omega  角速度，单位:rad/s
 /// @return void
-void DjiMotor_PowerEstimate(Motor_t *motor)
+float DjiMotor_PowerEstimate(Motor_t *motor, float param0, float param1, float param2)
 {
-    DjiMotor_PowerControl_t *DjiMotor_PowerControl = motor->SpecialData;
-    float Real_current = DjiMotor_Current_Command2Real(16384, 20, motor->Current.Real);
-    float Omega = RPM2Rads(motor->Speed.Real);
-    DjiMotor_PowerControl->PowerEstiValue = DjiMotor_PowerControl->PowerEstiPara.Power_K_0 * Real_current * Omega + DjiMotor_PowerControl->PowerEstiPara.Power_K_1 * Real_current + DjiMotor_PowerControl->PowerEstiPara.Power_K_2 * Real_current * Real_current + DjiMotor_PowerControl->PowerEstiPara.Power_A;
+    float PowerEstiValue;
+    float T = DjiMotor_Current_Command2Real(motor, motor->Current.Real) * motor->TorqueConstant; // 计算电机输出轴力矩
+    float Omega = RPM2RadsAfterGear(motor->Speed.Real, motor);
+    PowerEstiValue = T * Omega + param0 * fabsf(Omega) + param1 * T * T + param2; // 功率估计公式
+    return PowerEstiValue;
 }
 
 /// @brief DJI电机功率控制
 /// @param motor
-void DjiMotor_PowerControl_Calc(Motor_t *motor, float PowerLimitFactor)
+/// @param PowerTarget 目标功率
+void DjiMotor_PowerControl_Calc(Motor_t *motor, float PowerTarget, float param0, float param1, float param2)
 {
-    DjiMotor_PowerControl_t *DjiMotor_PowerControl = motor->SpecialData;
-    float RealCurrent, Omega;
-    RealCurrent = DjiMotor_Current_Command2Real(16384, 20, motor->Current.Real);
-    Omega = RPM2Rads(motor->Speed.Real);
+    float A = param1;
+    float B = RPM2RadsAfterGear(motor->Speed.Real, motor);
+    float C = param0 * fabsf(B) + param2 - PowerTarget;
 
-    // 若功率为正则考虑功率控制限制
-    if (DjiMotor_PowerControl->PowerEstiValue > 0.0f)
+    float Discriminant = B * B - 4 * A * C;
+    if (Discriminant <= 0)
+        motor->Current.Set = DjiMotor_Current_Real2Command(motor, -B / 2.f / A / motor->TorqueConstant);
+    else
     {
-        if (PowerLimitFactor >= 1.0f)
-        {
-            DjiMotor_PowerControl->TargetCurrent = RealCurrent; // 无需功率控制，直接输出目标电流
-        }
+        if (motor->Current.Set < 0)
+            motor->Current.Set = DjiMotor_Current_Real2Command(motor, (-B - sqrtf(Discriminant)) / A / 2.f / motor->TorqueConstant);
         else
-        {
-            // 需要功率控制
-
-            // 根据功率估计公式解一元二次方程求电流值
-            float a = DjiMotor_PowerControl->PowerEstiPara.Power_K_2;
-            float b = DjiMotor_PowerControl->PowerEstiPara.Power_K_0 * Omega;
-            float c = DjiMotor_PowerControl->PowerEstiPara.Power_A + DjiMotor_PowerControl->PowerEstiPara.Power_K_1 * Omega * Omega - PowerLimitFactor * DjiMotor_PowerControl->PowerEstiValue;
-            float delta, h;
-            delta = b * b - 4 * a * c;
-            if (delta < 0.0f) // 无解
-            {
-                DjiMotor_PowerControl->TargetCurrent = 0.0f;
-            }
-            else
-            {
-                arm_sqrt_f32(delta, &h);
-                float result_1, result_2;
-                result_1 = (-b + h) / (2.0f * a);
-                result_2 = (-b - h) / (2.0f * a);
-
-                // 两个潜在的可行电流值, 取绝对值最小的那个
-                if ((result_1 > 0.0f && result_2 < 0.0f) || (result_1 < 0.0f && result_2 > 0.0f))
-                {
-                    if ((DjiMotor_PowerControl->TargetCurrent > 0.0f && result_1 > 0.0f) || (DjiMotor_PowerControl->TargetCurrent < 0.0f && result_1 < 0.0f))
-                        DjiMotor_PowerControl->TargetCurrent = result_1;
-                    else
-                        DjiMotor_PowerControl->TargetCurrent = result_2;
-                }
-                else
-                {
-                    if (abs(result_1) < abs(result_2))
-                        DjiMotor_PowerControl->TargetCurrent = result_1;
-                    else
-                        DjiMotor_PowerControl->TargetCurrent = result_2;
-                }
-            }
-        }
+            motor->Current.Set = DjiMotor_Current_Real2Command(motor, (-B + sqrtf(Discriminant)) / A / 2.f / motor->TorqueConstant);
     }
-    motor->Current.Set = DjiMotor_Current_Real2Command(16384, 20, DjiMotor_PowerControl->TargetCurrent); // 转换为电调电流值
+    return;
 }
 
 /// @brief 更新电机数据

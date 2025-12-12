@@ -18,6 +18,8 @@
 #define ERROR_NO_POWER_INPUT 0b00100000
 #define ERROR_CAPACITOR 0b01000000 // 电容不同故障的对应位
 
+#define SUPERCAP_OFFLINE_THRESHOLD 500U // 断连检测阈值(单位：ms)
+
 typedef struct
 {
     struct
@@ -43,6 +45,7 @@ typedef struct
 
 void SuperCap_RxCallback(uint8_t data[8]);
 void SuperCap_SendMessage(void);
+uint8_t SuperCap_Checkconnect(void);
 
 extern SuperCap_t SuperCap;
 

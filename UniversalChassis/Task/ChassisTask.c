@@ -21,8 +21,8 @@ void Chassis_InvMecanumWithMoveConstrain(void);
 void Chassis_MotorOutput(void);
 void Chassis_Disable(void);
 float Chassis_MotorDetect(void);
-void Chassis_PowerLimitControl(void);
-float CurrentLimit = 40000;
+void Chassis_PowerControl(void);
+void Chassis_RealPoewerCalculate(void);
 
 float MotorYawPosDegree;
 float YawInitPosDegree;
@@ -77,13 +77,13 @@ void ChassisTask(void const *argument)
     M3508_Init(&Chassis.Wheel[WHEEL_RR].Motor, 4);
 
     // 轮组电机速度环PID
-    PID_InitParam.kP = 7;  //10
+    PID_InitParam.kP = 7; // 10
     PID_InitParam.kI = 0.03;
-    PID_InitParam.kD = 0.02; //0
+    PID_InitParam.kD = 0.02; // 0
     PID_InitParam.MaxError = CHASSIS_MOTOR_MAX_RPM;
     PID_InitParam.MaxOutput = 14000;
     PID_InitParam.I_Max = 2000;
-    PID_InitParam.DeadBand = 10; //0
+    PID_InitParam.DeadBand = 10; // 0
     PID_InitParam.IntegralBand = CHASSIS_MOTOR_MAX_RPM;
     PID_Init(&Chassis.Wheel[WHEEL_FL].SpeedPID, &PID_InitParam);
     PID_Init(&Chassis.Wheel[WHEEL_FR].SpeedPID, &PID_InitParam);
@@ -112,8 +112,7 @@ void ChassisTask(void const *argument)
         MotorYawPosDegree = Motor_GetPositionDegree(&Gimbal.MotorYaw);
         YawInitPosDegree = YAW_INIT_ENCODER * 360.f / Gimbal.MotorYaw.EncoderResolution;
         ChassisGimbalAngle = AngleDiffF(YawInitPosDegree, MotorYawPosDegree, Gimbal.MotorYaw.EncoderResolution);
-        Chassis.ChassisGimbalAngle = ChassisGimbalAngle;
-        //arm_sin_cos_f32(ChassisGimbalAngle, &ChassisGimbalAngleSin, &ChassisGimbalAngleCos);
+        // arm_sin_cos_f32(ChassisGimbalAngle, &ChassisGimbalAngleSin, &ChassisGimbalAngleCos);
         ChassisGimbalAngleSin = sinf(DEG2RAD(ChassisGimbalAngle));
         ChassisGimbalAngleCos = cosf(DEG2RAD(ChassisGimbalAngle));
         // 麦伦正运动学 该数据将提供给惯导
@@ -164,7 +163,7 @@ void ChassisTask(void const *argument)
                 }
             }
             // 自瞄跟随死区
-            Chassis.FollowPID.DeadBand = Gimbal.AimingOn ? 10 : 3;  //死区要初始化同步更改
+            Chassis.FollowPID.DeadBand = Gimbal.AimingOn ? 10 : 3; // 死区要初始化同步更改
 
             Chassis_FollowPID_Calc(&Chassis.FollowPID, MotorYawPosDegree, YawInitPosDegree + Wheel_Set + Chassis.HurtFeedbackAngle);
             CCW_CW = Chassis.FollowPID.Output;
@@ -196,12 +195,12 @@ void ChassisTask(void const *argument)
         // if (PowerControl.Cap->OutputVoltage.Real > 22)
         //     CurrentLimit += 3000 * (CHASSIS_TASK_UPDATE_TICK / 1000.f);
 
-//        if (PowerControl.Cap->Rx.capEnergy < 255 * 0.3f) // 超级电容电量低于30%时降低底盘功率
-//            CurrentLimit -= 3000 * (CHASSIS_TASK_UPDATE_TICK / 1000.f);
-//        else
-//            CurrentLimit += 1500 * (CHASSIS_TASK_UPDATE_TICK / 1000.f);
-//        CurrentLimit = ConstrainF(CurrentLimit, 40000, 8000);
-//        Chassis_PowerLimitControl();
+        //        if (PowerControl.Cap->Rx.capEnergy < 255 * 0.3f) // 超级电容电量低于30%时降低底盘功率
+        //            CurrentLimit -= 3000 * (CHASSIS_TASK_UPDATE_TICK / 1000.f);
+        //        else
+        //            CurrentLimit += 1500 * (CHASSIS_TASK_UPDATE_TICK / 1000.f);
+        //        CurrentLimit = ConstrainF(CurrentLimit, 40000, 8000);
+        //        Chassis_PowerLimitControl();
 
         // Chassis.Wheel[WHEEL_FL].Motor.Current.Set = 0;麦轮脱机检测调试
         Chassis_MotorOutput();
@@ -298,6 +297,27 @@ void Chassis_MotorOutput(void)
     DjiMotor_CanID_0x200_Output();
 }
 
+float Chassis_WheelPowerLimitFactor_Calc(float AvailablePower, float ConsumePower)
+{
+    float factor = 1.0f;
+    if (ConsumePower > AvailablePower)
+        factor = AvailablePower / ConsumePower;
+    return factor;
+}
+
+void Chassis_RealPoewerCalculate(void)
+{
+    float TotalPower = 0.0f;
+    for (int i = 0; i < 4; i++)
+    {
+        if (Chassis.Wheel[i].Motor.isOffline)
+            continue;
+        Chassis.Wheel[i].PowerEsm = DjiMotor_PowerEstimate(&Chassis.Wheel[i].Motor, PowerControl.param[0], PowerControl.param[1], PowerControl.consparam / 4.f);
+        TotalPower += Chassis.Wheel[i].PowerEsm;
+    }
+    Chassis.ChassisEsmPower = TotalPower;
+}
+
 void Chassis_Disable(void)
 {
     Chassis.Wheel[WHEEL_FL].Motor.Current.Set = 0;
@@ -312,32 +332,108 @@ void Chassis_Disable(void)
     PID_Clear(&Chassis.Wheel[WHEEL_RR].SpeedPID);
     PID_Clear(&Chassis.FollowPID);
 }
-void Chassis_PowerLimitControl(void)
-{
-    float TotalCurrent = abs(Chassis.Wheel[WHEEL_FL].Motor.Current.Set) +
-                         abs(Chassis.Wheel[WHEEL_FR].Motor.Current.Set) +
-                         abs(Chassis.Wheel[WHEEL_RL].Motor.Current.Set) +
-                         abs(Chassis.Wheel[WHEEL_RR].Motor.Current.Set);
 
-    if (TotalCurrent > CurrentLimit)
+float Max_Power_Caculate(void)
+{
+    uint16_t powerBuff = 0;   // 能量值
+    uint16_t fullBuffSet = 0; // 能量上限目标
+    uint16_t baseBuffSet = 0; // 能量下限目标
+    float Min_MaxPower = 0;   // 能量上限的最小值
+    float baseMaxPower = 0;
+    float fullMaxPower = 0;
+    float Base_Error = 0;
+    float Full_Error = 0;
+
+    // 如果超级电容在线且能量没有耗尽，则用超级电容的剩余能量
+    if (SuperCap_Checkconnect() && SuperCap.Rx.capEnergy != 0)
     {
-        float CurrentZoomFactor = CurrentLimit / (float)TotalCurrent;
-        for (int i = 0; i < 4; i++)
-        {
-            Chassis.Wheel[i].Motor.Current.Set *= CurrentZoomFactor;
-        }
+        powerBuff = SuperCap.Rx.capEnergy;
+        fullBuffSet = 220;
+        baseBuffSet = 80;
+    }
+    else // 如果超级电容断线，则用裁判系统的剩余能量
+    {
+        powerBuff = Referee.PowerHeatData.BufferEnergy;
+        fullBuffSet = 50;
+        baseBuffSet = 30;
     }
 
-    // Chassis.Wheel[WHEEL_FL].Motor.Current.Set = ConstrainF(Chassis.Wheel[WHEEL_FL].Motor.Current.Set, Current_Limit, -Current_Limit);
-    // Chassis.Wheel[WHEEL_FR].Motor.Current.Set = ConstrainF(Chassis.Wheel[WHEEL_FR].Motor.Current.Set, Current_Limit, -Current_Limit);
-    // Chassis.Wheel[WHEEL_RL].Motor.Current.Set = ConstrainF(Chassis.Wheel[WHEEL_RL].Motor.Current.Set, Current_Limit, -Current_Limit);
-    // Chassis.Wheel[WHEEL_RR].Motor.Current.Set = ConstrainF(Chassis.Wheel[WHEEL_RR].Motor.Current.Set, Current_Limit, -Current_Limit);
+    Min_MaxPower = Referee.RobotStatus.ChassisPowerLimit * 0.8f;
+
+    // kp*(sprtf(Es)-sprtf(Ef))，计算能量偏差
+    Base_Error = (sqrtf(baseBuffSet) - sqrtf(powerBuff)) * 50.0f;
+    Full_Error = (sqrtf(fullBuffSet) - sqrtf(powerBuff)) * 50.0f;
+
+    baseMaxPower = fmaxf(Referee.RobotStatus.ChassisPowerLimit - Base_Error, Min_MaxPower); // 计算功率上限
+    fullMaxPower = fmaxf(Referee.RobotStatus.ChassisPowerLimit - Full_Error, Min_MaxPower);
+
+    // 钳位用户设置的功率
+    return ConstrainF(Chassis.PowerLimitValue, fullMaxPower, baseMaxPower);
+}
+void Chassis_PowerControl(void)
+{
+    float totalError = 0;
+    float powerLimit = Max_Power_Caculate();
+
+    if (Chassis.ChassisEsmPower < powerLimit)
+        return;
+
+    // 计算整体的轮速误差
+    for (int i = 0; i < 4; i++)
+    {
+        if (Chassis.Wheel[i].Motor.isOffline)
+            continue;
+        totalError += fabs(Chassis.Wheel[i].SpeedPID.Error[0]);
+    }
+
+    float K;
+    if (totalError < 15.f)
+    {
+        K = 0;
+        totalError = 1; // 防止为0除错
+    }
+    else if (totalError < 20.f)
+        K = (totalError - 15.f) / 5.f;
+    else
+        K = 1;
+
+    // 依照误差对每个轮子进行功率分配
+    for (int i = 0; i < 4; i++)
+    {
+        if (Chassis.Wheel[i].PowerEsm < 0 || Chassis.Wheel[i].Motor.isOffline)
+            continue;
+
+        float TargetPower = (K * fabs(Chassis.Wheel[i].SpeedPID.Error[0]) / totalError +
+                             (1 - K) * Chassis.Wheel[i].PowerEsm / Chassis.ChassisEsmPower) *
+                            powerLimit;
+
+        DjiMotor_PowerControl_Calc(&Chassis.Wheel[i].Motor,
+                                   TargetPower,
+                                   PowerControl.param[0],
+                                   PowerControl.param[1],
+                                   PowerControl.consparam / 4.f);
+        Chassis.Wheel[i].Motor.Current.Set = ConstrainF(Chassis.Wheel[i].Motor.Current.Set, Chassis.Wheel[i].SpeedPID.MaxOut, -Chassis.Wheel[i].SpeedPID.MaxOut);
+    }
 }
 
-float Chassis_WheelPowerLimitFactor_Calc(float AvailablePower, float ConsumePower)
-{
-    float factor = 1.0f;
-    if (ConsumePower > AvailablePower)
-        factor = AvailablePower / ConsumePower;
-    return factor;
-}
+//void Chassis_PowerLimitControl(void)
+//{
+//    float TotalCurrent = abs(Chassis.Wheel[WHEEL_FL].Motor.Current.Set) +
+//                         abs(Chassis.Wheel[WHEEL_FR].Motor.Current.Set) +
+//                         abs(Chassis.Wheel[WHEEL_RL].Motor.Current.Set) +
+//                         abs(Chassis.Wheel[WHEEL_RR].Motor.Current.Set);
+
+//    if (TotalCurrent > CurrentLimit)
+//    {
+//        float CurrentZoomFactor = CurrentLimit / (float)TotalCurrent;
+//        for (int i = 0; i < 4; i++)
+//        {
+//            Chassis.Wheel[i].Motor.Current.Set *= CurrentZoomFactor;
+//        }
+//    }
+
+//    // Chassis.Wheel[WHEEL_FL].Motor.Current.Set = ConstrainF(Chassis.Wheel[WHEEL_FL].Motor.Current.Set, Current_Limit, -Current_Limit);
+//    // Chassis.Wheel[WHEEL_FR].Motor.Current.Set = ConstrainF(Chassis.Wheel[WHEEL_FR].Motor.Current.Set, Current_Limit, -Current_Limit);
+//    // Chassis.Wheel[WHEEL_RL].Motor.Current.Set = ConstrainF(Chassis.Wheel[WHEEL_RL].Motor.Current.Set, Current_Limit, -Current_Limit);
+//    // Chassis.Wheel[WHEEL_RR].Motor.Current.Set = ConstrainF(Chassis.Wheel[WHEEL_RR].Motor.Current.Set, Current_Limit, -Current_Limit);
+//}

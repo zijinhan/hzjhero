@@ -28,5 +28,42 @@ void SuperCap_SendMessage(void)
   TxMessage.DLC = 8;
   TxMessage.StdId = 0x61;
 
-  HAL_CAN_AddTxMessage(&hcan1, &TxMessage, (uint8_t*)&SuperCap.Tx, &TxFifoUsed);
+  HAL_CAN_AddTxMessage(&hcan1, &TxMessage, (uint8_t *)&SuperCap.Tx, &TxFifoUsed);
+}
+
+uint8_t SuperCap_Checkconnect(void)
+{
+  static uint8_t connect_flag = 1U; // 断连状态标志（静态变量，保持状态）
+  uint32_t current_tick = HAL_GetTick();
+  uint32_t tick_diff = 0U;
+
+  // 计算当前时间与最后一次通信时间的差值（处理32位计数器溢出）
+  if (current_tick >= SuperCap.LastOnlineTick)
+  {
+    // 未溢出：直接相减
+    tick_diff = current_tick - SuperCap.LastOnlineTick;
+  }
+  else
+  {
+    // 溢出后
+    tick_diff = (UINT32_MAX - SuperCap.LastOnlineTick) + current_tick + 1U;
+  }
+
+  // 判定逻辑：超过阈值则触发断连故障
+  if (tick_diff > SUPERCAP_OFFLINE_THRESHOLD)
+  {
+    if (connect_flag == 1U) // 首次触发断连，避免重复执行
+    {
+      connect_flag = 0U; // 标记为断连状态
+    }
+  }
+  else // 通信正常，清除断连故障
+  {
+    if (connect_flag == 0U) // 首次恢复连接，避免重复执行
+    {
+      connect_flag = 1U; // 标记为正常状态
+    }
+  }
+
+  return connect_flag; // 返回当前断连状态
 }

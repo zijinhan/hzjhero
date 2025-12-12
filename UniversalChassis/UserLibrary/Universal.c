@@ -11,12 +11,14 @@
 
 int Constrain(int val, int max, int min)
 {
-    return val > max ? max : val < min ? min : val;
+    return val > max ? max : val < min ? min
+                                       : val;
 }
 
 float ConstrainF(float val, float max, float min)
 {
-    return val > max ? max : val < min ? min : val;
+    return val > max ? max : val < min ? min
+                                       : val;
 }
 
 /// @brief 相位卷绕
@@ -72,13 +74,13 @@ float AngleDiffF(float a, float b, float max)
 /// @brief 生成汉宁窗
 /// @param out  输出
 /// @param n    长度
-void HanningWindow_Init(float* out, int n)
+void HanningWindow_Init(float *out, int n)
 {
     for (int i = 0; i < n; i++)
         out[i] = 0.5f - 0.5f * arm_cos_f32(2 * PI * i / (n - 1));
 }
 
-void AngleUnwrap_Init(AngleUnwrap_t* angleUnwrap, float value, float circle)
+void AngleUnwrap_Init(AngleUnwrap_t *angleUnwrap, float value, float circle)
 {
     angleUnwrap->Value = value;
     angleUnwrap->Unwraped = value;
@@ -86,13 +88,13 @@ void AngleUnwrap_Init(AngleUnwrap_t* angleUnwrap, float value, float circle)
     angleUnwrap->Circle = circle;
 }
 
-float AngleUnwrap_Update(AngleUnwrap_t* angleUnwrap, float value)
+float AngleUnwrap_Update(AngleUnwrap_t *angleUnwrap, float value)
 {
     angleUnwrap->Value = value;
     float DeltaAngle = angleUnwrap->Value - angleUnwrap->PrevVal;
     angleUnwrap->PrevVal = value;
 
-    //过零点时计算劣弧
+    // 过零点时计算劣弧
     float HalfCircle = angleUnwrap->Circle / 2;
     if (DeltaAngle > HalfCircle)
         DeltaAngle -= angleUnwrap->Circle;
@@ -105,13 +107,47 @@ float AngleUnwrap_Update(AngleUnwrap_t* angleUnwrap, float value)
 }
 /// @brief 将RPM转换为弧度每秒
 /// @param rpm RPM
-/// @return rads 弧度每秒 
+/// @return rads 弧度每秒
 float RPM2Rads(float rpm)
 {
     return rpm * 2 * PI / 60;
 }
 
-void Ramp(int16_t input, int16_t* rev, int16_t step)
+/// @brief 将RPM转换为弧度每秒同时过减速箱
+/// @param rpm RPM
+/// @return rads 弧度每秒
+float RPM2RadsAfterGear(float rpm, Motor_t *motor)
+{
+    return rpm * 2 * PI / 60 / motor->GearRatio;
+}
+
+/// @brief 浮点数转换成整数
+/// @param val 浮点数
+/// @param val 浮点数范围
+/// @param val 正数范围
+int32_t Float2Int32(float val, float float_range, int32_t int_range)
+{
+    if (val > float_range)
+        val = float_range;
+    else if (val < -float_range)
+        val = -float_range;
+    return (int32_t)(val / float_range * int_range);
+}
+
+/// @brief 整数转换成浮点数
+/// @param val 整数数
+/// @param val 整数范围
+/// @param val 浮点数范围
+float Int32ToFloat(int32_t val, int32_t int_range, float float_range)
+{
+    if (val > int_range)
+        val = int_range;
+    else if (val < -int_range)
+        val = -int_range;
+    return ((float)val / (float)int_range) * float_range;
+}
+
+void Ramp(int16_t input, int16_t *rev, int16_t step)
 {
     if (input - *rev > 0)
     {
@@ -129,7 +165,7 @@ void Ramp(int16_t input, int16_t* rev, int16_t step)
     }
 }
 
-void RampF(float input, float* rev, float step)
+void RampF(float input, float *rev, float step)
 {
     if (input - *rev > 0)
     {

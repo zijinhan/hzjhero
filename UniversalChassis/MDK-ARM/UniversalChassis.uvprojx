@@ -795,6 +795,11 @@
               <FileType>1</FileType>
               <FilePath>..\UserLibrary\UniversalPID.c</FilePath>
             </File>
+            <File>
+              <FileName>RLS.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\UserLibrary\RLS.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

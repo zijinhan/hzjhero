@@ -40,5 +40,6 @@ void GimbalTask(void const *argument);
 
 extern Gimbal_t Gimbal;
 extern LPF_1stOrderIIR_t PitchSpeedSet;
+extern SMC_Controller_t pitch_smc;
 
 #endif

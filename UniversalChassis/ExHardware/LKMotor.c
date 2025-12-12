@@ -9,7 +9,7 @@
  *
  */
 
-#include "header.h"
+#include "LKMotor.h"
 
 typedef struct
 {
@@ -50,7 +50,7 @@ void MF7015_Init(LKMotor_t *motor, int ID)
 
    motor->LastOnlineTick = 0;
 
-   if (ID < LKMotor_LIST_MAX_LENGTH)
+   if (LKMotor_ListCounter < LKMotor_LIST_MAX_LENGTH)
    {
       LKMotor_List[LKMotor_ListCounter].parent = motor;
       LKMotor_List[LKMotor_ListCounter].RxID = 0x180 + ID;
@@ -61,21 +61,6 @@ void MF7015_Init(LKMotor_t *motor, int ID)
       motor->SpecialData = &LKMotor_List[LKMotor_ListCounter];
       LKMotor_ListCounter++;
    }
-}
-
-void LKMotor_Update(LKMotor_t *motor, uint8_t data[8])
-{
-   if (data[0] != 0x9C)
-      return;
-   motor->Temperature = data[1];
-   if (((LKMotor_Special_t *)(motor->SpecialData))->isMSSerie)
-      ((LKMotor_Special_t *)(motor->SpecialData))->PowerReal = data[3] << 8 | data[2];
-   else
-      motor->Current.Real = data[3] << 8 | data[2];
-   motor->Speed.Real = data[5] << 8 | data[4];
-   motor->Position.Real = data[7] << 8 | data[6];
-
-   motor->LastOnlineTick = HAL_GetTick();
 }
 
 /// @brief 由于LKMotor的ID需要手动设置 不具有一致性 因此调用此函数来查找有无对应ID的DM4310 再进一步进行更新
@@ -91,6 +76,22 @@ void LKMotor_TryUpdate(int ID, uint8_t data[8])
          return;
       }
    }
+}
+
+void LKMotor_Update(LKMotor_t *motor, uint8_t data[8])
+{
+   if ((data[0] == 0xA1 && ((LKMotor_Special_t *)(motor->SpecialData))->isMSSerie) ||
+       (data[0] == 0xA0 && !((LKMotor_Special_t *)(motor->SpecialData))->isMSSerie))
+      return;
+   motor->Temperature = (int8_t)data[1];
+   if (((LKMotor_Special_t *)(motor->SpecialData))->isMSSerie)
+      ((LKMotor_Special_t *)(motor->SpecialData))->PowerReal = (int16_t)(data[3] << 8 | data[2]);
+   else
+      motor->Current.Real = (int16_t)(data[3] << 8 | data[2]);
+   motor->Speed.Real = (int16_t)(data[5] << 8 | data[4]);
+   motor->Position.Real = (int16_t)(data[7] << 8 | data[6]);
+
+   motor->LastOnlineTick = HAL_GetTick();
 }
 
 void LKMotor_Output(LKMotor_t *motor)
@@ -120,7 +121,7 @@ void LKMotor_Output(LKMotor_t *motor)
 
 void LKMotor_Enable(LKMotor_t *motor)
 {
-   LKMotor_Special_t *  LKMotor_Special = motor->SpecialData;
+   LKMotor_Special_t *LKMotor_Special = motor->SpecialData;
 
    CAN_TxHeaderTypeDef TxMessage = {0};
    uint8_t Data[] = {0x88, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
@@ -136,7 +137,7 @@ void LKMotor_Enable(LKMotor_t *motor)
 
 void LKMotor_Disable(LKMotor_t *motor)
 {
-   LKMotor_Special_t *  LKMotor_Special = motor->SpecialData;
+   LKMotor_Special_t *LKMotor_Special = motor->SpecialData;
 
    CAN_TxHeaderTypeDef TxMessage = {0};
    uint8_t Data[] = {0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};

@@ -53,6 +53,7 @@
 #include "MouseKeyboard.h"
 #include "QuaternionEKF.h"
 #include "FusionINS.h"
+#include "RLS.h"
 
 // 任务
 #include "DaemonTask.h"
