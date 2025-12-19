@@ -9,7 +9,7 @@
 
 #include "header.h"
 
-#define DEBUG_TASK_UPDATE_TICK 10
+#define DEBUG_TASK_UPDATE_TICK 2
 
 struct
 {
@@ -35,7 +35,18 @@ void DebugTask(void const *argument)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
 
-        // DebugData.Value[0] = Gimbal.Pitch.PositionPID.Error[0];
+        DebugData.Value[0] = Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Real;
+        DebugData.Value[1] = Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Real;
+        DebugData.Value[2] = 0;  
+        DebugData.Value[3] = 0;
+        DebugData.Value[4] = 0;
+        DebugData.Value[5] = 0;
+
+        HAL_UART_Transmit_DMA(&huart1, (uint8_t *)&DebugData, sizeof(DebugData));
+
+        CDC_Transmit_FS((uint8_t*)&DebugData, sizeof(DebugData));
+    }
+    // DebugData.Value[0] = Gimbal.Pitch.PositionPID.Error[0];
         // DebugData.Value[1] = Gimbal.Pitch.PositionPID.Output;
         // DebugData.Value[2] = Gimbal.Pitch.SpeedPID.Output;
         // DebugData.Value[3] = Vision_ShootingControl();
@@ -47,16 +58,6 @@ void DebugTask(void const *argument)
         // DebugData.Value[2] = Gimbal.Yaw.SpeedPID.Output;  //速度设定值
         // DebugData.Value[3] = Inertial.Gyro[AZ];     //速度实际值
 
-        DebugData.Value[2] = 1;                 // 速度设定值
-        DebugData.Value[3] = Inertial.Gyro[AZ]; // 速度实际值
-
-        DebugData.Value[4] = 0;
-        DebugData.Value[5] = 0;
-
-        HAL_UART_Transmit_DMA(&huart1, (uint8_t *)&DebugData, sizeof(DebugData));
-
-        // CDC_Transmit_FS((uint8_t*)&DebugData, sizeof(DebugData));
-    }
 #elif DEBUG_MODE == DEBUG_MODE_FFT
     while (1)
     {

@@ -14,7 +14,7 @@
 struct
 {
     uint32_t Head;
-    float Value[6];
+    float Value[12];
     uint32_t Tail;
 } DebugData = {0};
 
@@ -28,11 +28,19 @@ void DebugTask(void const *argument)
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
-        DebugData.Value[0] = ChassisShooting.Motor.Position.UnwrapedAfterGear.Set;  // 位置设定值
-        DebugData.Value[1] = ChassisShooting.Motor.Position.UnwrapedAfterGear.Real; // 位置实际值;
-        DebugData.Value[5] = ChassisShooting.Motor.Speed.Set;
-        DebugData.Value[5] = ChassisShooting.Motor.Speed.Real;
-        DebugData.Value[5] = ChassisShooting.Motor.Current.Set;
+        DebugData.Value[0] = ChassisShooting.PositionPID.Error[0];
+        DebugData.Value[1] = ChassisShooting.PositionPID.P;
+        DebugData.Value[2] = ChassisShooting.Motor.Position.UnwrapedAfterGear.Set;
+        DebugData.Value[3] = ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
+        DebugData.Value[4] = ChassisShooting.Motor.Current.Real;
+
+        DebugData.Value[5] = ChassisShooting.SpeedPID.Error[0];
+        DebugData.Value[6] = ChassisShooting.Motor.Speed.Set;
+        DebugData.Value[7] = ChassisShooting.Motor.Speed.Real;
+        DebugData.Value[8] = ChassisShooting.SpeedPID.P;
+        DebugData.Value[9] = ChassisShooting.SpeedPID.I;
+        DebugData.Value[10] = ChassisShooting.SpeedPID.D;
+        DebugData.Value[11] = ChassisShooting.SpeedPID.Output;
 
         HAL_UART_Transmit_DMA(&huart1, (uint8_t *)&DebugData, sizeof(DebugData));
 

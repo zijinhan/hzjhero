@@ -83,6 +83,7 @@ void GimbalTask(void const *argument)
             continue;
         }
 
+
         Gimbal_YawPID_Calc();
         Gimbal_PitchPID_CalcWithConstrain();
 
@@ -95,6 +96,8 @@ void GimbalTask(void const *argument)
 /// @param
 void Gimbal_YawPID_Calc(void)
 {
+    //float yawdegree = Motor_GetPositionDegree(&Gimbal.Yaw);
+    //PID_AngleCalc(&Gimbal.Yaw.PositionPID, yawdegree, Controller.View.Yaw);
     PID_AngleCalc(&Gimbal.Yaw.PositionPID, Inertial.Yaw, Controller.View.Yaw);
     float SpeedSet = Gimbal.Yaw.PositionPID.Output;
     if (Controller.AimingOn && Vision.isDetected)
@@ -111,6 +114,8 @@ void Gimbal_PitchPID_CalcWithConstrain(void)
 
     // 下列定义永远对应上抬增大的结果
     // 与目标的差
+    //float yawdegree = Motor_GetPositionDegree(&Gimbal.Pitch.Motor) - PITCH_INIT_DEGREE;
+    //float ErrAngle = AngleDiffF(Controller.View.Pitch, yawdegree, Gimbal.Pitch.PositionPID.CircleResolution);
     float ErrAngle = AngleDiffF(Controller.View.Pitch, Inertial.Pitch, Gimbal.Pitch.PositionPID.CircleResolution);
     // 与限幅的差
     int TopDeltaEnc, BottomDeltaEnc;
@@ -131,8 +136,10 @@ void Gimbal_PitchPID_CalcWithConstrain(void)
     else if (ErrAngle < BottomDeltaAngle)
         Controller.View.Pitch = Controller.View.Pitch - ErrAngle + BottomDeltaAngle;
     PID_AngleCalc(&Gimbal.Pitch.PositionPID, Inertial.Pitch, Controller.View.Pitch);
+    //PID_AngleCalc(&Gimbal.Pitch.PositionPID, yawdegree, Controller.View.Pitch);
 
     PID_Calc(&Gimbal.Pitch.SpeedPID, Inertial.Gyro[AX], Gimbal.Pitch.PositionPID.Output);
+    //PID_Calc(&Gimbal.Pitch.SpeedPID, Gimbal.Pitch.Motor.Speed.Real, Gimbal.Pitch.PositionPID.Output);
 
     // Gimbal.Pitch.SpeedPID.Output = 0;
     //  重力补偿
@@ -142,7 +149,7 @@ void Gimbal_PitchPID_CalcWithConstrain(void)
     else
         Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output;
 
-    // Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output;
+    //Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output;
 }
 
 void Gimbal_Disable(void)

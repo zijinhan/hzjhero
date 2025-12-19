@@ -11,10 +11,12 @@
 #include "DjiMotor.h"
 #include "UniversalPID.h"
 
-#define SHOOTING_FRI_L 0
-#define SHOOTING_FRI_R 1
+#define CALIBRATING_SPEED        1000.f
+#define CALIBRATING_CURRENT      2000
+#define CALIBRATING_TIMEOUT      5000
+#define CALIBRATING_OFFSET_ANGLE 5.f
 
-#define STUCK_REVERSING_TIME    2000    //允许的卡弹反转时间
+#define STUCK_REVERSING_TIME     2000    //允许的卡弹反转时间
 
 /**
  * @brief 从云台板接收的命令
@@ -34,11 +36,12 @@ typedef enum
 typedef enum
 {
     FEEDER_STATE_DISABLED               = 0,    // 0. 禁用状态
-    FEEDER_STATE_IDLE                   = 1,    // 1. 空闲状态
-    FEEDER_STATE_RUNNING                = 2,    // 2. 运行状态
-    FEEDER_STATE_REVERSING              = 3,    // 3. 反转状态（处理卡弹）
-    FEEDER_STATE_FORWARDING_RECOVERY    = 4,    // 4. 尝试正转
-    FEEDER_STATE_FATAL_ERROR            = 5,    // 5. 致命错误
+    FEEDER_STATE_CALIBRATING            = 1,    // 1. 校准状态
+    FEEDER_STATE_IDLE                   = 2,    // 2. 空闲状态
+    FEEDER_STATE_RUNNING                = 3,    // 3. 运行状态
+    FEEDER_STATE_REVERSING              = 4,    // 4. 反转状态（处理卡弹）
+    FEEDER_STATE_FORWARDING_RECOVERY    = 5,    // 5. 尝试正转
+    FEEDER_STATE_FATAL_ERROR            = 6,    // 6. 致命错误
 } ChassishootState_e;
 
 /// @brief LED状态

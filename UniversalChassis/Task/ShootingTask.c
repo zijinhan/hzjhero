@@ -13,15 +13,18 @@
 
 #define SHOOTING_TASK_UPDATE_TICK 2
 #define FEEDING_PERIOD_TICK (1000 * 1 / SHOOTING_FREQ)
+#define FEEDING_COMPENSATE_ANGLE   5.f
 
 volatile ChassisShooting_t ChassisShooting;
 
 static uint32_t LastErrBackTick = 0;
 static uint8_t LastErrFlag = 0xFF;
+static float FeederZeroOffset = 0.0f;
 
 static void Shooting_CheckStuck(void);   // 卡弹检测
-void Shooting_Idle();                    // 执行空闲
 void Shooting_Disable(void);             // 执行失能，带自动复位
+static void Shooting_Calibrating(void);  // 零点反转校准
+void Shooting_Idle();                    // 执行空闲
 void Shooting_FatalErr();                // 直接断电，不进行任何操作
 static void Feeding_Once(void);          // 执行一次发射
 void LEDStateChange(LEDState_e LED);     // LED切换
@@ -34,14 +37,14 @@ void ChassisShooting_OnCANReceive(GimbalCommand_e cmd, uint8_t *data); // 通信
 
 /// @brief 执行一次发射
 /// @param
-int extra = 0;
+float extra = 0;
 static void Feeding_Once(void)
 {
     if (ChassisShooting.StuckCounter > 0)
     {
         ChassisShooting.StuckCounter--;
     }
-    ChassisShooting.Motor.Position.UnwrapedAfterGear.Set -= (360.f / FEEDING_AMMO_PER_TURN) + extra;
+    ChassisShooting.Motor.Position.UnwrapedAfterGear.Set -= (360.f / FEEDING_AMMO_PER_TURN + FEEDING_COMPENSATE_ANGLE);
     ChassisShooting.LastFeedingTick = HAL_GetTick();
     ChassisShooting.PendingShots--;
 }
@@ -55,29 +58,30 @@ void ShootingTask(void const *argument)
 
     M3508P100_Init(&ChassisShooting.Motor, 7);
 
-    PID_InitParam.kP = 300;
+    PID_InitParam.kP = 300; //300
     PID_InitParam.kI = 0;
     PID_InitParam.kD = 0;
     PID_InitParam.MaxError = FLOAT_MAX_VAL;
-    PID_InitParam.MaxOutput = 10000;
+    PID_InitParam.MaxOutput = 10000;    //10000
     PID_InitParam.I_Max = 0;
-    PID_InitParam.DeadBand = 1;
+    PID_InitParam.DeadBand = 0;
     PID_InitParam.IntegralBand = FLOAT_MAX_VAL;
     PID_Init(&ChassisShooting.PositionPID, &PID_InitParam);
 
-    PID_InitParam.kP = 15;
-    PID_InitParam.kI = 25;
-    PID_InitParam.kD = 0.02;
+    PID_InitParam.kP = 7;   //7
+    PID_InitParam.kI = 32;  //32
+    PID_InitParam.kD = 0.05;    //0.05
     PID_InitParam.MaxError = FLOAT_MAX_VAL;
-    PID_InitParam.MaxOutput = 16000;
-    PID_InitParam.I_Max = 1500;
+    PID_InitParam.MaxOutput = 14000;    //14000
+    PID_InitParam.I_Max = 10000;        //10000
     PID_InitParam.DeadBand = 0;
-    PID_InitParam.IntegralBand = 2000;
+    PID_InitParam.IntegralBand = 8000;  //8000
     PID_Init(&ChassisShooting.SpeedPID, &PID_InitParam);
 
     // 状态初始化
     ChassisShooting.State = FEEDER_STATE_IDLE;
     ChassisShooting.isEnable = 0;
+    FeederZeroOffset = 0.0f;
 
     osDelay(500);
 
@@ -94,7 +98,13 @@ void ShootingTask(void const *argument)
         Shooting_StateSend(); // 向云台发送错误标志
 
         // 非失能才进行PID解算
-        if (ChassisShooting.State != FEEDER_STATE_DISABLED)
+        if (ChassisShooting.State == FEEDER_STATE_CALIBRATING)
+        {
+            ChassisShooting.Motor.Speed.Set = CALIBRATING_SPEED;
+            PID_Calc(&ChassisShooting.SpeedPID, ChassisShooting.Motor.Speed.Real, ChassisShooting.Motor.Speed.Set);
+            ChassisShooting.Motor.Current.Set = ChassisShooting.SpeedPID.Output;
+        }
+        else if (ChassisShooting.State != FEEDER_STATE_DISABLED)
         {
             Motor_UnwrapedAfterGearPositionPID_Calc(&ChassisShooting.Motor, &ChassisShooting.PositionPID, &ChassisShooting.SpeedPID);
         }
@@ -112,6 +122,11 @@ static void Shooting_StateActions(void)
     case FEEDER_STATE_DISABLED:
     {
         Shooting_Disable();
+        break;
+    }
+    case FEEDER_STATE_CALIBRATING:
+    {
+        LEDStateChange(LED_B);
         break;
     }
     case FEEDER_STATE_IDLE:
@@ -192,7 +207,30 @@ static void Shooting_StateTrans(void)
     {
         if (ChassisShooting.isEnable)
         {
+            ChassisShooting.State = FEEDER_STATE_CALIBRATING;
+        }
+        break;
+    }
+    case FEEDER_STATE_CALIBRATING:
+    {
+        if (!ChassisShooting.isEnable)
+        {
+            ChassisShooting.State = FEEDER_STATE_DISABLED;
+            break;
+        }
+        
+        if (NowTick - ChassisShooting.StateChangeTick < 200)
+        {
+            break;
+        }
+        
+        Shooting_Calibrating();
+
+        if (NowTick - ChassisShooting.StateChangeTick > CALIBRATING_TIMEOUT)
+        {
+            FeederZeroOffset = ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
             ChassisShooting.State = FEEDER_STATE_IDLE;
+            Shooting_Idle();
         }
         break;
     }
@@ -377,12 +415,12 @@ void Shooting_CheckStuck(void)
         ChassisShooting.State = FEEDER_STATE_REVERSING;
     }
 }
-int offset;
+
 void Shooting_Idle()
 {
-    float current_degree = ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;    // 当前角度
-    float per_degree = 360.f / FEEDING_AMMO_PER_TURN;                                // 每弹角度
-    float target_degree = roundf(current_degree / per_degree) * per_degree + offset; // 最近位置
+    float current_degree = ChassisShooting.Motor.Position.UnwrapedAfterGear.Real - FeederZeroOffset;    // 当前角度
+    float per_degree = 360.f / FEEDING_AMMO_PER_TURN;                                                   // 每弹角度
+    float target_degree = roundf(current_degree / per_degree) * per_degree + FeederZeroOffset + FEEDING_COMPENSATE_ANGLE;          // 最近位置
 
     ChassisShooting.Motor.Position.UnwrapedAfterGear.Set = target_degree;
 
@@ -396,7 +434,6 @@ void Shooting_FatalErr()
 
 void Shooting_MotorOutput(void)
 {
-
     DjiMotor_CanID_0x1FF_Output();
     // DjiMotor_CanID_0x200_Output();
 }
@@ -404,6 +441,17 @@ void Shooting_MotorOutput(void)
 void Shooting_Disable(void)
 {
     ChassisShooting.Motor.Current.Set = 0;
+}
+
+static void Shooting_Calibrating(void)
+{
+    if (fabsf(ChassisShooting.Motor.Current.Real) > CALIBRATING_CURRENT)
+    {
+        float current_degree = ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
+        FeederZeroOffset = current_degree - CALIBRATING_OFFSET_ANGLE;
+        ChassisShooting.State = FEEDER_STATE_IDLE;
+        Shooting_Idle();
+    }
 }
 
 /// @brief 通信接口 接收云台发来的标志

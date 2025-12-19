@@ -50,7 +50,7 @@ void M3508P100_Init(M3508_t *motor, int ID)
 {
     motor->Type = MOTOR_TYPE_M3508;
     motor->EncoderResolution = 8192;
-    motor->GearRatio = 100.f;
+    motor->GearRatio = 99.53f;
 
     motor->Current.Set = 0;
     motor->Current.Real = 0;
