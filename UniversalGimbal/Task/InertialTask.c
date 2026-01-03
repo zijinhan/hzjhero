@@ -161,7 +161,7 @@ void InertialTask(void const *argument)
         LPF_1stOrderIIR_Init(&Inertial.dGyroLPF[i], INERTIAL_TASK_UPDATE_TICK / 1000.f, 50);
     }
 
-    IMU_QuaternionEKF_Init(10, 0.001f, 1000000, 0.9996, 0);
+    IMU_QuaternionEKF_Init(10, 0.3f, 1000000, 0.9996, 0);
 
     while (1)
     {

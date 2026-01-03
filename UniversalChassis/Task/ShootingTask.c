@@ -13,7 +13,7 @@
 
 #define SHOOTING_TASK_UPDATE_TICK 2
 #define FEEDING_PERIOD_TICK (1000 * 1 / SHOOTING_FREQ)
-#define FEEDING_COMPENSATE_ANGLE   5.f
+#define FEEDING_COMPENSATE_ANGLE   0
 
 volatile ChassisShooting_t ChassisShooting;
 
@@ -58,24 +58,24 @@ void ShootingTask(void const *argument)
 
     M3508P100_Init(&ChassisShooting.Motor, 7);
 
-    PID_InitParam.kP = 300; //300
+    PID_InitParam.kP = 120; //300
     PID_InitParam.kI = 0;
     PID_InitParam.kD = 0;
     PID_InitParam.MaxError = FLOAT_MAX_VAL;
-    PID_InitParam.MaxOutput = 10000;    //10000
+    PID_InitParam.MaxOutput = 4000;    //10000
     PID_InitParam.I_Max = 0;
     PID_InitParam.DeadBand = 0;
     PID_InitParam.IntegralBand = FLOAT_MAX_VAL;
     PID_Init(&ChassisShooting.PositionPID, &PID_InitParam);
 
-    PID_InitParam.kP = 7;   //7
-    PID_InitParam.kI = 32;  //32
-    PID_InitParam.kD = 0.05;    //0.05
+    PID_InitParam.kP = 20;   //7
+    PID_InitParam.kI = 25;  //32
+    PID_InitParam.kD = 0;    //0.05
     PID_InitParam.MaxError = FLOAT_MAX_VAL;
-    PID_InitParam.MaxOutput = 14000;    //14000
-    PID_InitParam.I_Max = 10000;        //10000
+    PID_InitParam.MaxOutput = 16000;    //14000
+    PID_InitParam.I_Max = 1500;        //10000
     PID_InitParam.DeadBand = 0;
-    PID_InitParam.IntegralBand = 8000;  //8000
+    PID_InitParam.IntegralBand = 2000;  //8000
     PID_Init(&ChassisShooting.SpeedPID, &PID_InitParam);
 
     // 状态初始化

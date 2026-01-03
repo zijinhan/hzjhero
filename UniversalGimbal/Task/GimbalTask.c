@@ -1,8 +1,9 @@
 /**
  * @attention   采用UTF-8字符集编码
  * @brief       云台任务 改进俯仰限幅
- * @authors     北工大PIP战队 樊郡捷
- * @version     v1.1
+ *              新增开启摩擦轮后 位置环由编码器控制 解决共振漂移问题
+ * @authors     北工大PIP战队 樊郡捷 李岢锦
+ * @version     v1.2
  * @date        2025-02-18
  * @details     云台控制器的更新任务
  */
@@ -45,7 +46,7 @@ void GimbalTask(void const *argument)
     PID_InitParam.kD = 0;
     PID_InitParam.MaxError = 36;
     PID_InitParam.MaxOutput = 30000;
-    PID_InitParam.I_Max = 8000;
+    PID_InitParam.I_Max = 4000;
     PID_InitParam.DeadBand = 0;
     PID_InitParam.IntegralBand = FLOAT_MAX_VAL;
     PID_Init(&Gimbal.Yaw.SpeedPID, &PID_InitParam);
@@ -109,14 +110,41 @@ void Gimbal_YawPID_Calc(void)
 /// @param
 void Gimbal_PitchPID_CalcWithConstrain(void)
 {
+    // 软限位
     const int PitchTopEnc = PITCH_MAX_ENCODER;
     const int PitchBottomEnc = PITCH_MIN_ENCODER; // 云台上抬对应编码器数值增大
 
+    const float ImuAngle = Inertial.Pitch;  //IMU角度
+    float EncoderAngleRaw = Motor_GetPositionDegree(&Gimbal.Pitch.Motor);   //编码器角度
+    float EncoderAngle = EncoderAngleRaw;   //方向修正
+
+    //开启摩擦轮 且 未切换到编码器模式
+    if (Controller.FrictionOn && !Gimbal.Pitch.UseEncoderFeedback)
+    {
+        Gimbal.Pitch.EncoderOffset = ImuAngle - EncoderAngle;
+        Gimbal.Pitch.UseEncoderFeedback = 1;
+    }
+    else if (!Controller.FrictionOn && Gimbal.Pitch.UseEncoderFeedback) // 未开启摩擦轮 且 处于编码器模式
+    {
+        Gimbal.Pitch.UseEncoderFeedback = 0;
+    }
+
+    float PitchFeedback;
+    
+    if (Gimbal.Pitch.UseEncoderFeedback)    //编码器模式
+    {
+        PitchFeedback = EncoderAngle + Gimbal.Pitch.EncoderOffset;
+    }
+    else    //IMU模式
+    {
+        PitchFeedback = ImuAngle;
+    }
+    
     // 下列定义永远对应上抬增大的结果
     // 与目标的差
     //float yawdegree = Motor_GetPositionDegree(&Gimbal.Pitch.Motor) - PITCH_INIT_DEGREE;
     //float ErrAngle = AngleDiffF(Controller.View.Pitch, yawdegree, Gimbal.Pitch.PositionPID.CircleResolution);
-    float ErrAngle = AngleDiffF(Controller.View.Pitch, Inertial.Pitch, Gimbal.Pitch.PositionPID.CircleResolution);
+    float ErrAngle = AngleDiffF(Controller.View.Pitch, PitchFeedback, Gimbal.Pitch.PositionPID.CircleResolution);
     // 与限幅的差
     int TopDeltaEnc, BottomDeltaEnc;
     if (AngleDiffF(PitchTopEnc, PitchBottomEnc, Gimbal.Pitch.Motor.EncoderResolution) > 0) // 云台上抬对应编码器数值增大
@@ -135,7 +163,7 @@ void Gimbal_PitchPID_CalcWithConstrain(void)
         Controller.View.Pitch = Controller.View.Pitch - ErrAngle + TopDeltaAngle;
     else if (ErrAngle < BottomDeltaAngle)
         Controller.View.Pitch = Controller.View.Pitch - ErrAngle + BottomDeltaAngle;
-    PID_AngleCalc(&Gimbal.Pitch.PositionPID, Inertial.Pitch, Controller.View.Pitch);
+    PID_AngleCalc(&Gimbal.Pitch.PositionPID, PitchFeedback, Controller.View.Pitch);
     //PID_AngleCalc(&Gimbal.Pitch.PositionPID, yawdegree, Controller.View.Pitch);
 
     PID_Calc(&Gimbal.Pitch.SpeedPID, Inertial.Gyro[AX], Gimbal.Pitch.PositionPID.Output);

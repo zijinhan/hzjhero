@@ -28,7 +28,7 @@ void NUC_Init(void)
     NUC.ErrorCount = 0;
     NUC.LastOnlineTick = 0;
 
-    HAL_UART_Receive_DMA(&huart1, NucRxBuf, NUC_PACKAGE_LENGTH);
+    //HAL_UART_Receive_DMA(&huart1, NucRxBuf, NUC_PACKAGE_LENGTH);
 }
 
 void NUC_SendConfig(void)
@@ -41,7 +41,7 @@ void NUC_SendConfig(void)
     NucTxBuf[6] = Referee.RobotStatus.RobotId < 100 ? 0x53 : 0xE9;                                       // 53为瞄准蓝色，E9瞄准红色
     NucTxBuf[7] = Controller.AimingOn ? 0xE9 : 0x53;
 
-    HAL_UART_Transmit_IT(&huart1, NucTxBuf, 8);
+    //HAL_UART_Transmit_IT(&huart1, NucTxBuf, 8);
     CDC_Transmit_FS(NucTxBuf, 8);
 }
 
@@ -101,9 +101,9 @@ void NUC_RxCallback(int isFromUart)
         {
             if (isFromUart)
             {
-                HAL_UART_DMAStop(&huart1);
-                HAL_UART_Receive(&huart1, NucRxBuf, FrameHeaderOffset, 1);
-                HAL_UART_Receive_DMA(&huart1, NucRxBuf, NUC_PACKAGE_LENGTH);
+                //HAL_UART_DMAStop(&huart1);
+                //HAL_UART_Receive(&huart1, NucRxBuf, FrameHeaderOffset, 1);
+                //HAL_UART_Receive_DMA(&huart1, NucRxBuf, NUC_PACKAGE_LENGTH);
             }
             return;
         }

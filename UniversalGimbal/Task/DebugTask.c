@@ -23,6 +23,7 @@ float Vision_YawPathPreview(void);
 float Vision_YawSpinAiming(void);
 float Vision_YawSpinAimingFunction(float phase);
 float Vision_YawSpinTargetPhase(void);
+
 void DebugTask(void const *argument)
 {
     uint32_t PreviousWakeTime = osKernelSysTick();
@@ -30,15 +31,14 @@ void DebugTask(void const *argument)
     DebugData.Head = 0x55AA55AA;
     DebugData.Tail = 0xAA55AA55;
 
-#if DEBUG_MODE == DEBUG_MODE_NORMAL
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
 
-        DebugData.Value[0] = Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Real;
-        DebugData.Value[1] = Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Real;
-        DebugData.Value[2] = 0;  
-        DebugData.Value[3] = 0;
+        DebugData.Value[0] = Inertial.Accel[2];
+        DebugData.Value[1] = Inertial.Pitch;
+        DebugData.Value[2] = Inertial.Gyro[1];  
+        DebugData.Value[3] = Inertial.IMU->Temperature;
         DebugData.Value[4] = 0;
         DebugData.Value[5] = 0;
 
@@ -58,27 +58,4 @@ void DebugTask(void const *argument)
         // DebugData.Value[2] = Gimbal.Yaw.SpeedPID.Output;  //速度设定值
         // DebugData.Value[3] = Inertial.Gyro[AZ];     //速度实际值
 
-#elif DEBUG_MODE == DEBUG_MODE_FFT
-    while (1)
-    {
-        // osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
-        osThreadSuspend(osThreadGetId());
-
-        struct
-        {
-            uint32_t Head;
-            float Value[48];
-            uint32_t Tail;
-        } DebugDataFFT;
-
-        DebugDataFFT.Head = 0x12345678;
-        DebugDataFFT.Tail = 0x87654321;
-
-        for (int i = 0; i < 48; i++)
-            DebugDataFFT.Value[i] = Vision.Yaw.FreqMag[i];
-        HAL_UART_Transmit_DMA(&huart6, (uint8_t *)&DebugDataFFT, sizeof(DebugDataFFT));
-
-        // CDC_Transmit_FS((uint8_t*)&DebugData, sizeof(DebugData));
-    }
-#endif
 }
