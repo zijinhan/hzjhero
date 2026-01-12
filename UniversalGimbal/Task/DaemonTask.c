@@ -37,9 +37,6 @@ void DaemonTask(void const *argument)
     Daemon.ErrorFlag = 0;
     Daemon.CpuUsage = 0;
 
-    // USB初始化
-    MX_USB_DEVICE_Init();
-
     // 开激光
     Misc_Laser_Off();
 

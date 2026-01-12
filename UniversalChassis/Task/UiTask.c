@@ -95,7 +95,7 @@ void UiTask(void const* argument)
             ui_Main_LowFreq_IndicatorSpin->color = Controller.isSpinMode ? UI_COLOR_GREEN : (Controller.isHurtFeedbackOn ? UI_COLOR_ORANGE : UI_COLOR_PURPLISH_RED);
 
 
-            ui_Main_LowFreq_AimingCenter->color = Gimbal.isNucOnline ? (Gimbal.AimingInvRotateEnable ? UI_COLOR_GREEN : UI_COLOR_CYAN) : UI_COLOR_YELLOW;
+            ui_Main_LowFreq_AimingCenter->color = Gimbal.isNucOnline ? UI_COLOR_GREEN : UI_COLOR_YELLOW;
 
             switch (Gimbal.VisionTargetID + (Referee.RobotStatus.RobotId < 100 ? 100 : 0))
             {

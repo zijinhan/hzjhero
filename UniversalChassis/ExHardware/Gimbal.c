@@ -145,7 +145,7 @@ void GimbalBoard_ReceiveState(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
         Gimbal.FrictionOn = (data[0] & (1 << 0)) ? SET : RESET;
         Gimbal.ShootingOn = (data[0] & (1 << 1)) ? SET : RESET;
         Gimbal.AimingOn = (data[0] & (1 << 2)) ? SET : RESET;
-        Gimbal.AimingInvRotateEnable = (data[0] & (1 << 3)) ? SET : RESET;
+        //Gimbal.AimingInvRotateEnable = (data[0] & (1 << 3)) ? SET : RESET;
         Gimbal.isNucOnline = (data[0] & (1 << 4) ? SET : RESET);
         Gimbal.isBoxOn = (data[0] & (1 << 5) ? SET : RESET);
         Gimbal.isBossMode = (data[0] & (1 << 6) ? SET : RESET);

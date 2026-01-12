@@ -20,7 +20,9 @@ void Controller_Pad_DBUS(void);
 void Controller_Pad_VTM(void);
 void Controller_MouseKeyboard(void);
 Key_t tempAimon;
+Key_t isComputerMode;
 
+void ChangeControllerComputerDataSource(void);
 void ControllerTask(void const *argument)
 {
     uint32_t PreviousWakeTime = osKernelSysTick();
@@ -37,7 +39,7 @@ void ControllerTask(void const *argument)
     Controller.LastShootingOn = RESET;
     Controller.AimingOn = RESET;
     Controller.VisionMode = VISION_MODE_ARMOR;
-    Controller.AimingInvRotateEnable = SET;
+    //Controller.AimingInvRotateEnable = SET;
     Controller.isBossMode = RESET;
     Controller.Move.FB.Set = 0;
     Controller.Move.LR.Set = 0;
@@ -47,11 +49,14 @@ void ControllerTask(void const *argument)
     Controller.View.Yaw = 0;
     Controller.View.YawVisionOffset = 0;
     Controller.View.PitchVisionOffset = 0;
+    Controller.ComputerDataSource = RC_COMPUTERDATA_FROM_VTM;
     Controller.View.YawVisionOffset_LittlePowerRune = 0.969999552;
     Controller.View.PitchVisionOffset_LittlePowerRune = 1.51999843 - 0.00499986345;
 
     Key_Init(&Controller.PadS1.Up, 0);
     Key_Init(&Controller.PadS1.Down, 0);
+    Key_Init(&tempAimon, 10);
+    Key_Init(&isComputerMode, 10);
 
     while (1)
     {
@@ -78,6 +83,7 @@ void ControllerTask(void const *argument)
                 break;
             case RC_DBUS_S2_DISABLE_CTRL: // 下
             default:
+                isComputerMode.Value = 0;
                 Controller.Move.FB.Set = 0;
                 Controller.Move.LR.Set = 0;
                 Controller.View.Pitch = 0;
@@ -101,6 +107,7 @@ void ControllerTask(void const *argument)
                 break;
             case RC_VTM_Switch_DISABLE_CTRL: // 右
             default:
+                isComputerMode.Value = 0;
                 Controller.Move.FB.Set = 0;
                 Controller.Move.LR.Set = 0;
                 Controller.View.Pitch = 0;
@@ -112,11 +119,16 @@ void ControllerTask(void const *argument)
                 break;
             }
         }
+
+        if (Key_Update(&isComputerMode) == KEY_LONG_PRESS)
+            ChangeControllerComputerDataSource();
     }
 }
 
 void Controller_Pad_DBUS(void)
 {
+    isComputerMode.Value = 0;
+
     Controller.Move.FB.Set = (RC_DBUS.Pad.CH1 - 1024) / 660.f * CHASSIS_SPEED; // m/s
     Controller.Move.LR.Set = -(RC_DBUS.Pad.CH0 - 1024) / 660.f * CHASSIS_SPEED;
 
@@ -145,6 +157,8 @@ void Controller_Pad_DBUS(void)
 
 void Controller_Pad_VTM(void)
 {
+    isComputerMode.Value = 0;
+
     Controller.Move.FB.Set = (RC_VTM.Pad.CH1 - 1024) / 660.f * CHASSIS_SPEED; // m/s
     Controller.Move.LR.Set = -(RC_VTM.Pad.CH0 - 1024) / 660.f * CHASSIS_SPEED;
 
@@ -172,6 +186,8 @@ void Controller_Pad_VTM(void)
 }
 void Controller_MouseKeyboard(void)
 {
+    isComputerMode.Value = 1;
+    
     if (Key_Update(&Mouse.R) == KEY_PRESSED)
     {
         if (!Controller.AimingOn)
@@ -186,16 +202,43 @@ void Controller_MouseKeyboard(void)
         Controller.AimingOn = RESET;
     }
 
-    if (!Controller.AimingOn || !Vision.isDetected)
+    //鼠标链路，现在的上位机的链路逻辑是，如果没开启自瞄或者没有识别到目标，就在ControlTask里做云台控制，否则在VisionTask里控制云台
+    if (Controller.ComputerDataSource == RC_COMPUTERDATA_FROM_VTM)
     {
-        Controller.View.Yaw += -Mouse.X * YAW_SENSITY_MOUSE;
-        Controller.View.Pitch += -Mouse.Y * PITCH_SENSITY_MOUSE;
+        if (!Controller.AimingOn || Vision.NUC->VisonResult == NO_DETECTED)
+        {
+            Controller.View.Yaw += -Mouse.X * YAW_SENSITY_MOUSE;
+            Controller.View.Pitch += -Mouse.Y * PITCH_SENSITY_MOUSE;
+        }
+        else
+        // else if (Key_Update(&Keyboard.Q) == KEY_PRESSED && Vision.isDetected)
+        {
+            Controller.View.YawVisionOffset += -Mouse.X * YAW_SENSITY_MOUSE * 0.1f;
+            Controller.View.PitchVisionOffset += -Mouse.Y * PITCH_SENSITY_MOUSE * 0.1f;
+        }
     }
-    else
-    // else if (Key_Update(&Keyboard.Q) == KEY_PRESSED && Vision.isDetected)
+    else if (Controller.ComputerDataSource == RC_COMPUTERDATA_FROM_PC)
     {
-        Controller.View.YawVisionOffset += -Mouse.X * YAW_SENSITY_MOUSE * 0.1f;
-        Controller.View.PitchVisionOffset += -Mouse.Y * PITCH_SENSITY_MOUSE * 0.1f;
+        if (!Controller.AimingOn || Vision.NUC->VisonResult == NO_DETECTED)
+        {
+            if (Controller.AimingOn && NUC.Pitch_ControlMode == ANGLE_CONTROL)
+            {
+                Controller.View.Pitch = Vision.NUC->PitchDataRecieve;
+            }
+            if (Controller.AimingOn && NUC.Yaw_ControlMode == ANGLE_CONTROL)
+            {
+                Controller.View.Yaw = Vision.NUC->YawDataRecieve;
+            }
+
+            if (Controller.AimingOn && NUC.Pitch_ControlMode == ANGLE_INCRESEMENT_CONTROL)
+            {
+                Controller.View.Pitch = Vision.NUC->PitchDataRecieve + Inertial.Pitch;
+            }
+            if (Controller.AimingOn && NUC.Yaw_ControlMode == ANGLE_INCRESEMENT_CONTROL)
+            {
+                Controller.View.Yaw = Vision.NUC->YawDataRecieve + Inertial.Yaw;
+            }
+        }
     }
 
     float MoveFB = 0, MoveLR = 0;
@@ -251,7 +294,14 @@ void Controller_MouseKeyboard(void)
 
     if (Key_Update(&Keyboard.E) == KEY_LONG_PRESS)
         HAL_NVIC_SystemReset();
+}
 
-    if (Key_Update(&Keyboard.X) == KEY_LONG_PRESS)
-        Controller.AimingInvRotateEnable = !Controller.AimingInvRotateEnable;
+void ChangeControllerComputerDataSource(void)
+{
+    Controller.ComputerDataSource == RC_COMPUTERDATA_FROM_PC
+        ? (Controller.ComputerDataSource = RC_COMPUTERDATA_FROM_VTM)
+        : (Controller.ComputerDataSource = RC_COMPUTERDATA_FROM_PC);
+
+    RC_VTM.EnableKeyBoardCtrl = (Controller.ComputerDataSource == RC_COMPUTERDATA_FROM_VTM) ? 1 : 0;
+    NUC.EnableKeyBoardCtrl = (Controller.ComputerDataSource == RC_COMPUTERDATA_FROM_PC) ? 1 : 0;
 }

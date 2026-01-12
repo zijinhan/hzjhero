@@ -1,10 +1,10 @@
 /**
  * @attention   采用UTF-8字符集编码
- * @brief       牟昱东视觉控制链路 接收函数
- * @authors     北工大PIP战队 樊郡捷
- * @version     v1.0
- * @date        2024-10-14
- * @details
+ * @brief       NUC数据收发
+ * @authors     北工大PIP战队 刘诗厚
+ * @version     v2.0
+ * @date        2025-12-26
+ * @details     键位的提取上做了修改，上位机把所有的键位发送出来了,留出调试空间？而且上位机把鼠标的控制和云台自瞄耦合在一起了，所以下位机还需要做特化处理
  */
 
 #include "header.h"
@@ -34,7 +34,7 @@ void RC_Vision_RxCallback(void)
     RC_Vision.Mouse.R = RC_Vision_RxBuf[7];                             // Mouse Right Is Press
     RC_Vision.Key.Raw = RC_Vision_RxBuf[8] | (RC_Vision_RxBuf[9] << 8); // KeyBoard value
 
-    if (NowTick - RC_VTM.LastOnlineTick > 100)
+    if (RC_Vision.EnableKeyBoardCtrl)
     {
         Mouse.X = (int)(RC_Vision.Mouse.X * 0.5f);
         Mouse.Y = (int)(RC_Vision.Mouse.Y * 0.5f);

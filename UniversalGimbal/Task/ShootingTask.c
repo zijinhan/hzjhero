@@ -101,26 +101,17 @@ void ShootingTask(void const *argument)
 
         if (Controller.ShootingOn && Controller.FrictionOn)
         {
-            if (!Controller.AimingOn || !Vision.isDetected)
+            if (!Controller.AimingOn || !Vision.NUC->VisonResult == DETECTED_AND_LOCKED)
             {
                 if (!Controller.LastShootingOn && isFeederReady)
                     ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
-                // Shooting_TryFeedingOnce();
             }
-            else if (Vision_ShootingControl())
+            else if (Vision.NUC->VisonResult == DETECTED_AND_LOCKED || Controller.isBossMode)
             {
-                if (Vision.Yaw.isRotate && isFeederReady)
-                {
+                if (!Controller.LastShootingOn && isFeederReady)
                     ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
-                    // Shooting_TryFeedingOnce();
-                }
-                else
-                {
-                    if (!Controller.LastShootingOn && isFeederReady)
-                        // Shooting_TryFeedingOnce();
-                        ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
-                }
             }
+            
         }
         Controller.LastShootingOn = Controller.ShootingOn;
 

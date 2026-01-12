@@ -233,7 +233,7 @@ void Referee_Set(void)
     Referee.RobotStatus.MaximumHP = 0;                    // 最大血量
     Referee.RobotStatus.ShooterBarrelCoolingValue = 100;    // 射手炮管冷却值
     Referee.RobotStatus.ShooterBarrelHeatLimit = 150;       // 射手炮管热量限制
-    Referee.RobotStatus.ChassisPowerLimit = 100;            // 底盘功率限制
+    Referee.RobotStatus.ChassisPowerLimit = 220;            // 底盘功率限制
     Referee.RobotStatus.PowerManagementGimbalOutput = 0;  // 功率管理云台输出
     Referee.RobotStatus.PowerManagementChassisOutput = 0; // 功率管理底盘输出
     Referee.RobotStatus.PowerManagementShooterOutput = 0; // 功率管理射手输出

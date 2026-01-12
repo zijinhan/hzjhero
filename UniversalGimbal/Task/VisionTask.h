@@ -10,71 +10,33 @@
 
 #include "UniversalPID.h"
 
-#define VISION_FFT_LEN 128  //用来做频域分析的数据长度 实际计算时会继续补零
-#define VISION_FFT_ZERO_PADDING 4   //4倍补0
-#define VISION_FFT_POINT (VISION_FFT_LEN * VISION_FFT_ZERO_PADDING)
-
-#define VISION_YAW_SPIN_RANGE 0.15f  //反小陀螺云台跟踪百分比
-#define VISION_YAW_SPIN_POSITION 0.1f
+typedef enum
+{
+    VISION_MODE_OFF = 0xB4,
+    VISION_MODE_ARMOR = 0xF3,
+    VISION_MODE_OUTPOST = 0xA8,
+    VISION_MODE_POWER_RUNE_LITTLE = 0xC0,
+    VISION_MODE_POWER_RUNE_BIG = 0xE6
+}
+VisionMode_t;
 
 typedef enum
 {
-    VISION_MODE_ARMOR = 0x3B,
-    VISION_MODE_POWER_RUNE_LITTLE = 0x6D,
-    VISION_MODE_POWER_RUNE_BIG = 0x9E
-} VisionMode_t;
+    DECISION_MODE_AOTU = 0xB4,
+    DECISION_MODE_DISTANCE = 0xF3,
+    DECISION_MODE_SCREEN = 0xA8   
+}
+DecisionMode_t;
 
 typedef struct
 {
-    NUC_t* NUC;
+    NUC_t *NUC;
 
-    int isDetected;
-
-    float AmmoSpeed;
-
-    struct
-    {
-        int isRotate;
-        int RotateDir;  //目标旋转方向 >0逆时针(从左到右) <0顺时针(从右到左)
-
-        uint32_t LastTargetChangeTick;
-        float TargetCenterAngle;
-
-        PID_t CompensatePID;
-
-        AngleUnwrap_t Angle;    //目标瞄准点方位角
-        float AngleAmplitude;
-        float AngularSpeed;     //目标角速度 rad/s
-
-        arm_rfft_fast_instance_f32 FFT;
-        float HanningWindow[VISION_FFT_LEN];
-        MeanQueue_t ArcQueue;
-        float FreqMag[128];
-
-        float PeakFreq;
-        float PeakFreqPhase;
-
-        float Target;   //最终输出的方位角
-    } Yaw;
-
-    struct
-    {
-        float HeightErr;
-        LPF_1stOrderIIR_t HeightErrFilter;
-        float PrevHeightErr;
-
-        float Target;   //最终输出的方位角
-    } Pitch;
-
-    //测试
-    float deltaHigh;// 抛物线计算
-    float resultHigh;
-    float tempData2;
-
+    VisionMode_t VisionMode;
+    DecisionMode_t DecisionMode;
 } Vision_t;
 
-void VisionTask(void const* argument);
-int Vision_ShootingControl(void);
+void VisionTask(void const *argument);
 
 extern Vision_t Vision;
 

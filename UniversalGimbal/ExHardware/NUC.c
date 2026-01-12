@@ -1,17 +1,49 @@
 /**
  * @attention   采用UTF-8字符集编码
  * @brief       NUC数据收发
- * @authors     北工大PIP战队 樊郡捷
- * @version     v1.0
- * @date        2024-10-24
- * @details
+ * @authors     北工大PIP战队 刘诗厚
+ * @version     v2.0
+ * @date        2025-12-26
+ * @details     键位的提取上做了修改，上位机把所有的键位发送出来了,留出调试空间？而且上位机把鼠标的控制和云台自瞄耦合在一起了，所以下位机还需要做特化处理
  */
 
 #include "header.h"
 
-#define NUC_PACKAGE_LENGTH 32
+#define KEY_IS_PRESSED(buf, key) (((buf)[(key) >> 3] >> ((key) & 0x07)) & 0x01)
+
+#define NUC_PACKAGE_LENGTH 64
+
+enum
+{
+    KEY_Q = 28,
+    KEY_W = 29,
+    KEY_E = 30,
+    KEY_R = 31,
+
+    KEY_A = 42,
+    KEY_S = 43,
+    KEY_D = 44,
+
+    KEY_F = 45,
+    KEY_G = 46,
+
+    KEY_Z = 55,
+    KEY_X = 56,
+    KEY_C = 57,
+    KEY_V = 58,
+    KEY_B = 59,
+
+    KEY_LSHIFT = 54,
+    KEY_RSHIFT = 65,
+    KEY_LCTRL = 66,
+    KEY_RCTRL = 70,
+
+    MOUSE_LEFT = 73,
+    MOUSE_RIGHT = 74
+};
+
 uint8_t NucRxBuf[NUC_PACKAGE_LENGTH] = {0};
-uint8_t NucTxBuf[8] = {0};
+uint8_t NucTxBuf[64] = {0};
 NUC_t NUC;
 
 float tempy = 1.5f; // 4.f;
@@ -28,60 +60,86 @@ void NUC_Init(void)
     NUC.ErrorCount = 0;
     NUC.LastOnlineTick = 0;
 
-    //HAL_UART_Receive_DMA(&huart1, NucRxBuf, NUC_PACKAGE_LENGTH);
+    HAL_UART_Receive_DMA(&huart1, NucRxBuf, NUC_PACKAGE_LENGTH);
 }
 
-void NUC_SendConfig(void)
+void AddData2NucTx(uint8_t *NucTx, float data)
 {
-    NucTxBuf[0] = 0xFF;
-    NucTxBuf[1] = 0xFF;
-    NucTxBuf[2] = Controller.VisionMode;
-    NucTxBuf[3] = Controller.AimingInvRotateEnable ? 0xE9 : 0x53;
-    NucTxBuf[5] = Referee.ShootData.InitialSpeed * 10 > 255 ? 255 : Referee.ShootData.InitialSpeed * 10; //?
-    NucTxBuf[6] = Referee.RobotStatus.RobotId < 100 ? 0x53 : 0xE9;                                       // 53为瞄准蓝色，E9瞄准红色
-    NucTxBuf[7] = Controller.AimingOn ? 0xE9 : 0x53;
+    int32_t temp = data * 1000.0f;
 
-    //HAL_UART_Transmit_IT(&huart1, NucTxBuf, 8);
-    CDC_Transmit_FS(NucTxBuf, 8);
+    NucTx[0] = (uint8_t)(temp & 0xFF);
+    NucTx[1] = (uint8_t)((temp >> 8) & 0xFF);
+    NucTx[2] = (uint8_t)((temp >> 16) & 0xFF);
+    NucTx[3] = (uint8_t)((temp >> 24) & 0xFF);
+}
+
+void NUC_SendConfig(float Yaw, float Pitch, float Roll)
+{
+    NucTxBuf[0] = 0xA9;
+    NucTxBuf[1] = 0xC8;
+    NucTxBuf[2] = 0xB3;
+    NucTxBuf[3] = 0xE5;
+    NucTxBuf[7] = 0x55;
+    NucTxBuf[20] = 0x55;
+    NucTxBuf[33] = 0x55;
+
+    NucTxBuf[4] = Vision.VisionMode;
+    NucTxBuf[5] = Vision.DecisionMode;
+    NucTxBuf[6] = Referee.RobotStatus.RobotId < 100 ? 0xA8 : 0xB0;
+
+    AddData2NucTx(&NucTxBuf[8], Yaw);
+    AddData2NucTx(&NucTxBuf[12], Pitch);
+    AddData2NucTx(&NucTxBuf[16], Roll);
+    AddData2NucTx(&NucTxBuf[21], Inertial.Gyro[AZ]);
+    AddData2NucTx(&NucTxBuf[25], Inertial.Gyro[AX]);
+    AddData2NucTx(&NucTxBuf[29], Inertial.Gyro[AY]);
+
+    NucTxBuf[34] = ((uint16_t)Referee.ShootData.InitialSpeed) & 0xFF;
+    NucTxBuf[35] = (((uint16_t)Referee.ShootData.InitialSpeed) >> 8) & 0xFF;
+
+    CRC16_Append(NucTxBuf, 62, CRC16_CCITT);
+
+    HAL_UART_Transmit_DMA(&huart1, NucTxBuf, 64);
+    CDC_Transmit_FS(NucTxBuf, 64);
 }
 
 void NUC_RC_RxCallback(void)
 {
     uint32_t NowTick = HAL_GetTick();
 
-    NUC.RC.Mouse.X = NucRxBuf[22] | (NucRxBuf[23] << 8); // Mouse X axis
-    NUC.RC.Mouse.Y = NucRxBuf[24] | (NucRxBuf[25] << 8); // Mouse Y axis
-    NUC.RC.Mouse.Z = NucRxBuf[26] | (NucRxBuf[27] << 8); // Mouse Z axis
-    NUC.RC.Mouse.L = NucRxBuf[28];                       // Mouse Left Is Press
-    NUC.RC.Mouse.R = NucRxBuf[29];                       // Mouse Right Is Press
-    NUC.RC.Key.Raw = NucRxBuf[30] | (NucRxBuf[31] << 8); // KeyBoard value
-    if (NowTick - RC_VTM.LastOnlineTick > 100)
+    NUC.RC.Mouse.X = 0;
+    NUC.RC.Mouse.Y = 0;
+    NUC.RC.Mouse.Z = 0;
+    NUC.RC.Mouse.L = KEY_IS_PRESSED(&NucRxBuf[19], MOUSE_LEFT);
+    NUC.RC.Mouse.R = KEY_IS_PRESSED(&NucRxBuf[19], MOUSE_RIGHT);
+
+    NUC.RC.Key.Code.W = KEY_IS_PRESSED(&NucRxBuf[19], KEY_W);
+    NUC.RC.Key.Code.A = KEY_IS_PRESSED(&NucRxBuf[19], KEY_A);
+    NUC.RC.Key.Code.S = KEY_IS_PRESSED(&NucRxBuf[19], KEY_S);
+    NUC.RC.Key.Code.D = KEY_IS_PRESSED(&NucRxBuf[19], KEY_D);
+    NUC.RC.Key.Code.Ctrl = KEY_IS_PRESSED(&NucRxBuf[19], KEY_LCTRL);
+    NUC.RC.Key.Code.Shift = KEY_IS_PRESSED(&NucRxBuf[19], KEY_LSHIFT);
+    NUC.RC.Key.Code.Q = KEY_IS_PRESSED(&NucRxBuf[19], KEY_Q);
+    NUC.RC.Key.Code.E = KEY_IS_PRESSED(&NucRxBuf[19], KEY_E);
+    NUC.RC.Key.Code.R = KEY_IS_PRESSED(&NucRxBuf[19], KEY_R);
+    NUC.RC.Key.Code.F = KEY_IS_PRESSED(&NucRxBuf[19], KEY_F);
+    NUC.RC.Key.Code.G = KEY_IS_PRESSED(&NucRxBuf[19], KEY_G);
+    NUC.RC.Key.Code.Z = KEY_IS_PRESSED(&NucRxBuf[19], KEY_Z);
+    NUC.RC.Key.Code.X = KEY_IS_PRESSED(&NucRxBuf[19], KEY_X);
+    NUC.RC.Key.Code.C = KEY_IS_PRESSED(&NucRxBuf[19], KEY_C);
+    NUC.RC.Key.Code.V = KEY_IS_PRESSED(&NucRxBuf[19], KEY_V);
+    NUC.RC.Key.Code.B = KEY_IS_PRESSED(&NucRxBuf[19], KEY_B);
+
+    if (NUC.EnableKeyBoardCtrl)
     {
-        Mouse.X = (int)(NUC.RC.Mouse.X * 0.5f);
-        Mouse.Y = (int)(NUC.RC.Mouse.Y * 0.5f);
-        Mouse.Z = NUC.RC.Mouse.Z | Mouse.Z;
+        Mouse.X = NUC.RC.Mouse.X;
+        Mouse.Y = NUC.RC.Mouse.Y;
+        Mouse.Z = NUC.RC.Mouse.Z;
         Mouse.L.Value = NUC.RC.Mouse.L;
         Mouse.R.Value = NUC.RC.Mouse.R;
-
-        Keyboard.W.Value = NUC.RC.Key.Code.W;
-        Keyboard.S.Value = NUC.RC.Key.Code.S;
-        Keyboard.A.Value = NUC.RC.Key.Code.A;
-        Keyboard.D.Value = NUC.RC.Key.Code.D;
-        Keyboard.Shift.Value = NUC.RC.Key.Code.Shift;
-        Keyboard.Ctrl.Value = NUC.RC.Key.Code.Ctrl;
-        Keyboard.Q.Value = NUC.RC.Key.Code.Q;
-        Keyboard.E.Value = NUC.RC.Key.Code.E;
-        Keyboard.R.Value = NUC.RC.Key.Code.R;
-        Keyboard.F.Value = NUC.RC.Key.Code.F;
-        Keyboard.G.Value = NUC.RC.Key.Code.G;
-        Keyboard.Z.Value = NUC.RC.Key.Code.Z;
-        Keyboard.X.Value = NUC.RC.Key.Code.X;
-        Keyboard.C.Value = NUC.RC.Key.Code.C;
         Keyboard.V.Value = NUC.RC.Key.Code.V;
         Keyboard.B.Value = NUC.RC.Key.Code.B;
     }
-
-    ChassisBoard_SendRcVision();
 }
 
 void NUC_RxCallback(int isFromUart)
@@ -90,7 +148,7 @@ void NUC_RxCallback(int isFromUart)
     uint32_t NowTick = HAL_GetTick();
 
     for (FrameHeaderOffset = 0; FrameHeaderOffset < NUC_PACKAGE_LENGTH; FrameHeaderOffset++)
-        if (NucRxBuf[FrameHeaderOffset] == 0xFF)
+        if (NucRxBuf[FrameHeaderOffset] == 0xA9)
             break;
 
     if (FrameHeaderOffset != 0) // 出现数据包错位
@@ -101,26 +159,33 @@ void NUC_RxCallback(int isFromUart)
         {
             if (isFromUart)
             {
-                //HAL_UART_DMAStop(&huart1);
-                //HAL_UART_Receive(&huart1, NucRxBuf, FrameHeaderOffset, 1);
-                //HAL_UART_Receive_DMA(&huart1, NucRxBuf, NUC_PACKAGE_LENGTH);
+                HAL_UART_DMAStop(&huart1);
+                HAL_UART_Receive(&huart1, NucRxBuf, FrameHeaderOffset, 1);
+                HAL_UART_Receive_DMA(&huart1, NucRxBuf, NUC_PACKAGE_LENGTH);
             }
             return;
         }
     }
 
-    NUC.PitchAngle = ((float)((NucRxBuf[2] << 8) | NucRxBuf[3]) - 32768) / 100 - tempp; // / 180 * NORMAL_PI;
-    // NUC.YawAngle = ((float)((NucRxBuf[4] << 8) | NucRxBuf[5]) - 32768) / 100;// / 180 * NORMAL_PI;
-    NUC.Distance = ((float)((NucRxBuf[6] << 8) | (NucRxBuf[7]))) / 1000.0f;
-    if (NucRxBuf[8] != 0xB0 || NucRxBuf[10] != 0xD7)
-        return;
-    NUC.Position.X = NucRxBuf[9];
-    NUC.Position.Y = NucRxBuf[11];
-    NUC.YawAngleRaw = ((float)((NucRxBuf[12] << 8) | NucRxBuf[13]) - 32768) / 100;      // / 180 * NORMAL_PI;
-    NUC.YawAngle = ((float)((NucRxBuf[12] << 8) | NucRxBuf[13]) - 32768) / 100 - tempy; // / 180 * NORMAL_PI;
+    if (!(NucRxBuf[0] == 0xA9 && NucRxBuf[1] == 0xC8 &&
+          NucRxBuf[2] == 0xB3 && NucRxBuf[3] == 0xE5 &&
+          NucRxBuf[9] == 0x55 && NucRxBuf[15] == 0x55 &&
+          NucRxBuf[18] == 0x55 && NucRxBuf[29] == 0x55 &&
+          CRC16_Verify(NucRxBuf, 64, CRC16_CCITT) == HAL_OK))
 
-    NUC.LossFrame = NucRxBuf[14];
-    NUC.TargetID = NucRxBuf[15] - 10;
+    {
+        NUC.ErrorCount++;
+        return;
+    }
+
+    NUC.Yaw_ControlMode = NucRxBuf[4];
+    NUC.YawDataRecieve = (float)((NucRxBuf[8] << 24 | NucRxBuf[7] << 16 | NucRxBuf[6] << 8 | NucRxBuf[5]) / 1000.0f);
+
+    NUC.Pitch_ControlMode = NucRxBuf[10];
+    NUC.PitchDataRecieve = (float)((NucRxBuf[14] << 24 | NucRxBuf[13] << 16 | NucRxBuf[12] << 8 | NucRxBuf[11]) / 1000.0f);
+
+    NUC.VisonResult = NucRxBuf[16];
+    NUC.ShootingPremision = NucRxBuf[17] == 0xA8 ? 1 : 0;
 
     NUC_RC_RxCallback();
 

@@ -42,7 +42,7 @@ void DebugTask(void const *argument)
         DebugData.Value[4] = 0;
         DebugData.Value[5] = 0;
 
-        HAL_UART_Transmit_DMA(&huart1, (uint8_t *)&DebugData, sizeof(DebugData));
+        HAL_UART_Transmit_DMA(&huart6, (uint8_t *)&DebugData, sizeof(DebugData));
 
         CDC_Transmit_FS((uint8_t*)&DebugData, sizeof(DebugData));
     }

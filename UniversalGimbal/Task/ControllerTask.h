@@ -11,6 +11,9 @@
 #include "MouseKeyboard.h"
 #include "VisionTask.h"
 
+#define RC_COMPUTERDATA_FROM_VTM 1
+#define RC_COMPUTERDATA_FROM_PC 2
+
 typedef struct
 {
     int isEnable;
@@ -29,7 +32,6 @@ typedef struct
 
     int AimingOn;
     VisionMode_t VisionMode;
-    int AimingInvRotateEnable;
 
     struct
     {
@@ -54,6 +56,8 @@ typedef struct
         float YawVisionOffset_LittlePowerRune;
         float PitchVisionOffset_LittlePowerRune;
     } View; // degree
+
+    uint8_t ComputerDataSource;
 } Controller_t;
 
 void ControllerTask(void const *argument);

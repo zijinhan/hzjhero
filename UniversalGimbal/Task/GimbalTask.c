@@ -101,8 +101,6 @@ void Gimbal_YawPID_Calc(void)
     //PID_AngleCalc(&Gimbal.Yaw.PositionPID, yawdegree, Controller.View.Yaw);
     PID_AngleCalc(&Gimbal.Yaw.PositionPID, Inertial.Yaw, Controller.View.Yaw);
     float SpeedSet = Gimbal.Yaw.PositionPID.Output;
-    if (Controller.AimingOn && Vision.isDetected)
-        SpeedSet += Vision.Yaw.CompensatePID.Output;
     PID_Calc(&Gimbal.Yaw.SpeedPID, Inertial.Gyro[AZ], SpeedSet);
 }
 
@@ -126,6 +124,10 @@ void Gimbal_PitchPID_CalcWithConstrain(void)
     }
     else if (!Controller.FrictionOn && Gimbal.Pitch.UseEncoderFeedback) // 未开启摩擦轮 且 处于编码器模式
     {
+        if (Gimbal.Pitch.UseEncoderFeedback == 1)
+        {
+            osDelay(500);
+        }
         Gimbal.Pitch.UseEncoderFeedback = 0;
     }
 

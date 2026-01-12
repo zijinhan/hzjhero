@@ -8,10 +8,13 @@
 #include "stdint.h"
 #include "cmsis_os.h"
 
+#define RC_COMPUTERDATA_FROM_VTM 1
+#define RC_COMPUTERDATA_FROM_PC 2
+
 typedef struct
 {
     int isEnable;
-    uint32_t ErrorFlag; //底盘和云台各16个错误标记位 底盘低8位 通过上下板通信传递 取值为ERR_xxx(RobotConfig.h)
+    uint32_t ErrorFlag; // 底盘和云台各16个错误标记位 底盘低8位 通过上下板通信传递 取值为ERR_xxx(RobotConfig.h)
 
     int isSpinMode;
     int isRapid;
@@ -39,10 +42,12 @@ typedef struct
             } Set;
             float Real;
         } LR;   //Left Right
-    } Move; // m/s
+    } Move;     // m/s
+
+    uint8_t ComputerDataSource;
 } Controller_t;
 
-void ControllerTask(void const* argument);
+void ControllerTask(void const *argument);
 
 extern Controller_t Controller;
 

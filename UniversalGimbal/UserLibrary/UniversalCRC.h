@@ -7,6 +7,23 @@
 
 #include "stdint.h"
 
+// CRC16多项式定义 (常用的几种) 
+#define CRC16_CCITT_POLY    0x1021  // x^16 + x^12 + x^5 + 1 
+#define CRC16_IBM_POLY      0x8005  // x^16 + x^15 + x^2 + 1 
+#define CRC16_MODBUS_POLY   0xA001  // x^16 + x^15 + x^2 + 1 (反向) 
+ 
+// CRC16初始值定义 
+#define CRC16_CCITT_INIT    0xFFFF 
+#define CRC16_IBM_INIT      0x0000 
+#define CRC16_MODBUS_INIT   0xFFFF 
+ 
+// CRC16计算函数类型 
+typedef enum { 
+    CRC16_CCITT = 0, 
+    CRC16_IBM, 
+    CRC16_MODBUS 
+} CRC16_Type_t; 
+
 uint8_t CRC8_GetChecksum(uint8_t* pchMessage, uint32_t dwLength, uint8_t ucCRC8);
 uint32_t CRC8_VerifyChecksum(uint8_t* pchMessage, uint32_t dwLength);
 void CRC8_AppendChecksum(uint8_t* pchMessage, uint32_t dwLength);

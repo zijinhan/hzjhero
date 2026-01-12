@@ -288,11 +288,10 @@ void ChassisBoard_SendState(void)
             ((Controller.FrictionOn ? 1 : 0) << 0) |
             ((Controller.ShootingOn ? 1 : 0) << 1) |
             ((Controller.AimingOn ? 1 : 0) << 2) |
-            ((Controller.AimingInvRotateEnable ? 1 : 0) << 3) |
             ((HAL_GetTick() - Vision.NUC->LastOnlineTick < 200 ? 1 : 0) << 4) |
             ((Controller.isBossMode ? 1 : 0) << 5);
         StateMail->Data[1] = (int)Controller.VisionMode;
-        StateMail->Data[2] = Vision.NUC->TargetID + 10;
+        //StateMail->Data[2] = Vision.NUC->TargetID + 10;
         osMailPut(BoardCommTxMailQueue, StateMail);
     }
 }

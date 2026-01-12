@@ -20,7 +20,9 @@ void Controller_Pad_DBUS(void);
 void Controller_MouseKeyboard(void);
 void Controller_Pad_VTM(void);
 Key_t tempSpin;
+Key_t isComputerMode;
 
+void ChangeControllerComputerDataSource(void);
 void ControllerTask(void const *argument)
 {
     uint32_t PreviousWakeTime = osKernelSysTick();
@@ -42,6 +44,7 @@ void ControllerTask(void const *argument)
     Controller.Move.LR.Real = 0;
     Controller.isRapid = RESET;
     Controller.isHurtFeedbackOn = SET;
+    Key_Init(&isComputerMode, 10);
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, CONTROLLER_TASK_UPDATE_TICK);
@@ -68,6 +71,7 @@ void ControllerTask(void const *argument)
                 break;
             case RC_DBUS_S2_DISABLE_CTRL: // 下
             default:
+                isComputerMode.Value = 0;
                 Controller.Move.FB.Set.Raw = 0;
                 Controller.Move.LR.Set.Raw = 0;
                 Controller.Move.FB.Set.Limited = 0;
@@ -88,6 +92,7 @@ void ControllerTask(void const *argument)
                 break;
             case RC_VTM_Switch_DISABLE_CTRL: // 右
             default:
+                isComputerMode.Value = 0;
                 Controller.Move.FB.Set.Raw = 0;
                 Controller.Move.LR.Set.Raw = 0;
                 Controller.Move.FB.Set.Limited = 0;
@@ -96,6 +101,9 @@ void ControllerTask(void const *argument)
                 break;
             }
         }
+
+        if (Key_Update(&isComputerMode) == KEY_LONG_PRESS)
+            ChangeControllerComputerDataSource();
 
         Controller.Move.FB.Set.Limited = ConstrainF(Controller.Move.FB.Set.Raw, FusionINS.Robot.Speed.FB + CHASSIS_SLIDE_CONSTRAIN_INTERVAL, FusionINS.Robot.Speed.FB - CHASSIS_SLIDE_CONSTRAIN_INTERVAL);
         Controller.Move.LR.Set.Limited = ConstrainF(Controller.Move.LR.Set.Raw, FusionINS.Robot.Speed.LR + CHASSIS_SLIDE_CONSTRAIN_INTERVAL, FusionINS.Robot.Speed.LR - CHASSIS_SLIDE_CONSTRAIN_INTERVAL);
@@ -108,6 +116,7 @@ void ControllerTask(void const *argument)
 
 void Controller_Pad_DBUS(void)
 {
+    isComputerMode.Value = 0;
     Controller.Move.FB.Set.Raw = (RC_DBUS.Pad.CH1 - 1024) / 660.f * CHASSIS_SPEED; // m/s
     Controller.Move.LR.Set.Raw = -(RC_DBUS.Pad.CH0 - 1024) / 660.f * CHASSIS_SPEED;
 
@@ -117,6 +126,7 @@ void Controller_Pad_DBUS(void)
 
 void Controller_Pad_VTM(void)
 {
+    isComputerMode.Value = 0;
     Controller.Move.FB.Set.Raw = (RC_VTM.Pad.CH1 - 1024) / 660.f * CHASSIS_SPEED; // m/s
     Controller.Move.LR.Set.Raw = -(RC_VTM.Pad.CH0 - 1024) / 660.f * CHASSIS_SPEED;
 
@@ -130,6 +140,7 @@ void Controller_Pad_VTM(void)
 
 void Controller_MouseKeyboard(void)
 {
+    isComputerMode.Value = 1;
     float MoveFB = 0, MoveLR = 0;
     if (Key_Update(&Keyboard.W) == KEY_PRESSED && Key_Update(&Keyboard.C) != KEY_PRESSED)
         MoveFB += CHASSIS_SPEED * 0.5f;
@@ -145,7 +156,7 @@ void Controller_MouseKeyboard(void)
         MoveLR += CHASSIS_SPEED * 0.25f;
     if (Key_Update(&Keyboard.D) == KEY_PRESSED && Key_Update(&Keyboard.C) != KEY_PRESSED)
         MoveLR += -CHASSIS_SPEED * 0.5f;
-    else if(Key_Update(&Keyboard.D) == KEY_PRESSED && Key_Update(&Keyboard.C) == KEY_PRESSED)
+    else if (Key_Update(&Keyboard.D) == KEY_PRESSED && Key_Update(&Keyboard.C) == KEY_PRESSED)
         MoveLR += -CHASSIS_SPEED * 0.25f;
 
     if (MoveFB != 0 && MoveLR != 0)
@@ -180,11 +191,16 @@ void Controller_MouseKeyboard(void)
     if (Key_Update(&Keyboard.E) == KEY_SHORT_PRESS)
         UiState.isInitialized = RESET;
 
- 
-
-    if (Key_Update(&Keyboard.X) == KEY_LONG_PRESS)
-        Gimbal.AimingInvRotateEnable = !Gimbal.AimingInvRotateEnable;
-
     if (Key_Update(&Keyboard.Z) == KEY_LONG_PRESS)
         Controller.isHurtFeedbackOn = !Controller.isHurtFeedbackOn;
+}
+
+void ChangeControllerComputerDataSource(void)
+{
+    Controller.ComputerDataSource == RC_COMPUTERDATA_FROM_PC
+        ? (Controller.ComputerDataSource = RC_COMPUTERDATA_FROM_VTM)
+        : (Controller.ComputerDataSource = RC_COMPUTERDATA_FROM_PC);
+
+    RC_VTM.EnableKeyBoardCtrl = (Controller.ComputerDataSource == RC_COMPUTERDATA_FROM_VTM) ? 1 : 0;
+    RC_Vision.EnableKeyBoardCtrl = (Controller.ComputerDataSource == RC_COMPUTERDATA_FROM_PC) ? 1 : 0;
 }

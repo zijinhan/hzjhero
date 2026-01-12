@@ -58,6 +58,8 @@ typedef struct
 
     uint32_t LastOnlineTick;
 
+    uint8_t EnableKeyBoardCtrl;
+
     int PackageCount;
     int StickyCount;
     int ErrorCount;

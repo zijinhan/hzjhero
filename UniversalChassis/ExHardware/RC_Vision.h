@@ -43,6 +43,8 @@ typedef struct
         uint16_t Raw;
     } Key;
 
+    uint8_t EnableKeyBoardCtrl;
+    
     int UpdateCounter;
     uint32_t LastFreqUpdateTick;
     int Freq;

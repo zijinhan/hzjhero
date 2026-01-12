@@ -13,7 +13,7 @@
 
 #define SHOOTING_TASK_UPDATE_TICK 2
 #define FEEDING_PERIOD_TICK (1000 * 1 / SHOOTING_FREQ)
-#define FEEDING_COMPENSATE_ANGLE   0
+#define FEEDING_COMPENSATE_ANGLE  0
 
 volatile ChassisShooting_t ChassisShooting;
 

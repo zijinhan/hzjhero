@@ -8,30 +8,34 @@
 #include "stm32f4xx_hal.h"
 #include "stdint.h"
 
+typedef enum
+{
+    ANGLE_CONTROL = 0xB4,
+    SPEED_CONTROL = 0xF3,
+    ANGLE_INCRESEMENT_CONTROL = 0xA8,
+    FORCE_CONTROL = 0xC5
+} Yaw_PITCH_ControlMode_t;
+
+typedef enum
+{
+    NO_DETECTED = 0xB4,
+    DETECTED_NO_LOCKED = 0xA8,
+    DETECTED_AND_LOCKED = 0xB0
+} VisonResult_t;
+
 typedef struct
 {
-    float PitchAngle;
-    float YawAngle;
-    float YawAngleRaw;
-    float Distance;
-    struct
-    {
-        uint8_t X;
-        uint8_t Y;
-    } Position;
-    int LossFrame;
-    int TargetID;
+    uint8_t Yaw_ControlMode;
+    float YawDataRecieve; // 接受的是degree，会转换成rad
+
+    uint8_t Pitch_ControlMode;
+    float PitchDataRecieve; // 接受的是degree，会转换成rad
+
+    uint8_t VisonResult;
+    uint8_t ShootingPremision;
 
     struct
     {
-        struct
-        {
-            int16_t X;
-            int16_t Y;
-            int16_t Z;
-            uint8_t L;
-            uint8_t R;
-        } Mouse;
         union
         {
             struct
@@ -56,7 +60,18 @@ typedef struct
 
             uint16_t Raw;
         } Key;
+
+        __packed struct
+        {
+            int16_t X;
+            int16_t Y;
+            int16_t Z; // 鼠标滚轮 十分不灵敏
+            uint8_t L;
+            uint8_t R;
+        } Mouse;
     } RC;
+
+    uint8_t EnableKeyBoardCtrl;
 
     int UpdateCounter;
     uint32_t LastFreqUpdateTick;
@@ -67,10 +82,10 @@ typedef struct
 } NUC_t;
 
 void NUC_Init(void);
-void NUC_SendConfig(void);
+void NUC_SendConfig(float Yaw, float Pitch, float Roll);
 void NUC_RxCallback(int isFromUart);
 
-extern uint8_t NucRxBuf[32];
+extern uint8_t NucRxBuf[64];
 extern NUC_t NUC;
 
 #endif

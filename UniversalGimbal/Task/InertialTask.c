@@ -223,6 +223,8 @@ void InertialTask(void const *argument)
         Inertial.Pitch = QEKF_INERTIAL.Pitch;
         Inertial.Roll = QEKF_INERTIAL.Roll;
         Inertial.YawTotalAngle = QEKF_INERTIAL.YawTotalAngle;
+
+        NUC_SendConfig(Inertial.Yaw,Inertial.Pitch,Inertial.Roll);
     }
 }
 
