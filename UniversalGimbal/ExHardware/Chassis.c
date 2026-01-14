@@ -236,7 +236,7 @@ void ChassisBoard_SendRcVision(void)
     {
         MouseMail->ID = BOARD_COMM_RC_VISION_MOUSE_CANID;
         MouseMail->DLC = 8;
-        memcpy(&MouseMail->Data[0], &NucRxBuf[22], 8); // x y z l r
+        memcpy(&MouseMail->Data[0], &NUC.RC.Mouse, 8); // x y z l r
         osMailPut(BoardCommTxMailQueue, MouseMail);
     }
 
@@ -245,7 +245,7 @@ void ChassisBoard_SendRcVision(void)
     {
         KeyMail->ID = BOARD_COMM_RC_VISION_KEY_CANID;
         KeyMail->DLC = 2;
-        memcpy(&KeyMail->Data[0], &NucRxBuf[30], 2); // key raw
+        memcpy(&KeyMail->Data[0], &NUC.RC.Key.Raw, 2); // key raw
         osMailPut(BoardCommTxMailQueue, KeyMail);
     }
 }

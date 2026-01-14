@@ -163,6 +163,15 @@ void InertialTask(void const *argument)
 
     IMU_QuaternionEKF_Init(10, 0.3f, 1000000, 0.9996, 0);
 
+    static uint8_t pitch_switch_pending = 0;
+    static uint16_t pitch_pending_ms = 0;
+    static const uint16_t PITCH_PENDING_DURATION = 1000; // ms to wait for friction wheel to stop
+    static uint8_t pitch_blending = 0;
+    static uint16_t pitch_blend_ms = 0;
+    static const uint16_t PITCH_BLEND_DURATION = 200; // ms for smooth blend
+    static float pitch_blend_start = 0.0f;
+    static float pitch_blend_target = 0.0f;
+
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, INERTIAL_TASK_UPDATE_TICK);
@@ -220,11 +229,79 @@ void InertialTask(void const *argument)
 
         // 获取最终数据
         Inertial.Yaw = QEKF_INERTIAL.Yaw;
-        Inertial.Pitch = QEKF_INERTIAL.Pitch;
         Inertial.Roll = QEKF_INERTIAL.Roll;
+        Inertial.Pitch = QEKF_INERTIAL.Pitch;
         Inertial.YawTotalAngle = QEKF_INERTIAL.YawTotalAngle;
 
-        NUC_SendConfig(Inertial.Yaw,Inertial.Pitch,Inertial.Roll);
+        // 针对摩擦轮对Pitch的数据进行优化（可能是面对震动，融合解算把加速单给抛弃了，所以导致角速度积分）
+        // 后面有空可以试试在开启摩擦轮的时候进行角速度和角度的卡尔曼滤波，这里先暂时使用编码器值
+
+        //注意电机的位置的方向和陀螺仪的方向的一致性问题，这里是一致的所以没有做处理
+        const float ImuAngle = Inertial.Pitch;                                // IMU角度
+        float EncoderAngleRaw = Motor_GetPositionDegree(&Gimbal.Pitch.Motor) ; // 编码器角度
+        float EncoderAngle = EncoderAngleRaw;                                 // 方向修正`
+
+        // 开启摩擦轮 且 未切换到编码器模式
+        if (Controller.FrictionOn && !Gimbal.Pitch.UseEncoderFeedback)
+        {
+            Gimbal.Pitch.EncoderOffset = AngleDiffF(ImuAngle , EncoderAngle, 360.f); // 计算当前的偏移量
+            Gimbal.Pitch.UseEncoderFeedback = 1;
+            /* 取消任何挂起或正在进行的切换 */
+            pitch_switch_pending = 0;
+            pitch_blending = 0;
+        }
+        else if (!Controller.FrictionOn && Gimbal.Pitch.UseEncoderFeedback) // 未开启摩擦轮 且 处于编码器模式
+        {
+            if (!pitch_switch_pending)
+            {
+                /* 保持原实现的等待时长，等待摩擦轮完全停止后再开始平滑切换 */
+                pitch_pending_ms = (Gimbal.Pitch.UseEncoderFeedback == 1) ? PITCH_PENDING_DURATION : 0;
+                pitch_switch_pending = 1;
+            }
+        }
+
+        /* 处理挂起延迟并在延迟结束后开始平滑过渡 */
+        if (pitch_switch_pending)
+        {
+            if (pitch_pending_ms <= INERTIAL_TASK_UPDATE_TICK)
+            {
+                pitch_switch_pending = 0;
+                /* 开始平滑过渡：固定起始角度（编码器）与目标角度（IMU） */
+                pitch_blending = 1;
+                pitch_blend_ms = 0;
+                pitch_blend_start = EncoderAngle + Gimbal.Pitch.EncoderOffset > 180.f ? EncoderAngle + Gimbal.Pitch.EncoderOffset - 360.f : EncoderAngle + Gimbal.Pitch.EncoderOffset;
+                pitch_blend_target = ImuAngle;
+            }
+            else
+            {
+                pitch_pending_ms -= INERTIAL_TASK_UPDATE_TICK;
+            }
+        }
+
+        /* 根据状态输出最终 Pitch：若正在过渡则线性混合，否则按模式输出 */
+        if (pitch_blending)
+        {
+            pitch_blend_ms += INERTIAL_TASK_UPDATE_TICK;
+            float alpha = (float)pitch_blend_ms / (float)PITCH_BLEND_DURATION;
+            if (alpha >= 1.0f)
+            {
+                alpha = 1.0f;
+                pitch_blending = 0;
+                Gimbal.Pitch.UseEncoderFeedback = 0; /* 完成过渡后正式切回 IMU */
+            }
+            float mixed = alpha * pitch_blend_target + (1.0f - alpha) * pitch_blend_start;
+            Inertial.Pitch = mixed > 180.f ? mixed - 360.f : mixed;
+        }
+        else if (Gimbal.Pitch.UseEncoderFeedback) // 编码器模式
+        {
+            Inertial.Pitch = EncoderAngle + Gimbal.Pitch.EncoderOffset > 180.f ? EncoderAngle + Gimbal.Pitch.EncoderOffset - 360.f : EncoderAngle + Gimbal.Pitch.EncoderOffset;
+        }
+        else // IMU模式
+        {
+            Inertial.Pitch = ImuAngle;
+        }
+
+        NUC_SendConfig(Inertial.Yaw, Inertial.Pitch, 0);
     }
 }
 

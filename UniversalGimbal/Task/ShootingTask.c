@@ -103,12 +103,12 @@ void ShootingTask(void const *argument)
         {
             if (!Controller.AimingOn || !Vision.NUC->VisonResult == DETECTED_AND_LOCKED)
             {
-                if (!Controller.LastShootingOn && isFeederReady)
+               // if (!Controller.LastShootingOn && isFeederReady)
                     ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
             }
             else if (Vision.NUC->VisonResult == DETECTED_AND_LOCKED || Controller.isBossMode)
             {
-                if (!Controller.LastShootingOn && isFeederReady)
+               // if (!Controller.LastShootingOn && isFeederReady)
                     ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
             }
             
@@ -118,8 +118,8 @@ void ShootingTask(void const *argument)
         // 如果严重错误可能会考虑增加反转逻辑，帮助退弹
         if (Controller.FrictionOn == SET && isFatalError != 0 && Controller.isEnable == SET)
         {
-            Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Set = 6000;
-            Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Set = -6000;
+            Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Set = 7000;
+            Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Set = -7000;
         }
         else
         {

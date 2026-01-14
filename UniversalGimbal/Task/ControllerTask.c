@@ -221,20 +221,20 @@ void Controller_MouseKeyboard(void)
     {
         if (!Controller.AimingOn || Vision.NUC->VisonResult == NO_DETECTED)
         {
-            if (Controller.AimingOn && NUC.Pitch_ControlMode == ANGLE_CONTROL)
+            if ( NUC.Pitch_ControlMode == ANGLE_CONTROL)
             {
                 Controller.View.Pitch = Vision.NUC->PitchDataRecieve;
             }
-            if (Controller.AimingOn && NUC.Yaw_ControlMode == ANGLE_CONTROL)
+            if ( NUC.Yaw_ControlMode == ANGLE_CONTROL)
             {
                 Controller.View.Yaw = Vision.NUC->YawDataRecieve;
             }
 
-            if (Controller.AimingOn && NUC.Pitch_ControlMode == ANGLE_INCRESEMENT_CONTROL)
+            if ( NUC.Pitch_ControlMode == ANGLE_INCRESEMENT_CONTROL)
             {
                 Controller.View.Pitch = Vision.NUC->PitchDataRecieve + Inertial.Pitch;
             }
-            if (Controller.AimingOn && NUC.Yaw_ControlMode == ANGLE_INCRESEMENT_CONTROL)
+            if ( NUC.Yaw_ControlMode == ANGLE_INCRESEMENT_CONTROL)
             {
                 Controller.View.Yaw = Vision.NUC->YawDataRecieve + Inertial.Yaw;
             }
