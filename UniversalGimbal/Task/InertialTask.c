@@ -8,6 +8,8 @@
  *              实现了陀螺仪校准
  *              实现了陀螺仪校准数据在Flash中的保存和读取(通过修改header.h中的校准时间戳来触发校准)
  *              目前只实现了EKF扩展卡尔曼姿态解算(玺佬的开源)
+ *              新增开启摩擦轮后 pitch位置环由编码器控制 解决共振漂移问题
+ *              新增对Gryo[AZ]的角速度补偿，解决yaw轴零飘问题
  * @cite        韭菜的菜(王洪玺) - 四元数&向量外积补偿IMU姿态解算: https://bbs.robomaster.com/article/7419
  * @todo        C板上有磁力计 但是咱们一直没用过 玺佬后来的这篇开源里有9轴融合算法: https://bbs.robomaster.com/wiki/4574/7420
  */
@@ -15,6 +17,7 @@
 #include "header.h"
 
 #define INERTIAL_TASK_UPDATE_TICK 2
+#define MANUAL_GYRO_Z_OFFSET     (0.002486f)   //对yaw轴零飘的补偿角速度
 
 void BodyFrameToEarthFrame(const float *vecBF, float *vecEF, float *q);
 void EarthFrameToBodyFrame(const float *vecEF, float *vecBF, float *q);
@@ -193,6 +196,8 @@ void InertialTask(void const *argument)
         Inertial.Gyro[AY] = -Inertial.IMU->Gyro[AX];
         Inertial.Gyro[AZ] = Inertial.IMU->Gyro[AZ];
 
+        Inertial.Gyro[AZ] -= MANUAL_GYRO_Z_OFFSET;      //yaw轴零飘补偿
+        
         // demo function,用于修正安装误差,可以不管,本demo暂时没用
         // IMU_Param_Correction(&Inertial_Param, Inertial.Gyro, Inertial.Accel);
 

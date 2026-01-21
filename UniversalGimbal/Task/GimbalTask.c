@@ -1,8 +1,8 @@
 /**
  * @attention   采用UTF-8字符集编码
  * @brief       云台任务 改进俯仰限幅
- *              新增开启摩擦轮后 位置环由编码器控制 解决共振漂移问题
- * @authors     北工大PIP战队 樊郡捷 李岢锦
+ *              
+ * @authors     北工大PIP战队 樊郡捷 
  * @version     v1.2
  * @date        2025-02-18
  * @details     云台控制器的更新任务

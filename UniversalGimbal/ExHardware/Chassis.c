@@ -5,6 +5,7 @@
  * @version     v1.0
  * @date        2024-10-14
  * @details     负责实现上下板通信逻辑
+ *              
  */
 
 #include "header.h"
@@ -166,6 +167,10 @@ void GimbalBoard_ReceiveRefereeBuf2(CAN_RxHeaderTypeDef *canHeader, uint8_t data
         s_TotalFrameLen = 0;
     }
 }
+
+
+/*  以下为发送数据函数  */
+
 
 /// @brief 每当云台接收到DBUS数据的时候 将其转发至底盘
 void ChassisBoard_SendDBUS(void)
@@ -333,5 +338,22 @@ void ChassisBoard_SendFusionInsSpeed(void)
         SpeedMail->Data[6] = (uint8_t)(WorldY >> 8);
         SpeedMail->Data[7] = (uint8_t)(WorldY);
         osMailPut(BoardCommTxMailQueue, SpeedMail);
+    }
+}
+
+void ChassisBoard_SendDebug(void)
+{
+    BoardCommCanMail_t *DebugMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
+    if (DebugMail != NULL)
+    {
+        DebugMail->ID = BOARD_COMM_GIMBAL_DEBUGDATA_CANID;
+        DebugMail->DLC = 8;
+        DebugMail->Data[0] = DebugData.Head;
+        for (int i = 0; i < 6; i++)
+        {
+            DebugMail->Data[i+1] = DebugData.Value[i];
+        }
+        DebugMail->Data[7] = DebugData.Tail;
+        osMailPut(BoardCommTxMailQueue, DebugMail);
     }
 }

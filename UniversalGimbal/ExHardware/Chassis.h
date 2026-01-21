@@ -30,6 +30,7 @@ void ChassisBoard_SendError(void);
 void ChassisBoard_SendState(void);
 void ChassisBoard_SendShooting(GimbalCommand_e cmd);
 void ChassisBoard_SendFusionInsSpeed(void);
+void ChassisBoard_SendDebug(void);
 
 extern Chassis_t Chassis;
 

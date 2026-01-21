@@ -88,8 +88,6 @@ void ShootingTask(void const* argument);
 void LEDStateChange(LEDState_e LED);
 void ChassisShooting_OnCANReceive(GimbalCommand_e cmd, uint8_t* data);  // 通信接口
 
-
-
 extern volatile ChassisShooting_t ChassisShooting;
 
 #endif

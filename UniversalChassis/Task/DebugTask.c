@@ -5,18 +5,14 @@
  * @version     v1.0
  * @date        2024-10-14
  * @details     发送数据供上位机绘制曲线
+ *              由于云台板两个uart接口被占用，底盘接收云台转发的debug数据
  */
 
 #include "header.h"
 
 #define DEBUG_TASK_UPDATE_TICK 10
 
-struct
-{
-    uint32_t Head;
-    float Value[12];
-    uint32_t Tail;
-} DebugData = {0};
+volatile DebugData_t DebugData;
 
 void DebugTask(void const *argument)
 {
@@ -28,20 +24,14 @@ void DebugTask(void const *argument)
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
-        DebugData.Value[0] = ChassisShooting.PositionPID.Error[0];
-        DebugData.Value[1] = ChassisShooting.PositionPID.P;
-        DebugData.Value[2] = ChassisShooting.Motor.Position.UnwrapedAfterGear.Set;
-        DebugData.Value[3] = ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
-        DebugData.Value[4] = ChassisShooting.Motor.Current.Real;
+        DebugData.Value[0] = Gimbal.MotorYaw.Position.Real;
+        DebugData.Value[1] = 0;
+        DebugData.Value[2] = 0;
+        DebugData.Value[3] = 0;
+        DebugData.Value[4] = 0;
+        DebugData.Value[5] = 0;
 
-        DebugData.Value[5] = ChassisShooting.SpeedPID.Error[0];
-        DebugData.Value[6] = ChassisShooting.Motor.Speed.Set;
-        DebugData.Value[7] = ChassisShooting.Motor.Speed.Real;
-        DebugData.Value[8] = ChassisShooting.SpeedPID.P;
-        DebugData.Value[9] = ChassisShooting.SpeedPID.I;
-        DebugData.Value[10] = ChassisShooting.SpeedPID.D;
-        DebugData.Value[11] = ChassisShooting.SpeedPID.Output;
-
+        //[6]-[11]是云台数据
         HAL_UART_Transmit_DMA(&huart1, (uint8_t *)&DebugData, sizeof(DebugData));
 
         CDC_Transmit_FS((uint8_t *)&DebugData, sizeof(DebugData));
@@ -61,3 +51,11 @@ void DebugTask(void const *argument)
 // DebugData.Value[3] = ChassisShooting.SpeedPID.I;
 // DebugData.Value[4] = ChassisShooting.SpeedPID.D;
 // DebugData.Value[5] = 10.f;
+
+//DebugData.Value[0] = ChassisShooting.PositionPID.Error[0];
+//DebugData.Value[1] = ChassisShooting.PositionPID.P;
+//DebugData.Value[2] = ChassisShooting.Motor.Position.UnwrapedAfterGear.Set;
+//DebugData.Value[3] = ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
+//DebugData.Value[4] = ChassisShooting.Motor.Current.Real;
+//DebugData.Value[5] = ChassisShooting.SpeedPID.Error[0];
+
