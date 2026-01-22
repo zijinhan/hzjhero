@@ -47,19 +47,19 @@ void DebugTask(void const *argument)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
 
-        DebugData.Value[0] = Inertial.Gyro[AZ];
-        DebugData.Value[1] = Inertial.Yaw;
-        DebugData.Value[2] = 0;  
-        DebugData.Value[3] = 0;
-        DebugData.Value[4] = 0;
-        DebugData.Value[5] = 0;
+        DebugData.Value[0] = Gimbal.Pitch.Motor.Position.Real;
+        DebugData.Value[1] = Controller.View.Pitch;
+        DebugData.Value[2] = Gimbal.Pitch.SpeedPID.P;
+        DebugData.Value[3] = Gimbal.Pitch.SpeedPID.I;  
+        DebugData.Value[4] = Gimbal.Pitch.SpeedPID.D;
+        DebugData.Value[5] = Gimbal.Pitch.SpeedPID.Output;
 
+        //在非调试情况下最好把下面的转发函数注释掉 以防可能的堵占
         DebugDataSend();
         //HAL_UART_Transmit_DMA(&huart6, (uint8_t *)&DebugData, sizeof(DebugData));
-
         //CDC_Transmit_FS((uint8_t*)&DebugData, sizeof(DebugData));
     }
-    // DebugData.Value[0] = Gimbal.Pitch.PositionPID.Error[0];
+        // DebugData.Value[0] = Gimbal.Pitch.PositionPID.Error[0];
         // DebugData.Value[1] = Gimbal.Pitch.PositionPID.Output;
         // DebugData.Value[2] = Gimbal.Pitch.SpeedPID.Output;
         // DebugData.Value[3] = Vision_ShootingControl();

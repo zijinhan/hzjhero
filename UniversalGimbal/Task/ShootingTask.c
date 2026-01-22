@@ -12,6 +12,7 @@
 
 #define SHOOTING_TASK_UPDATE_TICK 2
 #define FEEDING_PERIOD_TICK (1000 * 1 / SHOOTING_FREQ)
+#define FRICTIONSETSPEED    7000
 
 Shooting_t Shooting;
 
@@ -101,25 +102,28 @@ void ShootingTask(void const *argument)
 
         if (Controller.ShootingOn && Controller.FrictionOn)
         {
-            if (!Controller.AimingOn || !Vision.NUC->VisonResult == DETECTED_AND_LOCKED)
+            if (!Controller.AimingOn)
             {
-               // if (!Controller.LastShootingOn && isFeederReady)
+                if (HAL_GetTick() - Shooting.LastFeedingTick > FEEDING_PERIOD_TICK && isFeederReady)
+                {
                     ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
+                    Shooting.LastFeedingTick = HAL_GetTick();
+                }
             }
-            else if (Vision.NUC->VisonResult == DETECTED_AND_LOCKED || Controller.isBossMode)
+            else if (Controller.AimingOn && Vision.NUC->VisonResult == DETECTED_AND_LOCKED)
             {
-               // if (!Controller.LastShootingOn && isFeederReady)
+                if (HAL_GetTick() - Shooting.LastFeedingTick > FEEDING_PERIOD_TICK && isFeederReady)
+                {
                     ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
+                    Shooting.LastFeedingTick = HAL_GetTick();
+                }
             }
-            
         }
-        Controller.LastShootingOn = Controller.ShootingOn;
 
-        // 如果严重错误可能会考虑增加反转逻辑，帮助退弹
         if (Controller.FrictionOn == SET && isFatalError != 0 && Controller.isEnable == SET)
         {
-            Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Set = 7000;
-            Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Set = -7000;
+            Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Set = FRICTIONSETSPEED;
+            Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Set = -FRICTIONSETSPEED;
         }
         else
         {

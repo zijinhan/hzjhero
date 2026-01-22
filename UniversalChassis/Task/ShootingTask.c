@@ -140,8 +140,8 @@ static void Shooting_StateActions(void)
         // 卡弹检测
         Shooting_CheckStuck();
 
-        // 存在待发射弹丸并保证射频
-        if (ChassisShooting.PendingShots > 0 && (HAL_GetTick() - ChassisShooting.LastFeedingTick > FEEDING_PERIOD_TICK))
+        // 存在待发射弹丸
+        if (ChassisShooting.PendingShots > 0)
         {
             LEDStateChange(LED_G);
             Feeding_Once();
