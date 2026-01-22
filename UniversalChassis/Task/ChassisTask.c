@@ -170,12 +170,13 @@ void ChassisTask(void const *argument)
         }
         else
         {
-            // if (PowerControl.Cap->OutputVoltage.Real > 20)
-            //    CCW_CW = CHASSIS_SPIN_SPEED * (1 + 0.2f * arm_sin_f32(4 * (NowTick / 1000.f)));
-            // CCW_CW = CHASSIS_SPIN_SPEED;
-            // else
-            //      CCW_CW = CHASSIS_SPIN_SPEED;
-            CCW_CW = (RC_VTM.Pad.CH4 - 1024) * (CHASSIS_SPIN_SPEED / 660.f) + CHASSIS_SPIN_SPEED;
+            float time_sec = NowTick / 1000.f;
+            if (PowerControl.Cap->Rx.capEnergy > 20)
+                CCW_CW = CHASSIS_SPIN_SPEED * (0.8 + 0.3f * sinf(4.0f * time_sec));
+                //CCW_CW = CHASSIS_SPIN_SPEED;
+            else
+                CCW_CW = CHASSIS_SPIN_SPEED;
+            //CCW_CW = (RC_VTM.Pad.CH4 - 1024) * (CHASSIS_SPIN_SPEED / 660.f) + CHASSIS_SPIN_SPEED;
         }
         Chassis.Move.FB.Set = FB / (2 * PI * WHEEL_RADIUS) * Chassis.Wheel->Motor.GearRatio * 60.f;
         Chassis.Move.LR.Set = LR / (2 * PI * WHEEL_RADIUS) * Chassis.Wheel->Motor.GearRatio * 60.f;

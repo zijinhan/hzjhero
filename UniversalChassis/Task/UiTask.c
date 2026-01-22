@@ -55,7 +55,7 @@ void UiTask(void const *argument)
 
             UiState.isInitialized = 1;
         }
-
+        
         float YawSin, YawCos;
         NowTick = HAL_GetTick();
         switch (UiUpdateOrder[UiState.UpdateCounter])
