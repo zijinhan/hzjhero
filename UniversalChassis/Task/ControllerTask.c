@@ -80,7 +80,7 @@ void ControllerTask(void const *argument)
                 break;
             }
         }
-        else // 如果DUBS掉线 VTM在线 采用VTM控制
+        else // 如果DBUS掉线 VTM在线 采用VTM控制
         {
             switch (RC_VTM.Pad.Switch)
             {

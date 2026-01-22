@@ -58,11 +58,11 @@ void ShootingTask(void const *argument)
 
     M3508P100_Init(&ChassisShooting.Motor, 7);
 
-    PID_InitParam.kP = 120; //300
+    PID_InitParam.kP = 160; //300
     PID_InitParam.kI = 0;
     PID_InitParam.kD = 0;
     PID_InitParam.MaxError = FLOAT_MAX_VAL;
-    PID_InitParam.MaxOutput = 4000;    //10000
+    PID_InitParam.MaxOutput = 5000;    //10000
     PID_InitParam.I_Max = 0;
     PID_InitParam.DeadBand = 0;
     PID_InitParam.IntegralBand = FLOAT_MAX_VAL;
@@ -72,7 +72,7 @@ void ShootingTask(void const *argument)
     PID_InitParam.kI = 25;  //32
     PID_InitParam.kD = 0;    //0.05
     PID_InitParam.MaxError = FLOAT_MAX_VAL;
-    PID_InitParam.MaxOutput = 16000;    //14000
+    PID_InitParam.MaxOutput = 14000;    //14000
     PID_InitParam.I_Max = 1500;        //10000
     PID_InitParam.DeadBand = 0;
     PID_InitParam.IntegralBand = 2000;  //8000
@@ -140,8 +140,8 @@ static void Shooting_StateActions(void)
         // 卡弹检测
         Shooting_CheckStuck();
 
-        // 存在待发射弹丸并保证射频
-        if (ChassisShooting.PendingShots > 0 && (HAL_GetTick() - ChassisShooting.LastFeedingTick > FEEDING_PERIOD_TICK))
+        // 存在待发射弹丸
+        if (ChassisShooting.PendingShots > 0)
         {
             LEDStateChange(LED_G);
             Feeding_Once();

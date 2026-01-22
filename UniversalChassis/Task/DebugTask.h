@@ -8,6 +8,15 @@
 #include "stdint.h"
 #include "cmsis_os.h"
 
+typedef struct 
+{
+    uint32_t Head;
+    float Value[12];
+    uint32_t Tail;
+} DebugData_t;
+
 void DebugTask(void const * argument);
+
+extern volatile DebugData_t DebugData;
 
 #endif

@@ -160,7 +160,7 @@ void GimbalBoard_ReceiveState(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
 /// @brief 底盘接收到射击信息后的处理函数
 /// @param canHeader
 /// @param data
-void ChassisBoard_ReceiveShooting(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
+void GimbalBoard_ReceiveShooting(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
 {
     switch (canHeader->StdId)
     {
@@ -170,6 +170,23 @@ void ChassisBoard_ReceiveShooting(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8
         // 传入data以便之后扩展
         ChassisShooting_OnCANReceive(gimbalcmd, data);
         //Feeding_Once();
+        break;
+    default:
+        break;
+    }
+}
+
+void GimbalBoard_ReceiveDebugData(CAN_RxHeaderTypeDef *canheader, uint8_t data[8])
+{
+    switch (canheader->StdId)
+    {
+    case BOARD_COMM_GIMBAL_DEBUGDATA_CANID:
+        //DebugData.Head = data[0];
+        for (int i = 0; i < 6; i++)
+        {
+            DebugData.Value[i+6] = data[i+1];
+        }
+        //DebugData.Tail = data[7];
         break;
     default:
         break;

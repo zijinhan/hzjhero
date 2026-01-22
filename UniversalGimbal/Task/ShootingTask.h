@@ -49,6 +49,8 @@ typedef struct
 
     uint8_t Errflag;
 
+    uint32_t LastFeedingTick;
+
 } Shooting_t;
 
 void ShootingTask(void const *argument);

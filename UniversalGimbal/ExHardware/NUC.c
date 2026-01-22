@@ -38,8 +38,8 @@ enum
     KEY_LCTRL = 66,
     KEY_RCTRL = 70,
 
-    MOUSE_LEFT = 73,
-    MOUSE_RIGHT = 74
+    MOUSE_LEFT = 72,
+    MOUSE_RIGHT = 73
 };
 
 uint8_t NucRxBuf[NUC_PACKAGE_LENGTH] = {0};

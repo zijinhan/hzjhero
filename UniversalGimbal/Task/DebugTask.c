@@ -5,24 +5,36 @@
  * @version     v1.1
  * @date        2025-02-27
  * @details     发送数据供上位机绘制曲线
+ *              由于云台板两个uart接口被占用，改为向底盘转发debug数据
+ *              注意由于类型转换，小的浮点数读取不到
  */
 
 #include "header.h"
 
 #define DEBUG_TASK_UPDATE_TICK 2
 
-struct
-{
-    uint32_t Head;
-    float Value[6];
-    uint32_t Tail;
-} DebugData = {0};
+volatile DebugData_t DebugData;
 
-extern float temph;
-float Vision_YawPathPreview(void);
-float Vision_YawSpinAiming(void);
-float Vision_YawSpinAimingFunction(float phase);
-float Vision_YawSpinTargetPhase(void);
+static uint32_t LastDebugDataBackTick = 0;
+
+//extern float temph;
+//float Vision_YawPathPreview(void);
+//float Vision_YawSpinAiming(void);
+//float Vision_YawSpinAimingFunction(float phase);
+//float Vision_YawSpinTargetPhase(void);
+
+static void DebugDataSend(void)
+{
+    uint32_t NowTick = HAL_GetTick();
+
+    uint8_t Timeout = (NowTick - LastDebugDataBackTick >= 25);
+
+    if (Timeout)
+    {
+        ChassisBoard_SendDebug();
+        LastDebugDataBackTick = NowTick;
+    }
+}
 
 void DebugTask(void const *argument)
 {
@@ -35,18 +47,19 @@ void DebugTask(void const *argument)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
 
-        DebugData.Value[0] = Inertial.Accel[2];
-        DebugData.Value[1] = Inertial.Pitch;
-        DebugData.Value[2] = Inertial.Gyro[1];  
-        DebugData.Value[3] = Inertial.IMU->Temperature;
-        DebugData.Value[4] = 0;
-        DebugData.Value[5] = 0;
+        DebugData.Value[0] = Gimbal.Pitch.Motor.Position.Real;
+        DebugData.Value[1] = Controller.View.Pitch;
+        DebugData.Value[2] = Gimbal.Pitch.SpeedPID.P;
+        DebugData.Value[3] = Gimbal.Pitch.SpeedPID.I;  
+        DebugData.Value[4] = Gimbal.Pitch.SpeedPID.D;
+        DebugData.Value[5] = Gimbal.Pitch.SpeedPID.Output;
 
-        HAL_UART_Transmit_DMA(&huart6, (uint8_t *)&DebugData, sizeof(DebugData));
-
-        CDC_Transmit_FS((uint8_t*)&DebugData, sizeof(DebugData));
+        //在非调试情况下最好把下面的转发函数注释掉 以防可能的堵占
+        DebugDataSend();
+        //HAL_UART_Transmit_DMA(&huart6, (uint8_t *)&DebugData, sizeof(DebugData));
+        //CDC_Transmit_FS((uint8_t*)&DebugData, sizeof(DebugData));
     }
-    // DebugData.Value[0] = Gimbal.Pitch.PositionPID.Error[0];
+        // DebugData.Value[0] = Gimbal.Pitch.PositionPID.Error[0];
         // DebugData.Value[1] = Gimbal.Pitch.PositionPID.Output;
         // DebugData.Value[2] = Gimbal.Pitch.SpeedPID.Output;
         // DebugData.Value[3] = Vision_ShootingControl();
