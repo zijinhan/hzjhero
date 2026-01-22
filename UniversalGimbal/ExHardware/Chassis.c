@@ -236,7 +236,7 @@ void ChassisBoard_SendRcVision(void)
     {
         MouseMail->ID = BOARD_COMM_RC_VISION_MOUSE_CANID;
         MouseMail->DLC = 8;
-        memcpy(&MouseMail->Data[0], &NucRxBuf[22], 8); // x y z l r
+        memcpy(&MouseMail->Data[0], (uint8_t *)&NUC.RC.Mouse, 8); // x y z l r
         osMailPut(BoardCommTxMailQueue, MouseMail);
     }
 
@@ -245,7 +245,7 @@ void ChassisBoard_SendRcVision(void)
     {
         KeyMail->ID = BOARD_COMM_RC_VISION_KEY_CANID;
         KeyMail->DLC = 2;
-        memcpy(&KeyMail->Data[0], &NucRxBuf[30], 2); // key raw
+        memcpy(&KeyMail->Data[0], (uint8_t *)&NUC.RC.Key.Raw, 2); // key raw
         osMailPut(BoardCommTxMailQueue, KeyMail);
     }
 }
@@ -288,30 +288,31 @@ void ChassisBoard_SendState(void)
             ((Controller.FrictionOn ? 1 : 0) << 0) |
             ((Controller.ShootingOn ? 1 : 0) << 1) |
             ((Controller.AimingOn ? 1 : 0) << 2) |
+            ((Controller.isBossMode ? 1 : 0) << 3) |
             ((HAL_GetTick() - Vision.NUC->LastOnlineTick < 200 ? 1 : 0) << 4) |
-            ((Controller.isBossMode ? 1 : 0) << 5);
+            //((Controller.isBoxOn ? 1 : 0) << 5) |
+            ((Controller.isBossMode ? 1 : 0) << 6);
         StateMail->Data[1] = (int)Controller.VisionMode;
-        //StateMail->Data[2] = Vision.NUC->TargetID + 10;
+        StateMail->Data[2] = 10;
         osMailPut(BoardCommTxMailQueue, StateMail);
     }
 }
 
-void ChassisBoard_SendShooting(GimbalCommand_e cmd)  
-{  
-    BoardCommCanMail_t *ShootingMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);  
-    if (ShootingMail != NULL)  
-    {  
-        ShootingMail->ID  = BOARD_COMM_GIMBAL_SHOOTING_CANID;  
-        ShootingMail->DLC = 1;            
-        ShootingMail->Data[0] = (uint8_t)cmd;  
+void ChassisBoard_SendShooting(GimbalCommand_e cmd)
+{
+    BoardCommCanMail_t *ShootingMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
+    if (ShootingMail != NULL)
+    {
+        ShootingMail->ID = BOARD_COMM_GIMBAL_SHOOTING_CANID;
+        ShootingMail->DLC = 1;
+        ShootingMail->Data[0] = (uint8_t)cmd;
         for (uint8_t i = 1; i < 8; ++i)
         {
-            ShootingMail->Data[i] = 0;  
+            ShootingMail->Data[i] = 0;
         }
-        osMailPut(BoardCommTxMailQueue, ShootingMail); 
-    }  
-}  
-
+        osMailPut(BoardCommTxMailQueue, ShootingMail);
+    }
+}
 
 void ChassisBoard_SendFusionInsSpeed(void)
 {

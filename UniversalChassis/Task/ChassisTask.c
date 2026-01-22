@@ -203,6 +203,8 @@ void ChassisTask(void const *argument)
         //        Chassis_PowerLimitControl();
 
         // Chassis.Wheel[WHEEL_FL].Motor.Current.Set = 0;麦轮脱机检测调试
+        Chassis_RealPoewerCalculate();
+        Chassis_PowerControl();
         Chassis_MotorOutput();
     }
 }
@@ -318,21 +320,6 @@ void Chassis_RealPoewerCalculate(void)
     Chassis.ChassisEsmPower = TotalPower;
 }
 
-void Chassis_Disable(void)
-{
-    Chassis.Wheel[WHEEL_FL].Motor.Current.Set = 0;
-    Chassis.Wheel[WHEEL_FR].Motor.Current.Set = 0;
-    Chassis.Wheel[WHEEL_RL].Motor.Current.Set = 0;
-    Chassis.Wheel[WHEEL_RR].Motor.Current.Set = 0;
-    Chassis_MotorOutput();
-
-    PID_Clear(&Chassis.Wheel[WHEEL_FL].SpeedPID);
-    PID_Clear(&Chassis.Wheel[WHEEL_FR].SpeedPID);
-    PID_Clear(&Chassis.Wheel[WHEEL_RL].SpeedPID);
-    PID_Clear(&Chassis.Wheel[WHEEL_RR].SpeedPID);
-    PID_Clear(&Chassis.FollowPID);
-}
-
 float Max_Power_Caculate(void)
 {
     uint16_t powerBuff = 0;   // 能量值
@@ -368,8 +355,9 @@ float Max_Power_Caculate(void)
     fullMaxPower = fmaxf(Referee.RobotStatus.ChassisPowerLimit - Full_Error, Min_MaxPower);
 
     // 钳位用户设置的功率
-    return ConstrainF(Chassis.PowerLimitValue, fullMaxPower, baseMaxPower);
+    return ConstrainF(Chassis.PowerLimitValue, baseMaxPower, fullMaxPower);
 }
+
 void Chassis_PowerControl(void)
 {
     float totalError = 0;
@@ -416,12 +404,27 @@ void Chassis_PowerControl(void)
     }
 }
 
-//void Chassis_PowerLimitControl(void)
+void Chassis_Disable(void)
+{
+    Chassis.Wheel[WHEEL_FL].Motor.Current.Set = 0;
+    Chassis.Wheel[WHEEL_FR].Motor.Current.Set = 0;
+    Chassis.Wheel[WHEEL_RL].Motor.Current.Set = 0;
+    Chassis.Wheel[WHEEL_RR].Motor.Current.Set = 0;
+    Chassis_MotorOutput();
+
+    PID_Clear(&Chassis.Wheel[WHEEL_FL].SpeedPID);
+    PID_Clear(&Chassis.Wheel[WHEEL_FR].SpeedPID);
+    PID_Clear(&Chassis.Wheel[WHEEL_RL].SpeedPID);
+    PID_Clear(&Chassis.Wheel[WHEEL_RR].SpeedPID);
+    PID_Clear(&Chassis.FollowPID);
+}
+
+// void Chassis_PowerLimitControl(void)
 //{
-//    float TotalCurrent = abs(Chassis.Wheel[WHEEL_FL].Motor.Current.Set) +
-//                         abs(Chassis.Wheel[WHEEL_FR].Motor.Current.Set) +
-//                         abs(Chassis.Wheel[WHEEL_RL].Motor.Current.Set) +
-//                         abs(Chassis.Wheel[WHEEL_RR].Motor.Current.Set);
+//     float TotalCurrent = abs(Chassis.Wheel[WHEEL_FL].Motor.Current.Set) +
+//                          abs(Chassis.Wheel[WHEEL_FR].Motor.Current.Set) +
+//                          abs(Chassis.Wheel[WHEEL_RL].Motor.Current.Set) +
+//                          abs(Chassis.Wheel[WHEEL_RR].Motor.Current.Set);
 
 //    if (TotalCurrent > CurrentLimit)
 //    {

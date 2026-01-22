@@ -39,7 +39,7 @@ void ControllerTask(void const *argument)
     Controller.LastShootingOn = RESET;
     Controller.AimingOn = RESET;
     Controller.VisionMode = VISION_MODE_ARMOR;
-    //Controller.AimingInvRotateEnable = SET;
+    // Controller.AimingInvRotateEnable = SET;
     Controller.isBossMode = RESET;
     Controller.Move.FB.Set = 0;
     Controller.Move.LR.Set = 0;
@@ -134,9 +134,10 @@ void Controller_Pad_DBUS(void)
 
     if (!Controller.AimingOn)
     {
-      if(abs(RC_DBUS.Pad.CH2 - 1024)>4){
-        Controller.View.Yaw += -(RC_DBUS.Pad.CH2 - 1024) / 660.f * YAW_SENSITY_PAD * (CONTROLLER_TASK_UPDATE_TICK / 1000.f);
-      }
+        if (abs(RC_DBUS.Pad.CH2 - 1024) > 4)
+        {
+            Controller.View.Yaw += -(RC_DBUS.Pad.CH2 - 1024) / 660.f * YAW_SENSITY_PAD * (CONTROLLER_TASK_UPDATE_TICK / 1000.f);
+        }
         Controller.View.Pitch =
             PITCH_INIT_DEGREE +
             (((RC_DBUS.Pad.CH3 - 1024) > 0) ? ((RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MAX_DEGREE) : (-(RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MIN_DEGREE));
@@ -184,10 +185,11 @@ void Controller_Pad_VTM(void)
     else
         Controller.ShootingOn = RESET;
 }
+
 void Controller_MouseKeyboard(void)
 {
     isComputerMode.Value = 1;
-    
+
     if (Key_Update(&Mouse.R) == KEY_PRESSED)
     {
         if (!Controller.AimingOn)
@@ -202,7 +204,7 @@ void Controller_MouseKeyboard(void)
         Controller.AimingOn = RESET;
     }
 
-    //鼠标链路，现在的上位机的链路逻辑是，如果没开启自瞄或者没有识别到目标，就在ControlTask里做云台控制，否则在VisionTask里控制云台
+    // 鼠标链路，现在的上位机的链路逻辑是，如果没开启自瞄或者没有识别到目标，就在ControlTask里做云台控制，否则在VisionTask里控制云台
     if (Controller.ComputerDataSource == RC_COMPUTERDATA_FROM_VTM)
     {
         if (!Controller.AimingOn || Vision.NUC->VisonResult == NO_DETECTED)

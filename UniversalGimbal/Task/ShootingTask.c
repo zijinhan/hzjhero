@@ -27,6 +27,10 @@ void ChassisShootingErrors(void);
 void Shooting_MotorOutput(void);
 void Shooting_Disable(void);
 
+uint16_t ShooterBarrelHeat = 0;
+uint16_t Heatdiff = 0;
+uint32_t LastCoolTick = 0;
+
 void ShootingTask(void const *argument)
 {
     uint32_t PreviousWakeTime = osKernelSysTick();
@@ -111,8 +115,7 @@ void ShootingTask(void const *argument)
                 if (!Controller.LastShootingOn && isFeederReady)
                     ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
             }
-            
-        }
+                }
         Controller.LastShootingOn = Controller.ShootingOn;
 
         // 如果严重错误可能会考虑增加反转逻辑，帮助退弹

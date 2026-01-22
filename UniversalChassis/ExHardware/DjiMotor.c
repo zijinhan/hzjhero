@@ -197,7 +197,7 @@ int32_t DjiMotor_Current_Real2Command(DjiMotor_t *motor, float real)
 float DjiMotor_PowerEstimate(Motor_t *motor, float param0, float param1, float param2)
 {
     float PowerEstiValue;
-    float T = DjiMotor_Current_Command2Real(motor, motor->Current.Real) * motor->TorqueConstant; // 计算电机输出轴力矩
+    float T = DjiMotor_Current_Command2Real(motor, motor->Current.Set) * motor->TorqueConstant; // 计算电机输出轴力矩
     float Omega = RPM2RadsAfterGear(motor->Speed.Real, motor);
     PowerEstiValue = T * Omega + param0 * fabsf(Omega) + param1 * T * T + param2; // 功率估计公式
     return PowerEstiValue;

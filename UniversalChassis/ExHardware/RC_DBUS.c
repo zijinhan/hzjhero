@@ -1,16 +1,16 @@
 /**
  * @attention   采用UTF-8字符集编码
- * @brief       DT7 DBUS接收
- * @authors     北工大PIP战队 樊郡捷
- * @version     v1.0
- * @date        2024-10-14
- * @details     以后有新遥控器的话 应该再进一步做封装 继承这个类型
+ * @brief       NUC数据收发
+ * @authors     北工大PIP战队 刘诗厚
+ * @version     v2.0
+ * @date        2025-12-26
+ * @details     键位的提取上做了修改，上位机把所有的键位发送出来了,留出调试空间？而且上位机把鼠标的控制和云台自瞄耦合在一起了，所以下位机还需要做特化处理
  */
 
 #include "header.h"
 
 uint8_t DbusBuf[18];
-RC_DBUS_t RC_DBUS = { 0 };
+RC_DBUS_t RC_DBUS = {0};
 
 void RC_DBUS_Init(void)
 {
@@ -38,25 +38,25 @@ void RC_DBUS_Init(void)
 
 void RC_DBUS_RxCallback(void)
 {
-    RC_DBUS.Pad.CH0 = (DbusBuf[0] | (DbusBuf[1] << 8)) & 0x07ff;                                //Channel 0
-    RC_DBUS.Pad.CH1 = ((DbusBuf[1] >> 3) | (DbusBuf[2] << 5)) & 0x07ff;                         //Channel 1
-    RC_DBUS.Pad.CH2 = ((DbusBuf[2] >> 6) | (DbusBuf[3] << 2) | (DbusBuf[4] << 10)) & 0x07ff;    //Channel 2
-    RC_DBUS.Pad.CH3 = ((DbusBuf[4] >> 1) | (DbusBuf[5] << 7)) & 0x07ff;                         //Channel 3
+    RC_DBUS.Pad.CH0 = (DbusBuf[0] | (DbusBuf[1] << 8)) & 0x07ff;                             // Channel 0
+    RC_DBUS.Pad.CH1 = ((DbusBuf[1] >> 3) | (DbusBuf[2] << 5)) & 0x07ff;                      // Channel 1
+    RC_DBUS.Pad.CH2 = ((DbusBuf[2] >> 6) | (DbusBuf[3] << 2) | (DbusBuf[4] << 10)) & 0x07ff; // Channel 2
+    RC_DBUS.Pad.CH3 = ((DbusBuf[4] >> 1) | (DbusBuf[5] << 7)) & 0x07ff;                      // Channel 3
     RC_DBUS.Pad.CH4 = DbusBuf[16] | (DbusBuf[17] << 8);
-    RC_DBUS.Pad.S1 = ((DbusBuf[5] >> 4) & 0x000C) >> 2;                                         //SwitCH left
-    RC_DBUS.Pad.S2 = ((DbusBuf[5] >> 4) & 0x0003);                                              //SwitCH right
+    RC_DBUS.Pad.S1 = ((DbusBuf[5] >> 4) & 0x000C) >> 2; // SwitCH left
+    RC_DBUS.Pad.S2 = ((DbusBuf[5] >> 4) & 0x0003);      // SwitCH right
 
-    RC_DBUS.Mouse.X = DbusBuf[6] | (DbusBuf[7] << 8);                                           //Mouse X axis
-    RC_DBUS.Mouse.Y = DbusBuf[8] | (DbusBuf[9] << 8);                                           //Mouse Y axis
-    RC_DBUS.Mouse.Z = DbusBuf[10] | (DbusBuf[11] << 8);                                         //Mouse Z axis
-    RC_DBUS.Mouse.L = DbusBuf[12];                                                              //Mouse Left Is Press
-    RC_DBUS.Mouse.R = DbusBuf[13];                                                              //Mouse Right Is Press
-    RC_DBUS.Key.Raw = DbusBuf[14] | (DbusBuf[15] << 8);                                         //KeyBoard value
+    RC_DBUS.Mouse.X = DbusBuf[6] | (DbusBuf[7] << 8);   // Mouse X axis
+    RC_DBUS.Mouse.Y = DbusBuf[8] | (DbusBuf[9] << 8);   // Mouse Y axis
+    RC_DBUS.Mouse.Z = DbusBuf[10] | (DbusBuf[11] << 8); // Mouse Z axis
+    RC_DBUS.Mouse.L = DbusBuf[12];                      // Mouse Left Is Press
+    RC_DBUS.Mouse.R = DbusBuf[13];                      // Mouse Right Is Press
+    RC_DBUS.Key.Raw = DbusBuf[14] | (DbusBuf[15] << 8); // KeyBoard value
 
     uint32_t NowTick = HAL_GetTick();
     RC_DBUS.LastOnlineTick = NowTick;
 
-    if (NowTick - RC_VTM.LastOnlineTick > 100 && NowTick - RC_Vision.LastOnlineTick >100)
+    if (RC_Vision.EnableKeyBoardCtrl)
     {
         Mouse.X = RC_DBUS.Mouse.X;
         Mouse.Y = RC_DBUS.Mouse.Y;

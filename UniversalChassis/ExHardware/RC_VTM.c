@@ -67,28 +67,31 @@ void RC_VTM_RxCallback(void)
 
     uint32_t NowTick = HAL_GetTick();
 
-    Mouse.X = RC_VTM.Mouse.X;
-    Mouse.Y = RC_VTM.Mouse.Y;
-    Mouse.Z = RC_VTM.Mouse.Z;
-    Mouse.L.Value = RC_VTM.Mouse.L;
-    Mouse.R.Value = RC_VTM.Mouse.R;
+    if (RC_VTM.EnableKeyBoardCtrl)
+    {
+        Mouse.X = RC_VTM.Mouse.X;
+        Mouse.Y = RC_VTM.Mouse.Y;
+        Mouse.Z = RC_VTM.Mouse.Z;
+        Mouse.L.Value = RC_VTM.Mouse.L;
+        Mouse.R.Value = RC_VTM.Mouse.R;
 
-    Keyboard.W.Value = RC_VTM.Key.Code.W;
-    Keyboard.S.Value = RC_VTM.Key.Code.S;
-    Keyboard.A.Value = RC_VTM.Key.Code.A;
-    Keyboard.D.Value = RC_VTM.Key.Code.D;
-    Keyboard.Shift.Value = RC_VTM.Key.Code.Shift;
-    Keyboard.Ctrl.Value = RC_VTM.Key.Code.Ctrl;
-    Keyboard.Q.Value = RC_VTM.Key.Code.Q;
-    Keyboard.E.Value = RC_VTM.Key.Code.E;
-    Keyboard.R.Value = RC_VTM.Key.Code.R;
-    Keyboard.F.Value = RC_VTM.Key.Code.F;
-    Keyboard.G.Value = RC_VTM.Key.Code.G;
-    Keyboard.Z.Value = RC_VTM.Key.Code.Z;
-    Keyboard.X.Value = RC_VTM.Key.Code.X;
-    Keyboard.C.Value = RC_VTM.Key.Code.C;
-    Keyboard.V.Value = RC_VTM.Key.Code.V;
-    Keyboard.B.Value = RC_VTM.Key.Code.B;
+        Keyboard.W.Value = RC_VTM.Key.Code.W;
+        Keyboard.S.Value = RC_VTM.Key.Code.S;
+        Keyboard.A.Value = RC_VTM.Key.Code.A;
+        Keyboard.D.Value = RC_VTM.Key.Code.D;
+        Keyboard.Shift.Value = RC_VTM.Key.Code.Shift;
+        Keyboard.Ctrl.Value = RC_VTM.Key.Code.Ctrl;
+        Keyboard.Q.Value = RC_VTM.Key.Code.Q;
+        Keyboard.E.Value = RC_VTM.Key.Code.E;
+        Keyboard.R.Value = RC_VTM.Key.Code.R;
+        Keyboard.F.Value = RC_VTM.Key.Code.F;
+        Keyboard.G.Value = RC_VTM.Key.Code.G;
+        Keyboard.Z.Value = RC_VTM.Key.Code.Z;
+        Keyboard.X.Value = RC_VTM.Key.Code.X;
+        Keyboard.C.Value = RC_VTM.Key.Code.C;
+        Keyboard.V.Value = RC_VTM.Key.Code.V;
+        Keyboard.B.Value = RC_VTM.Key.Code.B;
+    }
 
     RC_VTM.LastOnlineTick = NowTick;
     RC_VTM.UpdateCounter++;

@@ -5,7 +5,7 @@
 #define UI_UPDATE_LOWFREQ 0
 #define UI_UPDATE_HIGHFREQ 1
 
-UiState_t UiState = { 0 };
+UiState_t UiState = {0};
 
 const int UiUpdateOrder[] = {
     UI_UPDATE_LOWFREQ,
@@ -20,7 +20,7 @@ const int UiUpdateOrder[] = {
     UI_UPDATE_HIGHFREQ,
 };
 
-void UiTask(void const* argument)
+void UiTask(void const *argument)
 {
     uint32_t PreviousWakeTime = osKernelSysTick();
 
@@ -93,7 +93,6 @@ void UiTask(void const* argument)
             ui_Main_LowFreq_IndicatorBox->color = Gimbal.isBoxOn ? UI_COLOR_GREEN : UI_COLOR_ORANGE;
 
             ui_Main_LowFreq_IndicatorSpin->color = Controller.isSpinMode ? UI_COLOR_GREEN : (Controller.isHurtFeedbackOn ? UI_COLOR_ORANGE : UI_COLOR_PURPLISH_RED);
-
 
             ui_Main_LowFreq_AimingCenter->color = Gimbal.isNucOnline ? UI_COLOR_GREEN : UI_COLOR_YELLOW;
 

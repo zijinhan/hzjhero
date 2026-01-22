@@ -19,16 +19,16 @@ typedef struct
         int CH4;
         int S1;
         int S2;
-    } Pad;  //手柄
+    } Pad; // 手柄
     struct
     {
         int X;
         int Y;
-        int Z;  //鼠标滚轮 十分不灵敏
+        int Z; // 鼠标滚轮 十分不灵敏
         int L;
         int R;
     } Mouse;
-    union   //联合体: 使Code结构体和Raw变量共用同一内存空间
+    union // 联合体: 使Code结构体和Raw变量共用同一内存空间
     {
         struct
         {
@@ -48,10 +48,12 @@ typedef struct
             int C : 1;
             int V : 1;
             int B : 1;
-        } Code; //位域结构体: 其成员所占用的空间按位计算 (引用时由编译器自动生成位运算操作)
+        } Code; // 位域结构体: 其成员所占用的空间按位计算 (引用时由编译器自动生成位运算操作)
 
         uint16_t Raw;
     } Key;
+
+    uint8_t EnableKeyBoardCtrl;
 
     uint32_t LastOnlineTick;
 

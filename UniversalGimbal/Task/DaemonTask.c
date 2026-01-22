@@ -24,7 +24,7 @@ void IdleTask(void const *argument)
     {
         // 记录空闲的微秒数
         int CounterVal = __HAL_TIM_GetCounter(&htim7);
-					while (CounterVal == __HAL_TIM_GetCounter(&htim7))
+        while (CounterVal == __HAL_TIM_GetCounter(&htim7))
             ;
         IdleCounter++;
     }
@@ -38,7 +38,7 @@ void DaemonTask(void const *argument)
     Daemon.CpuUsage = 0;
 
     // 开激光
-    Misc_Laser_Off();
+    // Misc_Laser_Off();
 
     // 创建一个空闲任务用于统计CPU占用率
     osThreadDef(Idle, IdleTask, osPriorityIdle, 0, 128);

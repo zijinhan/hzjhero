@@ -4,7 +4,7 @@
  * @authors     北工大PIP战队 刘诗厚
  * @version     v2.1
  * @date        2025-11-4
- * @details     实现了马伯龙的视觉下位机，把陀螺仪数据上发，接受目标角度即可
+ * @details     实现了mbl的视觉下位机，把陀螺仪数据上发，接受目标角度即可
  */
 
 #include "header.h"
@@ -27,7 +27,7 @@ void VisionTask(void const *argument)
 
         if (Controller.isEnable == RESET || NUC.VisonResult == NO_DETECTED || Controller.AimingOn == RESET)
             continue;
-        
+
         if (NUC.Pitch_ControlMode == ANGLE_CONTROL)
         {
             Controller.View.Pitch = Vision.NUC->PitchDataRecieve;
@@ -37,7 +37,7 @@ void VisionTask(void const *argument)
         {
             Controller.View.Yaw = Vision.NUC->YawDataRecieve;
         }
-  
+
         if (NUC.Pitch_ControlMode == ANGLE_INCRESEMENT_CONTROL)
         {
             Controller.View.Pitch = Vision.NUC->PitchDataRecieve + Inertial.Pitch;

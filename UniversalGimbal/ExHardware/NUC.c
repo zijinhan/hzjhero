@@ -137,6 +137,20 @@ void NUC_RC_RxCallback(void)
         Mouse.Z = NUC.RC.Mouse.Z;
         Mouse.L.Value = NUC.RC.Mouse.L;
         Mouse.R.Value = NUC.RC.Mouse.R;
+        Keyboard.W.Value = NUC.RC.Key.Code.W;
+        Keyboard.S.Value = NUC.RC.Key.Code.S;
+        Keyboard.A.Value = NUC.RC.Key.Code.A;
+        Keyboard.D.Value = NUC.RC.Key.Code.D;
+        Keyboard.Shift.Value = NUC.RC.Key.Code.Shift;
+        Keyboard.Ctrl.Value = NUC.RC.Key.Code.Ctrl;
+        Keyboard.Q.Value = NUC.RC.Key.Code.Q;
+        Keyboard.E.Value = NUC.RC.Key.Code.E;
+        Keyboard.R.Value = NUC.RC.Key.Code.R;
+        Keyboard.F.Value = NUC.RC.Key.Code.F;
+        Keyboard.G.Value = NUC.RC.Key.Code.G;
+        Keyboard.Z.Value = NUC.RC.Key.Code.Z;
+        Keyboard.X.Value = NUC.RC.Key.Code.X;
+        Keyboard.C.Value = NUC.RC.Key.Code.C;
         Keyboard.V.Value = NUC.RC.Key.Code.V;
         Keyboard.B.Value = NUC.RC.Key.Code.B;
     }
@@ -188,6 +202,8 @@ void NUC_RxCallback(int isFromUart)
     NUC.ShootingPremision = NucRxBuf[17] == 0xA8 ? 1 : 0;
 
     NUC_RC_RxCallback();
+
+    ChassisBoard_SendRcVision();
 
     NUC.UpdateCounter++;
     if (NowTick - NUC.LastFreqUpdateTick > 500)
