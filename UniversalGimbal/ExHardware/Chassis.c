@@ -347,12 +347,13 @@ void ChassisBoard_SendDebug(void)
     {
         DebugMail->ID = BOARD_COMM_GIMBAL_DEBUGDATA_CANID;
         DebugMail->DLC = 8;
-        DebugMail->Data[0] = DebugData.Head;
-        for (int i = 0; i < 6; i++)
-        {
-            DebugMail->Data[i + 1] = DebugData.Value[i];
-        }
-        DebugMail->Data[7] = DebugData.Tail;
+        //DebugMail->Data[0] = DebugData.Head;
+        memcpy(DebugMail->Data,(const void*)DebugData.Value,8);
+        // for (int i = 0; i < 6; i++)
+        // {
+        //     DebugMail->Data[i + 1] = DebugData.Value[i];
+        // }
+        //DebugMail->Data[7] = DebugData.Tail;
         osMailPut(BoardCommTxMailQueue, DebugMail);
     }
 }

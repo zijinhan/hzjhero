@@ -11,10 +11,12 @@
 #include "header.h"
 
 #define SHOOTING_TASK_UPDATE_TICK 2
-#define FEEDING_PERIOD_TICK (1000 * 1 / SHOOTING_FREQ)
+#define FEEDING_PERIOD_TICK (1000 * 2 / SHOOTING_FREQ)
 #define FRICTIONSETSPEED 7000
 
 Shooting_t Shooting;
+HXJservo_t   HXJservoYaw;
+HXJservo_t   HXJservoPitch;
 
 // 底盘错误标志位，控制是否允许发射
 int isFeederReady;
@@ -77,10 +79,16 @@ void ShootingTask(void const *argument)
     PID_InitParam.IntegralBand = 800;
     PID_Init(&Shooting.Friction_Synchronize.SpeedPID, &PID_InitParam);
 
+    HXJservo_Init(&HXJservoYaw, NULL, 0, HXJSERVO_YAW_ANGLE_INIT);
+    HXJservo_Init(&HXJservoPitch, NULL, 1, HXJSERVO_PITCH_ANGLE_INIT);
+
     int PrevEnableState = SET;
     uint32_t lastshootcmdtick = 0;
 
     ChassisBoard_SendShooting(GIMBAL_CMD_ENABLE);
+
+    HXJservo_SetAngle(&HXJservoYaw, HXJSERVO_YAW_ANGLE_INIT);
+    HXJservo_SetAngle(&HXJservoPitch, HXJSERVO_PITCH_ANGLE_INIT);
 
     while (1)
     {
@@ -126,6 +134,11 @@ void ShootingTask(void const *argument)
 
         if (Controller.FrictionOn == SET && isFatalError != 0 && Controller.isEnable == SET)
         {
+            // if (condition)
+            // {
+            //     /* code */
+            // }
+            
             Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Set = FRICTIONSETSPEED;
             Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Set = -FRICTIONSETSPEED;
         }

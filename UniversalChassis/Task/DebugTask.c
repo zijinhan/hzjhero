@@ -24,17 +24,18 @@ void DebugTask(void const *argument)
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
-        DebugData.Value[0] = Chassis.Move.CCW_CW.Set;
-        DebugData.Value[1] = Chassis.Move.CCW_CW.Real;
-        DebugData.Value[2] = Chassis.Wheel[0].Motor.Speed.Set;
-        DebugData.Value[3] = Chassis.Wheel[0].Motor.Speed.Real;
-        DebugData.Value[4] = PowerControl.Cap->Rx.capEnergy;
-        DebugData.Value[5] = 0;
+        
+        DebugData.Value[0] = 0; //ChassisShooting.PositionPID.Error[0];
+        DebugData.Value[1] = 0; //ChassisShooting.PositionPID.P;
+        DebugData.Value[2] = 0; //ChassisShooting.Motor.Position.UnwrapedAfterGear.Set;
+        DebugData.Value[3] = 0; //ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
+        DebugData.Value[4] = 0; //PowerControl.Cap->Rx.capEnergy;
+        DebugData.Value[5] = 0; //PowerControl.Cap->Rx.chassisPower;
 
         //[6]-[11]是云台数据
         HAL_UART_Transmit_DMA(&huart1, (uint8_t *)&DebugData, sizeof(DebugData));
 
-        CDC_Transmit_FS((uint8_t *)&DebugData, sizeof(DebugData));
+        //CDC_Transmit_FS((uint8_t *)&DebugData, sizeof(DebugData));
     }
 }
 

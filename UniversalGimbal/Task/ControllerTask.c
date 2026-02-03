@@ -141,7 +141,8 @@ void Controller_Pad_DBUS(void)
         Controller.View.Pitch =
             PITCH_INIT_DEGREE +
             (((RC_DBUS.Pad.CH3 - 1024) > 0) ? ((RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MAX_DEGREE) : (-(RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MIN_DEGREE));
-    }
+        //Controller.View.Pitch = 12.f;
+		}
 
     Controller.AimingOn = ((int)RC_DBUS.Pad.CH4 - 1024) < -500;
 

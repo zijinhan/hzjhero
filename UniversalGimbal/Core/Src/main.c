@@ -119,6 +119,7 @@ int main(void)
   CAN1_UniversalInit();
   CAN2_UniversalInit();
   RC_VTM_Init();
+  DWT_Init();
   /* USER CODE END 2 */
 
   /* Call init function for freertos objects (in freertos.c) */

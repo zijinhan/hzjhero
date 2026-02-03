@@ -27,7 +27,7 @@ static void DebugDataSend(void)
 {
     uint32_t NowTick = HAL_GetTick();
 
-    uint8_t Timeout = (NowTick - LastDebugDataBackTick >= 25);
+    uint8_t Timeout = (NowTick - LastDebugDataBackTick >= 0);
 
     if (Timeout)
     {
@@ -47,12 +47,12 @@ void DebugTask(void const *argument)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
 
-        DebugData.Value[0] = Gimbal.Pitch.Motor.Position.Real;
-        DebugData.Value[1] = Controller.View.Pitch;
-        DebugData.Value[2] = Gimbal.Pitch.SpeedPID.P;
-        DebugData.Value[3] = Gimbal.Pitch.SpeedPID.I;  
-        DebugData.Value[4] = Gimbal.Pitch.SpeedPID.D;
-        DebugData.Value[5] = Gimbal.Pitch.SpeedPID.Output;
+        DebugData.Value[0] = Shooting.Friction[SHOOTING_FRI_L].Motor.Current.Set;
+        DebugData.Value[1] = Shooting.Friction[SHOOTING_FRI_R].Motor.Current.Real;
+        DebugData.Value[2] = 0;
+        DebugData.Value[3] = 0;  
+        DebugData.Value[4] = 0;
+        DebugData.Value[5] = 0;
 
         //在非调试情况下最好把下面的转发函数注释掉 以防可能的堵占
         DebugDataSend();

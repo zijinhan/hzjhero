@@ -705,6 +705,11 @@
               <FileType>1</FileType>
               <FilePath>..\ExHardware\LKMotor.c</FilePath>
             </File>
+            <File>
+              <FileName>HXJservo.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\ExHardware\HXJservo.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

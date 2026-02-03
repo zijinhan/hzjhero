@@ -98,7 +98,7 @@ void ChassisTask(void const *argument)
     PID_InitParam.CircleResolution = 360;
     PID_InitParam.MaxError = 180;
     PID_InitParam.MaxOutput = 360;
-    PID_InitParam.DeadBand = 3; // 左右各 度的死区 如果更改下面自瞄判断处需要同步更改
+    PID_InitParam.DeadBand = 1; // 左右各 度的死区 如果更改下面自瞄判断处需要同步更改
     PID_Init(&Chassis.FollowPID, &PID_InitParam);
 
     osDelay(1000);
@@ -163,7 +163,7 @@ void ChassisTask(void const *argument)
                 }
             }
             // 自瞄跟随死区
-            Chassis.FollowPID.DeadBand = Gimbal.AimingOn ? 10 : 3; // 死区要初始化同步更改
+            Chassis.FollowPID.DeadBand = Gimbal.AimingOn ? 10 : 1; // 死区要初始化同步更改
 
             Chassis_FollowPID_Calc(&Chassis.FollowPID, MotorYawPosDegree, YawInitPosDegree + Wheel_Set + Chassis.HurtFeedbackAngle);
             CCW_CW = Chassis.FollowPID.Output;
@@ -172,8 +172,8 @@ void ChassisTask(void const *argument)
         {
             float time_sec = NowTick / 1000.f;
             if (PowerControl.Cap->Rx.capEnergy > 20)
-                CCW_CW = CHASSIS_SPIN_SPEED * (0.8 + 0.3f * sinf(4.0f * time_sec));
-                //CCW_CW = CHASSIS_SPIN_SPEED;
+                //CCW_CW = CHASSIS_SPIN_SPEED * (0.8 + 0.3f * sinf(4.0f * time_sec));
+                CCW_CW = CHASSIS_SPIN_SPEED;
             else
                 CCW_CW = CHASSIS_SPIN_SPEED;
             //CCW_CW = (RC_VTM.Pad.CH4 - 1024) * (CHASSIS_SPIN_SPEED / 660.f) + CHASSIS_SPIN_SPEED;
@@ -336,14 +336,15 @@ float Max_Power_Caculate(void)
     if (SuperCap_Checkconnect() && SuperCap.Rx.capEnergy != 0)
     {
         powerBuff = SuperCap.Rx.capEnergy;
-        fullBuffSet = 220;
-        baseBuffSet = 80;
+        fullBuffSet = 220;  //220
+        baseBuffSet = 80;   //80
     }
     else // 如果超级电容断线，则用裁判系统的剩余能量
     {
         powerBuff = Referee.PowerHeatData.BufferEnergy;
-        fullBuffSet = 50;
-        baseBuffSet = 30;
+        fullBuffSet = 50;   //50
+        baseBuffSet = 30;   //30
+
     }
 
     Min_MaxPower = Referee.RobotStatus.ChassisPowerLimit * 0.8f;
@@ -355,6 +356,8 @@ float Max_Power_Caculate(void)
     baseMaxPower = fmaxf(Referee.RobotStatus.ChassisPowerLimit - Base_Error, Min_MaxPower); // 计算功率上限
     fullMaxPower = fmaxf(Referee.RobotStatus.ChassisPowerLimit - Full_Error, Min_MaxPower);
 
+    //baseMaxPower = fmaxf(30 - Base_Error, Min_MaxPower); // 计算功率上限
+    //fullMaxPower = fmaxf(30 - Full_Error, Min_MaxPower);
     // 钳位用户设置的功率
     return ConstrainF(Chassis.PowerLimitValue, baseMaxPower, fullMaxPower);
 }
@@ -363,7 +366,8 @@ void Chassis_PowerControl(void)
 {
     float totalError = 0;
     float powerLimit = Max_Power_Caculate();
-
+    DebugData.Value[1] = powerLimit;
+    DebugData.Value[2]=Chassis.ChassisEsmPower;
     if (Chassis.ChassisEsmPower < powerLimit)
         return;
 

@@ -15,6 +15,11 @@
 #define SHOOTING_FRI_L 0
 #define SHOOTING_FRI_R 1
 
+#define HXJSERVO_YAW_ANGLE_INIT     -112.0
+#define HXJSERVO_PITCH_ANGLE_INIT   135.0
+#define HXJSERVO_YAW_ANGLE_TARGET   93.0
+#define HXJSERVO_PITCH_ANGLE_TARGET 100.0
+
 /**
  * @brief 向底盘发送的命令
  */

@@ -49,6 +49,7 @@
 #include "Misc.h"
 #include "Referee.h"
 #include "LKMotor.h"
+#include "HXJservo.h"
 
 // 外设
 #include "usart.h"
