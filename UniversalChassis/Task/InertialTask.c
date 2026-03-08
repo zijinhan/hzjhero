@@ -57,7 +57,7 @@ void InertialCalibrateTask(void const* argument)
             break;
     }
 
-    while (BMI088_init(&hspi1, 1) != BMI088_NO_ERROR);  //重新初始化 并执行校准
+    while (BMI088_init(&hspi1, 0) != BMI088_NO_ERROR);  //重新初始化 并执行校准
 
     Inertial.IMU->TempWhenCali = IMU_HEATER_TEMP_SET;   //作为温度PID的设置值
 
@@ -118,7 +118,7 @@ void Inertial_ImuInit(void)
     HAL_TIM_PWM_Start(&htim10, TIM_CHANNEL_1);
 
     Inertial.IMU = &BMI088;
-    while (BMI088_init(&hspi1, 0) != BMI088_NO_ERROR);  //即使需要校准 也需要先初始化芯片才能读取芯片温度
+    while (BMI088_init(&hspi1, 1) != BMI088_NO_ERROR);  //即使需要校准 也需要先初始化芯片才能读取芯片温度
 
     if (IMU_FlashCaliData->TimeStamp == IMU_CALI_TIMESTAMP)
     {

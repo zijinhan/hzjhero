@@ -50,8 +50,8 @@ void PowerControlTask(void const *argument)
         {
             if (Chassis.Wheel[i].Motor.isOffline == SET)
                 continue;
-            float Omega = RPM2RadsAfterGear(Chassis.Wheel[i].Motor.Speed.Real, &Chassis.Wheel->Motor);
-            float Torque = DjiMotor_Current_Command2Real(&Chassis.Wheel[i].Motor, Chassis.Wheel[i].Motor.Current.Real) * Chassis.Wheel->Motor.TorqueConstant;
+            float Omega = RPM2RadsAfterGear(Chassis.Wheel[i].Motor.Speed.Real, &Chassis.Wheel[i].Motor);
+            float Torque = DjiMotor_Current_Command2Real(&Chassis.Wheel[i].Motor, Chassis.Wheel[i].Motor.Current.Set) * Chassis.Wheel[i].Motor.TorqueConstant;
 
             ChassisIdealPower += Omega * Torque;
             sample[OMEGA] += fabsf(Omega);

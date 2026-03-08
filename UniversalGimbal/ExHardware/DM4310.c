@@ -16,8 +16,8 @@ typedef struct
 
     int RxID;
     int TxID;
-    uint16_t kP_int16;
-    uint16_t kD_int16;
+    //uint16_t kP_int16;
+    //uint16_t kD_int16;
 
     int isEnable;
     int ErrorFlag;
@@ -56,8 +56,13 @@ void DM4310_Init(DM4310_t* motor, int RxID, int TxID, float kP, float kD)
         DM4310_List[DM4310_ListCounter].Parent = motor;
         DM4310_List[DM4310_ListCounter].RxID = RxID;
         DM4310_List[DM4310_ListCounter].TxID = TxID;
-        DM4310_List[DM4310_ListCounter].kP_int16 = kP * 4096 / 500;
-        DM4310_List[DM4310_ListCounter].kD_int16 = kD * 4096 / 5;
+        //DM4310_List[DM4310_ListCounter].kP_int16 = kP * 4096 / 500;
+        //DM4310_List[DM4310_ListCounter].kD_int16 = kD * 4096 / 5;
+        motor->MIT_Data.kp = kP;
+        motor->MIT_Data.kd = kD;
+        motor->MIT_Data.TargetPos = 0;
+        motor->MIT_Data.TargetVel = 0;
+        motor->MIT_Data.TorqueFF  = 0;
         DM4310_List[DM4310_ListCounter].isEnable = RESET;
         DM4310_List[DM4310_ListCounter].ErrorFlag = 0;
 
@@ -86,11 +91,17 @@ void DM4310_Update(DM4310_t* motor, uint8_t data[8])
     DM4310_Special_t* DM4310_Special = motor->SpecialData;
 
     DM4310_Special->ErrorFlag = data[0] >> 4;
-    motor->Position.Real = (data[1] << 8) | (data[2]);
-    motor->Speed.Real = ((data[3] << 4) | (data[4] >> 4)) / 4096.f * 60.f / 3.1416f * 60.f;
-    motor->Current.Real = ((data[4] & 0xF) << 8) | (data[5]);
-    motor->Temperature = data[6] > data[7] ? data[6] : data[7];
 
+    uint16_t p_int = (data[1] << 8) | (data[2]);
+    uint16_t v_int = (data[3] << 4) | (data[4] >> 4);
+    uint16_t t_int = ((data[4] & 0xF) << 8) | (data[5]);
+
+    motor->MIT_Data.RealPosRad = uint_to_float(p_int, DM_P_MIN, DM_P_MAX, 16);
+    motor->MIT_Data.RealVelRad = uint_to_float(v_int, DM_V_MIN, DM_V_MAX, 12);
+
+    motor->Position.Real = p_int; 
+
+    motor->Temperature = data[6] > data[7] ? data[6] : data[7];
     motor->LastOnlineTick = HAL_GetTick();
 }
 
@@ -101,10 +112,25 @@ void DM4310_MitOutput(DM4310_t* motor)
     DM4310_Special_t* DM4310_Special = motor->SpecialData;
     
     if (!DM4310_Special->isEnable)
+    {
         DM4310_Enable(motor);
+        //return;
+    }
 
-    uint16_t SpeedSet = 0xFFF / 2 + motor->Speed.Set;
-    uint16_t CurrentSet = 0xFFF / 2 + motor->Current.Set;
+    //uint16_t SpeedSet = 0xFFF / 2 + motor->Speed.Set;
+    //uint16_t CurrentSet = 0xFFF / 2 + motor->Current.Set;
+
+    float p_des = motor->MIT_Data.TargetPos;
+    float v_des = motor->MIT_Data.TargetVel;
+    float kp    = motor->MIT_Data.kp;
+    float kd    = motor->MIT_Data.kd;
+    float t_ff  = motor->MIT_Data.TorqueFF;
+
+    uint16_t pos_int = float_to_uint(p_des, DM_P_MIN, DM_P_MAX, 16);
+    uint16_t vel_int = float_to_uint(v_des, DM_V_MIN, DM_V_MAX, 12);
+    uint16_t kp_int  = float_to_uint(kp, 0.0f, 500.0f, 12);
+    uint16_t kd_int  = float_to_uint(kd, 0.0f, 5.0f, 12);
+    uint16_t tor_int = float_to_uint(t_ff, DM_T_MIN, DM_T_MAX, 12);
 
     CAN_TxHeaderTypeDef TxMessage = { 0 };
     uint8_t Data[8] = { 0 };
@@ -112,14 +138,14 @@ void DM4310_MitOutput(DM4310_t* motor)
     TxMessage.StdId = DM4310_Special->TxID;
     TxMessage.DLC = 8;
 
-    Data[0] = (uint8_t)(motor->Position.Set >> 8);
-    Data[1] = (uint8_t)motor->Position.Set;
-    Data[2] = (uint8_t)(SpeedSet >> 4);
-    Data[3] = (uint8_t)(((SpeedSet << 4) & 0xF0) | ((DM4310_Special->kP_int16 >> 8) & 0x0F));
-    Data[4] = (uint8_t)DM4310_Special->kP_int16;
-    Data[5] = (uint8_t)(DM4310_Special->kD_int16 >> 4);
-    Data[6] = (uint8_t)(((DM4310_Special->kD_int16 << 4) & 0xF0) | ((CurrentSet >> 8) & 0x0F));
-    Data[7] = (uint8_t)CurrentSet;
+    Data[0] = (pos_int >> 8);
+    Data[1] = pos_int;
+    Data[2] = (vel_int >> 4);
+    Data[3] = ((vel_int & 0xF) << 4) | (kp_int >> 8);
+    Data[4] = kp_int;
+    Data[5] = (kd_int >> 4);
+    Data[6] = ((kd_int & 0xF) << 4) | (tor_int >> 8);
+    Data[7] = tor_int;
 
     uint32_t TxFifoUsed;
     HAL_CAN_AddTxMessage(&hcan1, &TxMessage, Data, &TxFifoUsed);
@@ -169,4 +195,28 @@ void DM4310_SetZero(DM4310_t* motor)
 
     uint32_t TxFifoUsed;
     HAL_CAN_AddTxMessage(&hcan1, &TxMessage, Data, &TxFifoUsed);
+}
+
+static uint16_t float_to_uint(float x, float x_min, float x_max, int bits)
+{
+    float span = x_max - x_min;
+    float offset = x_min;
+    if (x > x_max)
+    {
+        x = x_max;
+    }
+
+    if (x < x_min)
+    {
+        x = x_min;
+    }
+
+    return (uint16_t)( (x - offset) * ( (float)( (1 << bits) - 1 ) ) / span );
+}
+
+static float uint_to_float(int x_int, float x_min, float x_max, int bits)
+{
+    float span = x_max - x_min;
+    float offset = x_min;
+    return ((float)x_int * span / (float)((1 << bits) - 1)) + offset;
 }

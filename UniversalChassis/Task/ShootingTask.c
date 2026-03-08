@@ -80,6 +80,7 @@ void ShootingTask(void const *argument)
 
     // 状态初始化
     ChassisShooting.State = FEEDER_STATE_IDLE;
+    ChassisShooting.Calibrating_Phase = 0;
     ChassisShooting.isEnable = 0;
     FeederZeroOffset = 0.0f;
 
@@ -98,7 +99,7 @@ void ShootingTask(void const *argument)
         Shooting_StateSend(); // 向云台发送错误标志
 
         // 非失能才进行PID解算
-        if (ChassisShooting.State == FEEDER_STATE_CALIBRATING)
+        if (ChassisShooting.State == FEEDER_STATE_CALIBRATING && ChassisShooting.Calibrating_Phase == 0)
         {
             ChassisShooting.Motor.Speed.Set = CALIBRATING_SPEED;
             PID_Calc(&ChassisShooting.SpeedPID, ChassisShooting.Motor.Speed.Real, ChassisShooting.Motor.Speed.Set);
@@ -216,6 +217,7 @@ static void Shooting_StateTrans(void)
         if (!ChassisShooting.isEnable)
         {
             ChassisShooting.State = FEEDER_STATE_DISABLED;
+            ChassisShooting.Calibrating_Phase = 0;
             break;
         }
         
@@ -225,13 +227,6 @@ static void Shooting_StateTrans(void)
         }
         
         Shooting_Calibrating();
-
-        if (NowTick - ChassisShooting.StateChangeTick > CALIBRATING_TIMEOUT)
-        {
-            FeederZeroOffset = ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
-            ChassisShooting.State = FEEDER_STATE_IDLE;
-            Shooting_Idle();
-        }
         break;
     }
     case FEEDER_STATE_IDLE:
@@ -445,12 +440,31 @@ void Shooting_Disable(void)
 
 static void Shooting_Calibrating(void)
 {
-    if (fabsf(ChassisShooting.Motor.Current.Real) > CALIBRATING_CURRENT)
+    uint32_t NowTick = HAL_GetTick();
+
+    if (ChassisShooting.Calibrating_Phase == 0)
     {
-        float current_degree = ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
-        FeederZeroOffset = current_degree - CALIBRATING_OFFSET_ANGLE;
-        ChassisShooting.State = FEEDER_STATE_IDLE;
-        Shooting_Idle();
+        if (fabsf(ChassisShooting.Motor.Current.Real) > CALIBRATING_CURRENT || NowTick - ChassisShooting.StateChangeTick >= 5000)
+        {
+            float current_degree = ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
+            ChassisShooting.Motor.Position.UnwrapedAfterGear.Set = current_degree - CALIBRATING_OFFSET_ANGLE;
+
+            ChassisShooting.Calibrating_Phase = 1;
+        }
+    }
+    else if (ChassisShooting.Calibrating_Phase == 1)
+    {
+        float Error = ChassisShooting.Motor.Position.UnwrapedAfterGear.Set - ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
+
+        if (fabsf(Error) < 2.0f)
+        {
+            FeederZeroOffset = ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
+
+            ChassisShooting.Calibrating_Phase = 0;
+
+            ChassisShooting.State = FEEDER_STATE_IDLE;
+            Shooting_Idle();
+        }
     }
 }
 

@@ -59,6 +59,8 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define LASER_Pin GPIO_PIN_8
 #define LASER_GPIO_Port GPIOC
+#define SW_UART_TX_Pin GPIO_PIN_1
+#define SW_UART_TX_GPIO_Port GPIOF
 #define LED_G_Pin GPIO_PIN_11
 #define LED_G_GPIO_Port GPIOH
 #define CS1_Accel_Pin GPIO_PIN_4

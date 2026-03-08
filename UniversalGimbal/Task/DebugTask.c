@@ -25,12 +25,29 @@ static uint32_t LastDebugDataBackTick = 0;
 
 static void DebugDataSend(void)
 {
+    
+    
     uint32_t NowTick = HAL_GetTick();
-
     uint8_t Timeout = (NowTick - LastDebugDataBackTick >= 0);
 
     if (Timeout)
     {
+        // for (int i = 0; i < 4; i++)
+        // {
+        //     float temp = DebugData.Value[i];
+
+        //     if (temp > 32767.0f)
+        //     {
+        //         temp = 32767.0f;
+        //     }
+        //     else if (temp < -32768.0f)
+        //     {
+        //         temp = -32768.0f;
+        //     }
+
+        //     DebugData.SendValue[i] = (int16_t)temp;
+        // }
+        
         ChassisBoard_SendDebug();
         LastDebugDataBackTick = NowTick;
     }
@@ -46,17 +63,15 @@ void DebugTask(void const *argument)
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
-
-        DebugData.Value[0] = Shooting.Friction[SHOOTING_FRI_L].Motor.Current.Set;
-        DebugData.Value[1] = Shooting.Friction[SHOOTING_FRI_R].Motor.Current.Real;
+        
+        DebugData.Value[0] = Shooting.Friction[0].Motor.Speed.Real;
+        DebugData.Value[1] = Shooting.Friction[1].Motor.Speed.Real;
         DebugData.Value[2] = 0;
-        DebugData.Value[3] = 0;  
-        DebugData.Value[4] = 0;
-        DebugData.Value[5] = 0;
+        DebugData.Value[3] = 0;
 
         //在非调试情况下最好把下面的转发函数注释掉 以防可能的堵占
         DebugDataSend();
-        //HAL_UART_Transmit_DMA(&huart6, (uint8_t *)&DebugData, sizeof(DebugData));
+        //HAL_UART_Transmit_DMA(&huart1, (uint8_t *)&DebugData, sizeof(DebugData));
         //CDC_Transmit_FS((uint8_t*)&DebugData, sizeof(DebugData));
     }
         // DebugData.Value[0] = Gimbal.Pitch.PositionPID.Error[0];
@@ -70,5 +85,10 @@ void DebugTask(void const *argument)
         // DebugData.Value[1] = Inertial.Yaw;          //位置实际值
         // DebugData.Value[2] = Gimbal.Yaw.SpeedPID.Output;  //速度设定值
         // DebugData.Value[3] = Inertial.Gyro[AZ];     //速度实际值
+
+        // DebugData.Value[0] = Inertial.Gyro[AZ];
+        // DebugData.Value[1] = Gimbal.Yaw.PositionPID.Output;
+        // DebugData.Value[2] = 0;
+        // DebugData.Value[3] = 0;  
 
 }

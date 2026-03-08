@@ -11,8 +11,10 @@
 typedef struct 
 {
     uint32_t Head;
-    float Value[12];
+    float Value[8];
     uint32_t Tail;
+
+    float TempValue[4];
 } DebugData_t;
 
 void DebugTask(void const * argument);

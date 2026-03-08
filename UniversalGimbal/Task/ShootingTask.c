@@ -11,8 +11,8 @@
 #include "header.h"
 
 #define SHOOTING_TASK_UPDATE_TICK 2
-#define FEEDING_PERIOD_TICK (1000 * 2 / SHOOTING_FREQ)
-#define FRICTIONSETSPEED 7000
+#define FEEDING_PERIOD_TICK (1000 * 1 / SHOOTING_FREQ)
+
 
 Shooting_t Shooting;
 HXJservo_t   HXJservoYaw;
@@ -47,16 +47,16 @@ void ShootingTask(void const *argument)
     M3508_Init(&Shooting.Friction[SHOOTING_FRI_R].Motor, 2);
 
     // 摩擦轮采用分段参数 PID参数在计算函数中根据误差大小赋值
-    PID_InitParam.kP = 7.2;
-    PID_InitParam.kI = 15;
-    PID_InitParam.kD = 0.0002;
-    PID_InitParam.MaxError = FLOAT_MAX_VAL;
-    PID_InitParam.MaxOutput = 10000;
-    PID_InitParam.I_Max = 200;
-    PID_InitParam.DeadBand = 0;
-    PID_InitParam.IntegralBand = 600;
-    PID_Init(&Shooting.Friction[SHOOTING_FRI_L].SpeedPID, &PID_InitParam);
-    LPF_1stOrderIIR_Init(&Shooting.Friction[SHOOTING_FRI_L].SpeedFilter, SHOOTING_TASK_UPDATE_TICK / 1000.f, 12);
+    // PID_InitParam.kP = 7.2;
+    // PID_InitParam.kI = 15;
+    // PID_InitParam.kD = 0.0002;
+    // PID_InitParam.MaxError = FLOAT_MAX_VAL;
+    // PID_InitParam.MaxOutput = 10000;
+    // PID_InitParam.I_Max = 200;
+    // PID_InitParam.DeadBand = 0;
+    // PID_InitParam.IntegralBand = 600;
+    // PID_Init(&Shooting.Friction[SHOOTING_FRI_L].SpeedPID, &PID_InitParam);
+    // LPF_1stOrderIIR_Init(&Shooting.Friction[SHOOTING_FRI_L].SpeedFilter, SHOOTING_TASK_UPDATE_TICK / 1000.f, 12);
 
     PID_InitParam.kP = 7.2;
     PID_InitParam.kI = 10;
@@ -66,18 +66,20 @@ void ShootingTask(void const *argument)
     PID_InitParam.I_Max = 200;
     PID_InitParam.DeadBand = 0;
     PID_InitParam.IntegralBand = 600;
+    PID_Init(&Shooting.Friction[SHOOTING_FRI_L].SpeedPID, &PID_InitParam);
     PID_Init(&Shooting.Friction[SHOOTING_FRI_R].SpeedPID, &PID_InitParam);
+    LPF_1stOrderIIR_Init(&Shooting.Friction[SHOOTING_FRI_L].SpeedFilter, SHOOTING_TASK_UPDATE_TICK / 1000.f, 12);
     LPF_1stOrderIIR_Init(&Shooting.Friction[SHOOTING_FRI_R].SpeedFilter, SHOOTING_TASK_UPDATE_TICK / 1000.f, 12);
 
-    PID_InitParam.kP = 0;
-    PID_InitParam.kI = 0;
-    PID_InitParam.kD = 0.0006;
-    PID_InitParam.MaxError = FLOAT_MAX_VAL;
-    PID_InitParam.MaxOutput = 10000;
-    PID_InitParam.I_Max = 200;
-    PID_InitParam.DeadBand = 0;
-    PID_InitParam.IntegralBand = 800;
-    PID_Init(&Shooting.Friction_Synchronize.SpeedPID, &PID_InitParam);
+    // PID_InitParam.kP = 0;
+    // PID_InitParam.kI = 0;
+    // PID_InitParam.kD = 0.0006;
+    // PID_InitParam.MaxError = FLOAT_MAX_VAL;
+    // PID_InitParam.MaxOutput = 10000;
+    // PID_InitParam.I_Max = 200;
+    // PID_InitParam.DeadBand = 0;
+    // PID_InitParam.IntegralBand = 800;
+    // PID_Init(&Shooting.Friction_Synchronize.SpeedPID, &PID_InitParam);
 
     HXJservo_Init(&HXJservoYaw, NULL, 0, HXJSERVO_YAW_ANGLE_INIT);
     HXJservo_Init(&HXJservoPitch, NULL, 1, HXJSERVO_PITCH_ANGLE_INIT);
@@ -112,6 +114,36 @@ void ShootingTask(void const *argument)
             PrevEnableState = Controller.isEnable;
         }
 
+        if (Shooting.Sight.SightYawOn != Shooting.Sight.PreSightYaw)
+        {
+            if (Shooting.Sight.SightYawOn == SET)
+            {
+                HXJservo_SetAngle(&HXJservoYaw, HXJSERVO_YAW_ANGLE_TARGET);
+                //HXJservo_SetAngle(&HXJservoPitch, HXJSERVO_PITCH_ANGLE_TARGET);
+            }
+            else
+            {
+                HXJservo_SetAngle(&HXJservoYaw, HXJSERVO_YAW_ANGLE_INIT);
+                //HXJservo_SetAngle(&HXJservoPitch, HXJSERVO_PITCH_ANGLE_INIT);
+            }
+            Shooting.Sight.PreSightYaw = Shooting.Sight.SightYawOn;
+        }
+
+        if (Shooting.Sight.SightPitchOn != Shooting.Sight.PreSightPitch)
+        {
+            if (Shooting.Sight.SightPitchOn == SET)
+            {
+                //HXJservo_SetAngle(&HXJservoYaw, HXJSERVO_YAW_ANGLE_TARGET);
+                HXJservo_SetAngle(&HXJservoPitch, HXJSERVO_PITCH_ANGLE_TARGET);
+            }
+            else
+            {
+                //HXJservo_SetAngle(&HXJservoYaw, HXJSERVO_YAW_ANGLE_INIT);
+                HXJservo_SetAngle(&HXJservoPitch, HXJSERVO_PITCH_ANGLE_INIT);
+            }
+            Shooting.Sight.PreSightPitch = Shooting.Sight.SightPitchOn;
+        }
+
         if (Controller.ShootingOn && Controller.FrictionOn)
         {
             if (!Controller.AimingOn)
@@ -134,13 +166,16 @@ void ShootingTask(void const *argument)
 
         if (Controller.FrictionOn == SET && isFatalError != 0 && Controller.isEnable == SET)
         {
-            // if (condition)
-            // {
-            //     /* code */
-            // }
-            
-            Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Set = FRICTIONSETSPEED;
-            Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Set = -FRICTIONSETSPEED;
+            if (Shooting.DeployModeOn)
+            {
+                Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Set = FRICTIONDEPLOYSETSPEED;
+                Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Set = -FRICTIONDEPLOYSETSPEED;
+            }
+            else
+            {
+                Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Set = FRICTIONSETSPEED;
+                Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Set = -FRICTIONSETSPEED;
+            }
         }
         else
         {
@@ -187,9 +222,11 @@ void Shooting_FrictionSpeedPID_Calc(int frictionNum)
 
 void Shooting_FrictionSynchronizedPID_Calc(void)
 {
-    PID_Calc(&Shooting.Friction_Synchronize.SpeedPID, Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Real + Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Real, 0);
-    Shooting.Friction[SHOOTING_FRI_L].Motor.Current.Set = Shooting.Friction[SHOOTING_FRI_L].SpeedPID.Output + Shooting.Friction_Synchronize.SpeedPID.Output;
-    Shooting.Friction[SHOOTING_FRI_R].Motor.Current.Set = Shooting.Friction[SHOOTING_FRI_R].SpeedPID.Output + Shooting.Friction_Synchronize.SpeedPID.Output;
+    // PID_Calc(&Shooting.Friction_Synchronize.SpeedPID, Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Real + Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Real, 0);
+    // Shooting.Friction[SHOOTING_FRI_L].Motor.Current.Set = Shooting.Friction[SHOOTING_FRI_L].SpeedPID.Output + Shooting.Friction_Synchronize.SpeedPID.Output;
+    // Shooting.Friction[SHOOTING_FRI_R].Motor.Current.Set = Shooting.Friction[SHOOTING_FRI_R].SpeedPID.Output + Shooting.Friction_Synchronize.SpeedPID.Output;
+    Shooting.Friction[SHOOTING_FRI_L].Motor.Current.Set = Shooting.Friction[SHOOTING_FRI_L].SpeedPID.Output;
+    Shooting.Friction[SHOOTING_FRI_R].Motor.Current.Set = Shooting.Friction[SHOOTING_FRI_R].SpeedPID.Output;
 }
 
 void Shooting_MotorOutput(void)

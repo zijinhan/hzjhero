@@ -181,17 +181,16 @@ void GimbalBoard_ReceiveDebugData(CAN_RxHeaderTypeDef *canheader, uint8_t data[8
     switch (canheader->StdId)
     {
     case BOARD_COMM_GIMBAL_DEBUGDATA_CANID:
-        //DebugData.Head = data[0];
-        //for (int i = 0; i < 6; i++)
-        //{
-          //  DebugData.Value[i+6] = data[i+1];
-        //}
-        // DebugData.Value[6] = data[1];
-        // DebugData.Value[7] = data[2];
-        memcpy(&DebugData.Value[6],data,8);
-				DebugData.Value[7]*=-1;
-        //DebugData.Tail = data[7];
+    {
+        int16_t temp_int16Data[4];
+        //memcpy(temp_int16Data, data, 8);
+        memcpy(DebugData.TempValue, data, 8);
+        // for (int i = 0; i < 4; i++)
+        // {
+        //     DebugData.TempValue[i] = (float)temp_int16Data[i];
+        // }
         break;
+    }
     default:
         break;
     }

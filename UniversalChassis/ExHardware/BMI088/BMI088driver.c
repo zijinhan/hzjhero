@@ -110,13 +110,13 @@ static uint8_t write_BMI088_gyro_reg_data_error[BMI088_WRITE_GYRO_REG_NUM][3] =
 
 static void Calibrate_MPU_Offset(IMU_Data_t *bmi088);
 
-void BMI088_Init(SPI_HandleTypeDef *bmi088_SPI, uint8_t calibrate)
-{
-    while (BMI088_init(bmi088_SPI, calibrate))
-    {
-        ;
-    }
-}
+//void BMI088_Init(SPI_HandleTypeDef *bmi088_SPI, uint8_t calibrate)
+//{
+//    while (BMI088_init(bmi088_SPI, calibrate))
+//    {
+//        ;
+//    }
+//}
 
 uint8_t BMI088_init(SPI_HandleTypeDef *bmi088_SPI, uint8_t calibrate)
 {

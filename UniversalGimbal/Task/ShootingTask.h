@@ -15,9 +15,12 @@
 #define SHOOTING_FRI_L 0
 #define SHOOTING_FRI_R 1
 
-#define HXJSERVO_YAW_ANGLE_INIT     -112.0
+#define FRICTIONSETSPEED 4800
+#define FRICTIONDEPLOYSETSPEED 7000
+
+#define HXJSERVO_YAW_ANGLE_INIT     87.0
 #define HXJSERVO_PITCH_ANGLE_INIT   135.0
-#define HXJSERVO_YAW_ANGLE_TARGET   93.0
+#define HXJSERVO_YAW_ANGLE_TARGET   -114.0
 #define HXJSERVO_PITCH_ANGLE_TARGET 100.0
 
 /**
@@ -51,6 +54,17 @@ typedef struct
     {
         int PrevTick;
     } Feeding;
+
+    struct 
+    {
+        int SightYawOn;
+        int PreSightYaw;
+
+        int SightPitchOn;
+        int PreSightPitch;
+    } Sight;
+
+    int DeployModeOn;
 
     uint8_t Errflag;
 

@@ -56,6 +56,18 @@ typedef struct
 
     void *SpecialData;
 
+    struct 
+    {
+        float kp;
+        float kd;
+        float TargetPos;
+        float TargetVel;
+        float TorqueFF;
+
+        float RealPosRad;
+        float RealVelRad;
+    } MIT_Data;
+
     uint32_t LastOnlineTick;
 } Motor_t;
 

@@ -14,7 +14,7 @@
 #define CALIBRATING_SPEED        1000.f
 #define CALIBRATING_CURRENT      2000
 #define CALIBRATING_TIMEOUT      5000
-#define CALIBRATING_OFFSET_ANGLE 5.f
+#define CALIBRATING_OFFSET_ANGLE 52.0f
 
 #define STUCK_REVERSING_TIME     2000    //允许的卡弹反转时间
 
@@ -74,6 +74,9 @@ typedef struct
     uint8_t  StuckCounter;
     float    StuckPosition;      //卡弹时电机位置
     float    OriginalTarget;    //卡弹时目标位置
+
+    // 初始化回退标志
+    volatile uint8_t Calibrating_Phase;
 
     // 使能标志
     volatile uint8_t isEnable;

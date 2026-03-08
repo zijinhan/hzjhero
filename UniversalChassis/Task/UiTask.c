@@ -5,7 +5,7 @@
 #define UI_UPDATE_LOWFREQ 0
 #define UI_UPDATE_HIGHFREQ 1
 
-UiState_t UiState = {0};
+UiState_t UiState = { 0 };
 
 const int UiUpdateOrder[] = {
     UI_UPDATE_LOWFREQ,
@@ -20,7 +20,7 @@ const int UiUpdateOrder[] = {
     UI_UPDATE_HIGHFREQ,
 };
 
-void UiTask(void const *argument)
+void UiTask(void const* argument)
 {
     uint32_t PreviousWakeTime = osKernelSysTick();
 
@@ -55,13 +55,13 @@ void UiTask(void const *argument)
 
             UiState.isInitialized = 1;
         }
-        
+
         float YawSin, YawCos;
         NowTick = HAL_GetTick();
         switch (UiUpdateOrder[UiState.UpdateCounter])
         {
         case UI_UPDATE_HIGHFREQ:
-            arm_sin_cos_f32(-(Gimbal.MotorYaw.Position.Real - YAW_INIT_ENCODER) * 360.f / Gimbal.MotorYaw.EncoderResolution, &YawSin, &YawCos);
+            //arm_sin_cos_f32(-(Gimbal.MotorYaw.Position.Real - YAW_INIT_ENCODER) * 360.f / Gimbal.MotorYaw.EncoderResolution, &YawSin, &YawCos);
 
             ui_Main_HighFreq_ArmorFront->start_x = 1650 - 70 * YawSin;
             ui_Main_HighFreq_ArmorFront->start_y = 680 + 70 * YawCos;
@@ -94,57 +94,58 @@ void UiTask(void const *argument)
 
             ui_Main_LowFreq_IndicatorSpin->color = Controller.isSpinMode ? UI_COLOR_GREEN : (Controller.isHurtFeedbackOn ? UI_COLOR_ORANGE : UI_COLOR_PURPLISH_RED);
 
-            ui_Main_LowFreq_AimingCenter->color = Gimbal.isNucOnline ? UI_COLOR_GREEN : UI_COLOR_YELLOW;
+
+            ui_Main_LowFreq_AimingCenter->color = Gimbal.isNucOnline ?  UI_COLOR_GREEN  : UI_COLOR_YELLOW;
 
             switch (Gimbal.VisionTargetID + (Referee.RobotStatus.RobotId < 100 ? 100 : 0))
             {
             case 1:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.Red1RobotHP;
+                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_1_robot_HP;
                 break;
             case 2:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.Red2RobotHP;
+                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_2_robot_HP;
                 break;
             case 3:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.Red3RobotHP;
+                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_3_robot_HP;
                 break;
             case 4:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.Red4RobotHP;
+                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_4_robot_HP;
                 break;
             case 5:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.Red5RobotHP;
+                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.reserved;
                 break;
             case 6:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.Red7RobotHP;
+                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_7_robot_HP;
                 break;
             case 7:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.RedOutpostHP;
+                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_outpost_HP;
                 break;
             case 8:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.RedBaseHP;
+                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_base_HP;
                 break;
             case 101:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.Blue1RobotHP;
+                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_1_robot_HP;
                 break;
             case 102:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.Blue2RobotHP;
+                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_2_robot_HP;
                 break;
             case 103:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.Blue3RobotHP;
+                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_3_robot_HP;
                 break;
             case 104:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.Blue4RobotHP;
+                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_4_robot_HP;
                 break;
             case 105:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.Blue5RobotHP;
+                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.reserved;
                 break;
             case 106:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.Blue7RobotHP;
+                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_7_robot_HP;
                 break;
             case 107:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.BlueOutpostHP;
+                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_outpost_HP;
                 break;
             case 108:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.BlueBaseHP;
+                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_base_HP;
                 break;
             default:
                 ui_Main_LowFreq_NumberRivalHP->number = 0;

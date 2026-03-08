@@ -172,12 +172,14 @@ void ChassisTask(void const *argument)
         {
             float time_sec = NowTick / 1000.f;
             if (PowerControl.Cap->Rx.capEnergy > 20)
-                //CCW_CW = CHASSIS_SPIN_SPEED * (0.8 + 0.3f * sinf(4.0f * time_sec));
-                CCW_CW = CHASSIS_SPIN_SPEED;
+                CCW_CW = CHASSIS_SPIN_SPEED * (1.4f + 0.2f * sinf(4.0f * time_sec));
+                //CCW_CW = CHASSIS_SPIN_SPEED * (1.2 + 0.4f * arm_sin_f32(4.0f * time_sec));
+                //CCW_CW = CHASSIS_SPIN_SPEED;
             else
                 CCW_CW = CHASSIS_SPIN_SPEED;
             //CCW_CW = (RC_VTM.Pad.CH4 - 1024) * (CHASSIS_SPIN_SPEED / 660.f) + CHASSIS_SPIN_SPEED;
         }
+
         Chassis.Move.FB.Set = FB / (2 * PI * WHEEL_RADIUS) * Chassis.Wheel->Motor.GearRatio * 60.f;
         Chassis.Move.LR.Set = LR / (2 * PI * WHEEL_RADIUS) * Chassis.Wheel->Motor.GearRatio * 60.f;
         Chassis.Move.CCW_CW.Set = DEG2RAD(CCW_CW) * MECANUM_RADIUS / (2 * PI * WHEEL_RADIUS) * Chassis.Wheel->Motor.GearRatio * 60.f;
@@ -271,6 +273,14 @@ void Chassis_InvMecanumWithMoveConstrain(void)
     MoveFbLr[WHEEL_RR] = Chassis.Move.FB.Set - Chassis.Move.LR.Set;
     MoveFbLr[WHEEL_FR] = Chassis.Move.FB.Set + Chassis.Move.LR.Set;
 
+    if (abs(Chassis.Move.CCW_CW.Set) > CHASSIS_MOTOR_MAX_RPM)
+    {
+        if (Chassis.Move.CCW_CW.Set > 0)
+            Chassis.Move.CCW_CW.Set = CHASSIS_MOTOR_MAX_RPM;
+        else
+            Chassis.Move.CCW_CW.Set = -CHASSIS_MOTOR_MAX_RPM;
+    }
+
     int MaxRPM = 0;
     do
     {
@@ -333,7 +343,7 @@ float Max_Power_Caculate(void)
     float Full_Error = 0;
 
     // 如果超级电容在线且能量没有耗尽，则用超级电容的剩余能量
-    if (SuperCap_Checkconnect() && SuperCap.Rx.capEnergy != 0)
+    if (SuperCap_Checkconnect()&&SuperCap.Rx.capEnergy!=0&&SuperCap.Rx.errorCode==0)
     {
         powerBuff = SuperCap.Rx.capEnergy;
         fullBuffSet = 220;  //220
@@ -366,8 +376,8 @@ void Chassis_PowerControl(void)
 {
     float totalError = 0;
     float powerLimit = Max_Power_Caculate();
-    DebugData.Value[1] = powerLimit;
-    DebugData.Value[2]=Chassis.ChassisEsmPower;
+    //DebugData.Value[1] = powerLimit;
+    //DebugData.Value[2]=Chassis.ChassisEsmPower;
     if (Chassis.ChassisEsmPower < powerLimit)
         return;
 

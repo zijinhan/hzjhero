@@ -14,6 +14,7 @@
 #define GIMBAL_TASK_UPDATE_TICK 2
 
 Gimbal_t Gimbal;
+LPF_1stOrderIIR_t YawSpeedFilter;
 float PitchCompensateFactor = 9000; // 重力补偿系数
 float PitchSin, PitchCos;
 
@@ -30,7 +31,7 @@ void GimbalTask(void const *argument)
 
     GM6020_Init(&Gimbal.Pitch.Motor, 2);
 
-    PID_InitParam.kP = 0.75f;
+    PID_InitParam.kP = 0.21f;
     PID_InitParam.kI = 0;
     PID_InitParam.kD = 0;
     PID_InitParam.CircleResolution = 360;
@@ -42,11 +43,11 @@ void GimbalTask(void const *argument)
     PID_Init(&Gimbal.Yaw.PositionPID, &PID_InitParam);
 
     PID_InitParam.kP = 10000;
-    PID_InitParam.kI = 1200;
-    PID_InitParam.kD = 0;
+    PID_InitParam.kI = 4000;
+    PID_InitParam.kD = 10;
     PID_InitParam.MaxError = 36;
-    PID_InitParam.MaxOutput = 30000;
-    PID_InitParam.I_Max = 3000;
+    PID_InitParam.MaxOutput = 20000;
+    PID_InitParam.I_Max = 4000;
     PID_InitParam.DeadBand = 0;
     PID_InitParam.IntegralBand = FLOAT_MAX_VAL;
     PID_Init(&Gimbal.Yaw.SpeedPID, &PID_InitParam);
@@ -71,6 +72,8 @@ void GimbalTask(void const *argument)
     PID_InitParam.DeadBand = 0;
     PID_InitParam.IntegralBand = FLOAT_MAX_VAL;
     PID_Init(&Gimbal.Pitch.SpeedPID, &PID_InitParam);
+
+    LPF_1stOrderIIR_Init(&YawSpeedFilter, PID_InitParam.DeltaTime, 30.0f);
 
     osDelay(1000);
 
@@ -98,9 +101,14 @@ void Gimbal_YawPID_Calc(void)
 {
     //float yawdegree = Motor_GetPositionDegree(&Gimbal.Yaw);
     //PID_AngleCalc(&Gimbal.Yaw.PositionPID, yawdegree, Controller.View.Yaw);
+
+    float raw_speed = Inertial.Gyro[AZ];
+    LPF_1stOrderIIR_Update(&YawSpeedFilter, raw_speed);
+
+    float smooth_speed = YawSpeedFilter.Output;
     PID_AngleCalc(&Gimbal.Yaw.PositionPID, Inertial.Yaw, Controller.View.Yaw);
-    float SpeedSet = Gimbal.Yaw.PositionPID.Output;
-    PID_Calc(&Gimbal.Yaw.SpeedPID, Inertial.Gyro[AZ], SpeedSet);
+    //float SpeedSet = Gimbal.Yaw.PositionPID.Output;
+    PID_Calc(&Gimbal.Yaw.SpeedPID, smooth_speed, Gimbal.Yaw.PositionPID.Output);
 }
 
 /// @brief 计算Pitch轴PID 根据Pitch轴电机编码器 计算超出限幅的角度大小 并检测云台目标角度是否会超出限幅

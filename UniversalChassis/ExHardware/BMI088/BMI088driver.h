@@ -88,7 +88,7 @@ enum
     BMI088_NO_SENSOR = 0xFF,
 };
 
-void BMI088_Init(SPI_HandleTypeDef *bmi088_SPI, uint8_t calibrate);
+//void BMI088_Init(SPI_HandleTypeDef *bmi088_SPI, uint8_t calibrate);
 extern uint8_t BMI088_init(SPI_HandleTypeDef *bmi088_SPI, uint8_t calibrate);
 extern uint8_t bmi088_accel_init(void);
 extern uint8_t bmi088_gyro_init(void);

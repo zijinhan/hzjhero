@@ -25,7 +25,7 @@ void HXJservo_Init(HXJservo_t *servo, UART_HandleTypeDef *huart, uint8_t ID, flo
 {
     servo->servo_id = ID;
     servo->angle = AngleInit;
-    servo->interval = 1000;     //默认1s
+    servo->interval = 500;     //默认1s
     servo->velocity = 0;
     servo->t_acc = 0;
     servo->t_dec = 0;
@@ -91,7 +91,8 @@ void RingBuffer_Init(RingBufferTypeDef_t *ringBuf, uint16_t capacity, uint8_t *b
 
 void SendPackage(HXJservo_t *servo)
 {
-    PackageTypeDef_t pkg;
+    static PackageTypeDef_t pkg;
+
     pkg.header = FSUS_PACK_REQUEST_HEADER;
     pkg.cmdId  = servo->RingBufferDef_t.cmdID;
     pkg.size   = servo->RingBufferDef_t.size;
