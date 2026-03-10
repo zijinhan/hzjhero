@@ -57,7 +57,7 @@ void DebugTask(void const *argument)
     uint32_t PreviousWakeTime = osKernelSysTick();
 
     DebugData.Head = 0x55AA55AA;
-    DebugData.Tail = 0xAA55AA55;
+    DebugData.Tail = 0x7f800000;
 
     while (1)
     {
