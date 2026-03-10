@@ -185,6 +185,7 @@ void Controller_MouseKeyboard(void)
         Controller.isSpinMode = SET;
     else if (CtrlState == KEY_LONG_PRESS)
         Controller.isSpinMode = RESET;
+        
     if (Key_Update(&Keyboard.G) == KEY_LONG_PRESS)
         Controller.isSpinMode = !Controller.isSpinMode;
 

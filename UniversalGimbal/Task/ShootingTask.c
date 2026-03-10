@@ -21,6 +21,11 @@ HXJservo_t   HXJservoPitch;
 // 底盘错误标志位，控制是否允许发射
 int isFeederReady;
 int isFatalError = 1;
+int isNewShoot;
+
+// 摩擦轮速度设定 根据规则设定大概转速 同环境下先打几发校准射速防止超射速
+int FRICTIONDEPLOYSETSPEED = 7000;
+int FRICTIONSETSPEED = 4500;
 
 // static int PrevEnableState = RESET;
 
@@ -71,15 +76,15 @@ void ShootingTask(void const *argument)
     LPF_1stOrderIIR_Init(&Shooting.Friction[SHOOTING_FRI_L].SpeedFilter, SHOOTING_TASK_UPDATE_TICK / 1000.f, 12);
     LPF_1stOrderIIR_Init(&Shooting.Friction[SHOOTING_FRI_R].SpeedFilter, SHOOTING_TASK_UPDATE_TICK / 1000.f, 12);
 
-    // PID_InitParam.kP = 0;
-    // PID_InitParam.kI = 0;
-    // PID_InitParam.kD = 0.0006;
-    // PID_InitParam.MaxError = FLOAT_MAX_VAL;
-    // PID_InitParam.MaxOutput = 10000;
-    // PID_InitParam.I_Max = 200;
-    // PID_InitParam.DeadBand = 0;
-    // PID_InitParam.IntegralBand = 800;
-    // PID_Init(&Shooting.Friction_Synchronize.SpeedPID, &PID_InitParam);
+    PID_InitParam.kP = 0;
+    PID_InitParam.kI = 0;
+    PID_InitParam.kD = 0.0006;
+    PID_InitParam.MaxError = FLOAT_MAX_VAL;
+    PID_InitParam.MaxOutput = 10000;
+    PID_InitParam.I_Max = 200;
+    PID_InitParam.DeadBand = 0;
+    PID_InitParam.IntegralBand = 800;
+    PID_Init(&Shooting.Friction_Synchronize.SpeedPID, &PID_InitParam);
 
     HXJservo_Init(&HXJservoYaw, NULL, 0, HXJSERVO_YAW_ANGLE_INIT);
     HXJservo_Init(&HXJservoPitch, NULL, 1, HXJSERVO_PITCH_ANGLE_INIT);
@@ -151,6 +156,7 @@ void ShootingTask(void const *argument)
                 if (HAL_GetTick() - Shooting.LastFeedingTick > FEEDING_PERIOD_TICK && isFeederReady)
                 {
                     ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
+                    isNewShoot = 1;
                     Shooting.LastFeedingTick = HAL_GetTick();
                 }
             }
@@ -159,6 +165,7 @@ void ShootingTask(void const *argument)
                 if (HAL_GetTick() - Shooting.LastFeedingTick > FEEDING_PERIOD_TICK && isFeederReady)
                 {
                     ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
+                    isNewShoot = 1;
                     Shooting.LastFeedingTick = HAL_GetTick();
                 }
             }
@@ -182,6 +189,30 @@ void ShootingTask(void const *argument)
             Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Set = 0;
             Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Set = 0;
         }
+
+        // 自适应弹速，通过前几发校准把射速控制在11-12（.h中设定）
+        if (Referee.ShootData.InitialSpeed != 0 && isNewShoot == 1)
+        {
+            if (Controller.FrictionOn && Shooting.DeployModeOn && Referee.ShootData.InitialSpeed > RULESETSINITPEED)
+            {
+                FRICTIONDEPLOYSETSPEED -= 100;
+            }
+            else if (Controller.FrictionOn && Shooting.DeployModeOn && Referee.ShootData.InitialSpeed < MYSETINITLOWESTSPEED)
+            {
+                FRICTIONDEPLOYSETSPEED += 100;
+            }
+            else if (Controller.FrictionOn && Referee.ShootData.InitialSpeed > RULESETSINITPEED)
+            {
+                FRICTIONSETSPEED -= 100;
+            }
+            else if (Controller.FrictionOn && Referee.ShootData.InitialSpeed < MYSETINITLOWESTSPEED)
+            {
+                FRICTIONSETSPEED += 100;
+            }
+            
+            isNewShoot = 0;
+        }
+        
         Shooting_FrictionSpeedPID_Calc(SHOOTING_FRI_L);
         Shooting_FrictionSpeedPID_Calc(SHOOTING_FRI_R);
         Shooting_FrictionSynchronizedPID_Calc();
@@ -222,11 +253,11 @@ void Shooting_FrictionSpeedPID_Calc(int frictionNum)
 
 void Shooting_FrictionSynchronizedPID_Calc(void)
 {
-    // PID_Calc(&Shooting.Friction_Synchronize.SpeedPID, Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Real + Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Real, 0);
-    // Shooting.Friction[SHOOTING_FRI_L].Motor.Current.Set = Shooting.Friction[SHOOTING_FRI_L].SpeedPID.Output + Shooting.Friction_Synchronize.SpeedPID.Output;
-    // Shooting.Friction[SHOOTING_FRI_R].Motor.Current.Set = Shooting.Friction[SHOOTING_FRI_R].SpeedPID.Output + Shooting.Friction_Synchronize.SpeedPID.Output;
-    Shooting.Friction[SHOOTING_FRI_L].Motor.Current.Set = Shooting.Friction[SHOOTING_FRI_L].SpeedPID.Output;
-    Shooting.Friction[SHOOTING_FRI_R].Motor.Current.Set = Shooting.Friction[SHOOTING_FRI_R].SpeedPID.Output;
+    PID_Calc(&Shooting.Friction_Synchronize.SpeedPID, Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Real + Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Real, 0);
+    Shooting.Friction[SHOOTING_FRI_L].Motor.Current.Set = Shooting.Friction[SHOOTING_FRI_L].SpeedPID.Output + Shooting.Friction_Synchronize.SpeedPID.Output;
+    Shooting.Friction[SHOOTING_FRI_R].Motor.Current.Set = Shooting.Friction[SHOOTING_FRI_R].SpeedPID.Output + Shooting.Friction_Synchronize.SpeedPID.Output;
+    // Shooting.Friction[SHOOTING_FRI_L].Motor.Current.Set = Shooting.Friction[SHOOTING_FRI_L].SpeedPID.Output;
+    // Shooting.Friction[SHOOTING_FRI_R].Motor.Current.Set = Shooting.Friction[SHOOTING_FRI_R].SpeedPID.Output;
 }
 
 void Shooting_MotorOutput(void)

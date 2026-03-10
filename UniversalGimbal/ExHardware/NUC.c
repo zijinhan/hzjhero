@@ -60,7 +60,7 @@ void NUC_Init(void)
     NUC.ErrorCount = 0;
     NUC.LastOnlineTick = 0;
 
-    HAL_UART_Receive_DMA(&huart1, NucRxBuf, NUC_PACKAGE_LENGTH);
+    // HAL_UART_Receive_DMA(&huart1, NucRxBuf, NUC_PACKAGE_LENGTH);
 }
 
 void AddData2NucTx(uint8_t *NucTx, float data)
@@ -99,7 +99,7 @@ void NUC_SendConfig(float Yaw, float Pitch, float Roll)
 
     CRC16_Append(NucTxBuf, 62, CRC16_CCITT);
 
-    HAL_UART_Transmit_DMA(&huart1, NucTxBuf, 64);
+    // HAL_UART_Transmit_DMA(&huart1, NucTxBuf, 64);
     CDC_Transmit_FS(NucTxBuf, 64);
 }
 
@@ -173,9 +173,9 @@ void NUC_RxCallback(int isFromUart)
         {
             if (isFromUart)
             {
-                HAL_UART_DMAStop(&huart1);
-                HAL_UART_Receive(&huart1, NucRxBuf, FrameHeaderOffset, 1);
-                HAL_UART_Receive_DMA(&huart1, NucRxBuf, NUC_PACKAGE_LENGTH);
+                // HAL_UART_DMAStop(&huart1);
+                // HAL_UART_Receive(&huart1, NucRxBuf, FrameHeaderOffset, 1);
+                // HAL_UART_Receive_DMA(&huart1, NucRxBuf, NUC_PACKAGE_LENGTH);
             }
             return;
         }

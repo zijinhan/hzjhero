@@ -170,10 +170,10 @@ void Controller_Pad_VTM(void)
     if (!Controller.AimingOn)
     {
         Controller.View.Yaw += -(RC_VTM.Pad.CH3 - 1024) / 660.f * YAW_SENSITY_PAD * (CONTROLLER_TASK_UPDATE_TICK / 1000.f);
-        // Controller.View.Pitch =
-        //     PITCH_INIT_DEGREE +
-        //     (((RC_VTM.Pad.CH2 - 1024) > 0) ? ((RC_VTM.Pad.CH2 - 1024) / 660.f * PITCH_MAX_DEGREE) : (-(RC_VTM.Pad.CH2 - 1024) / 660.f * PITCH_MIN_DEGREE));
-        Controller.View.Pitch = 15.5f;
+        Controller.View.Pitch =
+            PITCH_INIT_DEGREE +
+            (((RC_VTM.Pad.CH2 - 1024) > 0) ? ((RC_VTM.Pad.CH2 - 1024) / 660.f * PITCH_MAX_DEGREE) : (-(RC_VTM.Pad.CH2 - 1024) / 660.f * PITCH_MIN_DEGREE));
+        //Controller.View.Pitch = 15.5f;
     }
 
     tempAimon.Value = RC_VTM.Pad.S2 == 1;
@@ -194,26 +194,6 @@ void Controller_Pad_VTM(void)
 void Controller_MouseKeyboard(void)
 {
     isComputerMode.Value = 1;
-
-    if (Key_Update(&Keyboard.Q) == KEY_PRESSED)
-    {
-        if (!Controller.AimingOn)
-        {
-            Controller.View.YawVisionOffset = 0;
-            Controller.View.PitchVisionOffset = 0;
-        }
-        Controller.AimingOn = SET;
-    }
-    else
-    {
-        Controller.AimingOn = RESET;
-    }
-
-    if (Key_Update(&Mouse.R) == KEY_PRESSED)
-    {
-        //Shooting.Sight.PreSightYaw = Shooting.Sight.SightYawOn;
-        Shooting.Sight.SightYawOn = !Shooting.Sight.SightYawOn;
-    }
 
     // 鼠标链路，现在的上位机的链路逻辑是，如果没开启自瞄或者没有识别到目标，就在ControlTask里做云台控制，否则在VisionTask里控制云台
     if (Controller.ComputerDataSource == RC_COMPUTERDATA_FROM_VTM)
@@ -284,14 +264,34 @@ void Controller_MouseKeyboard(void)
     Controller.Move.FB.Set = MoveFB;
     Controller.Move.LR.Set = MoveLR;
 
-    if (Key_Update(&Keyboard.R) == KEY_LONG_PRESS)
+    if (Key_Update(&Keyboard.Q) == KEY_PRESSED)
+    {
+        if (!Controller.AimingOn)
+        {
+            Controller.View.YawVisionOffset = 0;
+            Controller.View.PitchVisionOffset = 0;
+        }
+        Controller.AimingOn = SET;
+    }
+    else
+    {
+        Controller.AimingOn = RESET;
+    }
+
+    if (Key_Update(&Mouse.R) == KEY_PRESSED)
+    {
+        //Shooting.Sight.PreSightYaw = Shooting.Sight.SightYawOn;
+        Shooting.Sight.SightYawOn = !Shooting.Sight.SightYawOn;
+    }
+
+    if (Key_Update(&Keyboard.F) == KEY_LONG_PRESS)
     {
         Shooting.DeployModeOn = !Shooting.DeployModeOn;
         //Shooting.Sight.PreSightPitch = Shooting.Sight.SightPitchOn;
         Shooting.Sight.SightPitchOn = !Shooting.Sight.SightPitchOn;
     }
     
-    if (Key_Update(&Keyboard.F) == KEY_LONG_PRESS)
+    if (Key_Update(&Keyboard.R) == KEY_LONG_PRESS)
         Controller.FrictionOn = !Controller.FrictionOn;
 
     if (Key_Update(&Mouse.L) == KEY_PRESSED && Controller.FrictionOn == SET)

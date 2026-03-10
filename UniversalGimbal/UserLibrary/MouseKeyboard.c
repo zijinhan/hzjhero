@@ -50,20 +50,20 @@ void Mouse_Init(void)
 
 void Keyboard_Init(void)
 {
-    Key_Init(&Keyboard.W, 0);
-    Key_Init(&Keyboard.S, 0);
-    Key_Init(&Keyboard.A, 0);
-    Key_Init(&Keyboard.D, 0);
-    Key_Init(&Keyboard.Shift, 0);
-    Key_Init(&Keyboard.Ctrl, 0);
-    Key_Init(&Keyboard.Q, 0);
-    Key_Init(&Keyboard.E, 1500);
-    Key_Init(&Keyboard.R, 0);
-    Key_Init(&Keyboard.F, 500);
-    Key_Init(&Keyboard.G, 0);
-    Key_Init(&Keyboard.Z, 0);
-    Key_Init(&Keyboard.X, 500);
-    Key_Init(&Keyboard.C, 0);
-    Key_Init(&Keyboard.V, 500);
-    Key_Init(&Keyboard.B, 250);
+    Key_Init(&Keyboard.W, 0);   //前进
+    Key_Init(&Keyboard.S, 0);   //后退
+    Key_Init(&Keyboard.A, 0);   //左移
+    Key_Init(&Keyboard.D, 0);   //右移
+    Key_Init(&Keyboard.Shift, 0);   //加速
+    Key_Init(&Keyboard.Ctrl, 0);    //小陀螺
+    Key_Init(&Keyboard.Q, 0);   //自瞄
+    Key_Init(&Keyboard.E, 1500);    //UI
+    Key_Init(&Keyboard.R, 500); //摩擦轮开关
+    Key_Init(&Keyboard.F, 500); //自定义部署模式
+    Key_Init(&Keyboard.G, 0);   //小陀螺
+    Key_Init(&Keyboard.Z, 0);   //受击反馈
+    Key_Init(&Keyboard.X, 500); //
+    Key_Init(&Keyboard.C, 0);   //慢速
+    Key_Init(&Keyboard.V, 500); //自瞄模式切换
+    Key_Init(&Keyboard.B, 250); //无视规则模式
 }

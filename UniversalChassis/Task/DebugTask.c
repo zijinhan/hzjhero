@@ -5,7 +5,7 @@
  * @version     v1.0
  * @date        2024-10-14
  * @details     发送数据供上位机绘制曲线
- *              由于云台板两个uart接口被占用，底盘接收云台转发的debug数据
+ *              由于云台C板两个uart接口被占用，底盘接收云台转发的debug数据
  */
 
 #include "header.h"
@@ -25,10 +25,10 @@ void DebugTask(void const *argument)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
         
-        DebugData.Value[0] = Referee.ShootData.InitialSpeed; //ChassisShooting.PositionPID.Error[0];
-        DebugData.Value[1] = 0; //ChassisShooting.PositionPID.P;
-        DebugData.Value[2] = 0; //ChassisShooting.Motor.Position.UnwrapedAfterGear.Set;
-        DebugData.Value[3] = 0; //ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
+        DebugData.Value[0] = Referee.ShootData.InitialSpeed * 100.f; //ChassisShooting.PositionPID.Error[0];
+        DebugData.Value[1] = Referee.RobotStatus.PowerManagementChassisOutput; //ChassisShooting.PositionPID.P;
+        DebugData.Value[2] = SuperCap.Rx.capEnergy; //ChassisShooting.Motor.Position.UnwrapedAfterGear.Set;
+        DebugData.Value[3] = Gimbal.MotorYaw.Position.Real; //ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
 
 //        for (int i = 0; i < 4; i++)
 //        {

@@ -17,16 +17,15 @@ volatile DebugData_t DebugData;
 
 static uint32_t LastDebugDataBackTick = 0;
 
-//extern float temph;
-//float Vision_YawPathPreview(void);
-//float Vision_YawSpinAiming(void);
-//float Vision_YawSpinAimingFunction(float phase);
-//float Vision_YawSpinTargetPhase(void);
+// extern float temph;
+// float Vision_YawPathPreview(void);
+// float Vision_YawSpinAiming(void);
+// float Vision_YawSpinAimingFunction(float phase);
+// float Vision_YawSpinTargetPhase(void);
 
 static void DebugDataSend(void)
 {
-    
-    
+
     uint32_t NowTick = HAL_GetTick();
     uint8_t Timeout = (NowTick - LastDebugDataBackTick >= 0);
 
@@ -47,7 +46,7 @@ static void DebugDataSend(void)
 
         //     DebugData.SendValue[i] = (int16_t)temp;
         // }
-        
+
         ChassisBoard_SendDebug();
         LastDebugDataBackTick = NowTick;
     }
@@ -63,32 +62,31 @@ void DebugTask(void const *argument)
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
-        
+
         DebugData.Value[0] = Shooting.Friction[0].Motor.Speed.Real;
-        DebugData.Value[1] = Shooting.Friction[1].Motor.Speed.Real;
-        DebugData.Value[2] = 0;
-        DebugData.Value[3] = 0;
+        DebugData.Value[1] = Mouse.Z;//Shooting.Friction[1].Motor.Speed.Real
+        DebugData.Value[2] = 10;
+        DebugData.Value[3] = 99.9f;
 
-        //在非调试情况下最好把下面的转发函数注释掉 以防可能的堵占
+        // 在非调试情况下最好把下面的转发函数注释掉 以防可能的堵占
         DebugDataSend();
-        //HAL_UART_Transmit_DMA(&huart1, (uint8_t *)&DebugData, sizeof(DebugData));
-        //CDC_Transmit_FS((uint8_t*)&DebugData, sizeof(DebugData));
+        HAL_UART_Transmit_IT(&huart1, (uint8_t *)&DebugData, sizeof(DebugData));
+        // CDC_Transmit_FS((uint8_t*)&DebugData, sizeof(DebugData));
     }
-        // DebugData.Value[0] = Gimbal.Pitch.PositionPID.Error[0];
-        // DebugData.Value[1] = Gimbal.Pitch.PositionPID.Output;
-        // DebugData.Value[2] = Gimbal.Pitch.SpeedPID.Output;
-        // DebugData.Value[3] = Vision_ShootingControl();
-        // DebugData.Value[4] = Vision.AmmoSpeed;
-        // DebugData.Value[5] = Vision_YawSpinAimingFunction(Vision_YawSpinTargetPhase());
+    // DebugData.Value[0] = Gimbal.Pitch.PositionPID.Error[0];
+    // DebugData.Value[1] = Gimbal.Pitch.PositionPID.Output;
+    // DebugData.Value[2] = Gimbal.Pitch.SpeedPID.Output;
+    // DebugData.Value[3] = Vision_ShootingControl();
+    // DebugData.Value[4] = Vision.AmmoSpeed;
+    // DebugData.Value[5] = Vision_YawSpinAimingFunction(Vision_YawSpinTargetPhase());
 
-        // DebugData.Value[0] = Controller.View.Yaw;   //位置设定值
-        // DebugData.Value[1] = Inertial.Yaw;          //位置实际值
-        // DebugData.Value[2] = Gimbal.Yaw.SpeedPID.Output;  //速度设定值
-        // DebugData.Value[3] = Inertial.Gyro[AZ];     //速度实际值
+    // DebugData.Value[0] = Controller.View.Yaw;   //位置设定值
+    // DebugData.Value[1] = Inertial.Yaw;          //位置实际值
+    // DebugData.Value[2] = Gimbal.Yaw.SpeedPID.Output;  //速度设定值
+    // DebugData.Value[3] = Inertial.Gyro[AZ];     //速度实际值
 
-        // DebugData.Value[0] = Inertial.Gyro[AZ];
-        // DebugData.Value[1] = Gimbal.Yaw.PositionPID.Output;
-        // DebugData.Value[2] = 0;
-        // DebugData.Value[3] = 0;  
-
+    // DebugData.Value[0] = Inertial.Gyro[AZ];
+    // DebugData.Value[1] = Gimbal.Yaw.PositionPID.Output;
+    // DebugData.Value[2] = 0;
+    // DebugData.Value[3] = 0;
 }
