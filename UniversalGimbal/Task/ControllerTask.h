@@ -58,6 +58,8 @@ typedef struct
     } View; // degree
 
     uint8_t ComputerDataSource;
+
+    int isGimbalLockOn;
 } Controller_t;
 
 void ControllerTask(void const *argument);

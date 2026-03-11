@@ -104,6 +104,7 @@ void ShootingTask(void const *argument)
         // 检查底盘拨弹盘状态
         ChassisShootingErrors();
 
+        //使能失能控制
         if (Controller.isEnable != PrevEnableState)
         {
             if (Controller.isEnable == RESET)
@@ -119,6 +120,7 @@ void ShootingTask(void const *argument)
             PrevEnableState = Controller.isEnable;
         }
 
+        //Yaw轴舵机（瞄具）控制
         if (Shooting.Sight.SightYawOn != Shooting.Sight.PreSightYaw)
         {
             if (Shooting.Sight.SightYawOn == SET)
@@ -134,6 +136,7 @@ void ShootingTask(void const *argument)
             Shooting.Sight.PreSightYaw = Shooting.Sight.SightYawOn;
         }
 
+        //Pitch舵机（吊射）控制
         if (Shooting.Sight.SightPitchOn != Shooting.Sight.PreSightPitch)
         {
             if (Shooting.Sight.SightPitchOn == SET)
@@ -149,6 +152,7 @@ void ShootingTask(void const *argument)
             Shooting.Sight.PreSightPitch = Shooting.Sight.SightPitchOn;
         }
 
+        // 定频射击指令发送控制
         if (Controller.ShootingOn && Controller.FrictionOn)
         {
             if (!Controller.AimingOn)
@@ -171,6 +175,7 @@ void ShootingTask(void const *argument)
             }
         }
 
+        // 摩擦轮控制
         if (Controller.FrictionOn == SET && isFatalError != 0 && Controller.isEnable == SET)
         {
             if (Shooting.DeployModeOn)

@@ -185,12 +185,12 @@ void Controller_MouseKeyboard(void)
         Controller.isSpinMode = SET;
     else if (CtrlState == KEY_LONG_PRESS)
         Controller.isSpinMode = RESET;
-        
-    if (Key_Update(&Keyboard.G) == KEY_LONG_PRESS)
-        Controller.isSpinMode = !Controller.isSpinMode;
+    
+    // if (Key_Update(&Keyboard.G) == KEY_LONG_PRESS)
+    //     Controller.isSpinMode = !Controller.isSpinMode;
 
-    if (Key_Update(&Keyboard.E) == KEY_SHORT_PRESS)
-        UiState.isInitialized = RESET;
+    // if (Key_Update(&Keyboard.E) == KEY_SHORT_PRESS)
+    //     UiState.isInitialized = RESET;
 
     if (Key_Update(&Keyboard.Z) == KEY_LONG_PRESS)
         Controller.isHurtFeedbackOn = !Controller.isHurtFeedbackOn;
