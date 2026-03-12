@@ -21,7 +21,7 @@ HXJservo_t   HXJservoPitch;
 // 底盘错误标志位，控制是否允许发射
 int isFeederReady;
 int isFatalError = 1;
-int isNewShoot;
+int isNewShoot; //1为常规模式 2为部署模式
 
 // 摩擦轮速度设定 根据规则设定大概转速 同环境下先打几发校准射速防止超射速
 int FRICTIONDEPLOYSETSPEED = 7000;
@@ -76,9 +76,9 @@ void ShootingTask(void const *argument)
     LPF_1stOrderIIR_Init(&Shooting.Friction[SHOOTING_FRI_L].SpeedFilter, SHOOTING_TASK_UPDATE_TICK / 1000.f, 12);
     LPF_1stOrderIIR_Init(&Shooting.Friction[SHOOTING_FRI_R].SpeedFilter, SHOOTING_TASK_UPDATE_TICK / 1000.f, 12);
 
-    PID_InitParam.kP = 0;
+    PID_InitParam.kP = 1.75;
     PID_InitParam.kI = 0;
-    PID_InitParam.kD = 0.0006;
+    PID_InitParam.kD = 0.005;//0.0006
     PID_InitParam.MaxError = FLOAT_MAX_VAL;
     PID_InitParam.MaxOutput = 10000;
     PID_InitParam.I_Max = 200;
@@ -160,7 +160,14 @@ void ShootingTask(void const *argument)
                 if (HAL_GetTick() - Shooting.LastFeedingTick > FEEDING_PERIOD_TICK && isFeederReady)
                 {
                     ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
-                    isNewShoot = 1;
+                    if (Shooting.DeployModeOn)
+                    {
+                        isNewShoot = 2;
+                    }
+                    else
+                    {
+                        isNewShoot = 1;
+                    }
                     Shooting.LastFeedingTick = HAL_GetTick();
                 }
             }
@@ -169,7 +176,14 @@ void ShootingTask(void const *argument)
                 if (HAL_GetTick() - Shooting.LastFeedingTick > FEEDING_PERIOD_TICK && isFeederReady)
                 {
                     ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
-                    isNewShoot = 1;
+                    if (Shooting.DeployModeOn)
+                    {
+                        isNewShoot = 2;
+                    }
+                    else
+                    {
+                        isNewShoot = 1;
+                    }
                     Shooting.LastFeedingTick = HAL_GetTick();
                 }
             }
@@ -196,23 +210,30 @@ void ShootingTask(void const *argument)
         }
 
         // 自适应弹速，通过前几发校准把射速控制在11-12（.h中设定）
-        if (Referee.ShootData.InitialSpeed != 0 && isNewShoot == 1)
+        if (Referee.ShootData.InitialSpeed != 0 && isNewShoot != 0)
         {
-            if (Controller.FrictionOn && Shooting.DeployModeOn && Referee.ShootData.InitialSpeed > RULESETSINITPEED)
+            if (isNewShoot == 1)
             {
-                FRICTIONDEPLOYSETSPEED -= 100;
+                if (Controller.FrictionOn && Referee.ShootData.InitialSpeed > RULESETSINITPEED)
+                {
+                    FRICTIONSETSPEED -= 50;
+                }
+                else if (Controller.FrictionOn && Referee.ShootData.InitialSpeed < MYSETINITLOWESTSPEED)
+                {
+                    FRICTIONSETSPEED += 50;
+                }
             }
-            else if (Controller.FrictionOn && Shooting.DeployModeOn && Referee.ShootData.InitialSpeed < MYSETINITLOWESTSPEED)
+            
+            if (isNewShoot == 2)
             {
-                FRICTIONDEPLOYSETSPEED += 100;
-            }
-            else if (Controller.FrictionOn && Referee.ShootData.InitialSpeed > RULESETSINITPEED)
-            {
-                FRICTIONSETSPEED -= 100;
-            }
-            else if (Controller.FrictionOn && Referee.ShootData.InitialSpeed < MYSETINITLOWESTSPEED)
-            {
-                FRICTIONSETSPEED += 100;
+                if (Controller.FrictionOn && Shooting.DeployModeOn && Referee.ShootData.InitialSpeed > RULESETSINITPEED)
+                {
+                    FRICTIONDEPLOYSETSPEED -= 50;
+                }
+                else if (Controller.FrictionOn && Shooting.DeployModeOn && Referee.ShootData.InitialSpeed < MYSETINITLOWESTSPEED)
+                {
+                    FRICTIONDEPLOYSETSPEED += 50;
+                }
             }
             
             isNewShoot = 0;

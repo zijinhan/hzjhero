@@ -168,6 +168,19 @@ void GimbalBoard_ReceiveRefereeBuf2(CAN_RxHeaderTypeDef *canHeader, uint8_t data
     }
 }
 
+void GimbalBoard_ReceiveYawPosition(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
+{
+    switch (canHeader->StdId)
+    {
+    case BOARD_COMM_CHASSIS_YAWPOSITION_CANID:
+        memcpy(&Gimbal.Yaw.Motor.Position.Real, &data[0], 4);
+        memcpy(&Gimbal.Yaw.Motor.Speed.Real, &data[4], 4);
+        break;
+    default:
+        break;
+    }
+}
+
 /*  以下为发送数据函数  */
 
 /// @brief 每当云台接收到DBUS数据的时候 将其转发至底盘

@@ -63,8 +63,8 @@ void DebugTask(void const *argument)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
 
-        DebugData.Value[0] = Shooting.Friction[0].Motor.Speed.Real;
-        DebugData.Value[1] = Mouse.Z;//Shooting.Friction[1].Motor.Speed.Real
+        DebugData.Value[0] = Shooting.Friction[0].Motor.Speed.Real;//Shooting.Friction_Synchronize.SpeedPID.P
+        DebugData.Value[1] = Shooting.Friction[1].Motor.Speed.Real;//Shooting.Friction_Synchronize.SpeedPID.D
         DebugData.Value[2] = 10;
         DebugData.Value[3] = 99.9f;
 

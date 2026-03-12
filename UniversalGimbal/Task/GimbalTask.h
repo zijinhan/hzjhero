@@ -34,8 +34,12 @@ typedef struct
 
     struct
     {
+        GM6020_t Motor;
         PID_t PositionPID;
         PID_t SpeedPID;
+
+        float EncoderOffset;
+        int UseEncoderFeedback;
     } Yaw;
 } Gimbal_t;
 

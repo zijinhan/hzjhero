@@ -102,10 +102,18 @@ void Gimbal_YawPID_Calc(void)
     //float yawdegree = Motor_GetPositionDegree(&Gimbal.Yaw);
     //PID_AngleCalc(&Gimbal.Yaw.PositionPID, yawdegree, Controller.View.Yaw);
 
-    float raw_speed = Inertial.Gyro[AZ];
+    float raw_speed;
+    if (Gimbal.Yaw.UseEncoderFeedback)
+    {
+        raw_speed = Gimbal.Yaw.Motor.Speed.Real;
+    }
+    else
+    {
+        raw_speed = Inertial.Gyro[AZ];
+    }
     LPF_1stOrderIIR_Update(&YawSpeedFilter, raw_speed);
-
     float smooth_speed = YawSpeedFilter.Output;
+    
     PID_AngleCalc(&Gimbal.Yaw.PositionPID, Inertial.Yaw, Controller.View.Yaw);
     //float SpeedSet = Gimbal.Yaw.PositionPID.Output;
     PID_Calc(&Gimbal.Yaw.SpeedPID, smooth_speed, Gimbal.Yaw.PositionPID.Output);

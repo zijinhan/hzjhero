@@ -60,7 +60,7 @@ void Keyboard_Init(void)
     Key_Init(&Keyboard.E, 1500);    //UI
     Key_Init(&Keyboard.R, 500); //摩擦轮开关
     Key_Init(&Keyboard.F, 500); //自定义部署模式
-    Key_Init(&Keyboard.G, 0);   //小陀螺
+    Key_Init(&Keyboard.G, 500);   //云台锁定
     Key_Init(&Keyboard.Z, 0);   //受击反馈
     Key_Init(&Keyboard.X, 500); //
     Key_Init(&Keyboard.C, 0);   //慢速

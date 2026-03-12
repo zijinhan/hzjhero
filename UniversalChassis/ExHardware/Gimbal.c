@@ -293,6 +293,19 @@ void GimbalBoard_SendReferee(const uint8_t *RefereeRxBuf)
     }
 }
 
+void GimbalBoard_SendYawPosition(void)
+{
+    BoardCommCanMail_t *YawPositionMail = (BoardCommCanMail_t *)osMailAlloc(BoardCommTxMailQueue, 0);
+    if (YawPositionMail != NULL)
+    {
+        YawPositionMail->ID = BOARD_COMM_CHASSIS_YAWPOSITION_CANID;
+        YawPositionMail->DLC = 8;
+        memcpy(&YawPositionMail->Data[0], (uint8_t *)&Gimbal.MotorYaw.Position.Real, 4);
+        memcpy(&YawPositionMail->Data[4], (uint8_t *)&Gimbal.MotorYaw.Speed.Real, 4);
+        osMailPut(BoardCommTxMailQueue, YawPositionMail);
+    }
+}
+
 void Gimbal_Output(void)
 {
     DjiMotor_CanID_0x1FF_Output();

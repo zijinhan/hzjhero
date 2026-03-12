@@ -198,16 +198,19 @@ void Controller_MouseKeyboard(void)
     // 鼠标链路，现在的上位机的链路逻辑是，如果没开启自瞄或者没有识别到目标，就在ControlTask里做云台控制，否则在VisionTask里控制云台
     if (Controller.ComputerDataSource == RC_COMPUTERDATA_FROM_VTM)
     {
-        if (!Controller.AimingOn || Vision.NUC->VisonResult == NO_DETECTED)
+        if (!Controller.isGimbalLockOn)
         {
-            Controller.View.Yaw += -Mouse.X * YAW_SENSITY_MOUSE;
-            Controller.View.Pitch += -Mouse.Y * PITCH_SENSITY_MOUSE;
-        }
-        else
-        // else if (Key_Update(&Keyboard.Q) == KEY_PRESSED && Vision.isDetected)
-        {
-            Controller.View.YawVisionOffset += -Mouse.X * YAW_SENSITY_MOUSE * 0.1f;
-            Controller.View.PitchVisionOffset += -Mouse.Y * PITCH_SENSITY_MOUSE * 0.1f;
+            if (!Controller.AimingOn || Vision.NUC->VisonResult == NO_DETECTED)
+            {
+                Controller.View.Yaw += -Mouse.X * YAW_SENSITY_MOUSE;
+                Controller.View.Pitch += -Mouse.Y * PITCH_SENSITY_MOUSE;
+            }
+            else
+            // else if (Key_Update(&Keyboard.Q) == KEY_PRESSED && Vision.isDetected)
+            {
+                Controller.View.YawVisionOffset += -Mouse.X * YAW_SENSITY_MOUSE * 0.1f;
+                Controller.View.PitchVisionOffset += -Mouse.Y * PITCH_SENSITY_MOUSE * 0.1f;
+            }
         }
     }
     else if (Controller.ComputerDataSource == RC_COMPUTERDATA_FROM_PC)
@@ -311,6 +314,9 @@ void Controller_MouseKeyboard(void)
 
     if (Key_Update(&Keyboard.B) == KEY_LONG_PRESS)
         Controller.isBossMode = !Controller.isBossMode;
+
+    if (Key_Update(&Keyboard.G) == KEY_LONG_PRESS)
+        Controller.isGimbalLockOn = !Controller.isGimbalLockOn;
 
     if (Key_Update(&Keyboard.E) == KEY_LONG_PRESS)
         HAL_NVIC_SystemReset();

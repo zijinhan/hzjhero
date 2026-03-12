@@ -26,8 +26,8 @@ void DebugTask(void const *argument)
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
         
         DebugData.Value[0] = Referee.ShootData.InitialSpeed * 100.f; //ChassisShooting.PositionPID.Error[0];
-        DebugData.Value[1] = Referee.RobotStatus.PowerManagementChassisOutput; //ChassisShooting.PositionPID.P;
-        DebugData.Value[2] = SuperCap.Rx.capEnergy; //ChassisShooting.Motor.Position.UnwrapedAfterGear.Set;
+        DebugData.Value[1] = DebugData.TempValue[0] + DebugData.TempValue[1]; //ChassisShooting.PositionPID.P;
+        DebugData.Value[2] = 0; //ChassisShooting.Motor.Position.UnwrapedAfterGear.Set;
         DebugData.Value[3] = Gimbal.MotorYaw.Position.Real; //ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
 
 //        for (int i = 0; i < 4; i++)
