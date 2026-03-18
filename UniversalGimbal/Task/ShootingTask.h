@@ -50,7 +50,7 @@ typedef struct
     {
         M3508_t Motor;
         PID_t SpeedPID;
-    } Friction_Synchronize;
+    } Friction_Synchronize[2];
     
     struct
     {

@@ -45,6 +45,8 @@ typedef struct
     } Move;     // m/s
 
     uint8_t ComputerDataSource;
+
+    int isGimbalLockOn;
 } Controller_t;
 
 void ControllerTask(void const *argument);

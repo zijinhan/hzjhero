@@ -19,16 +19,16 @@ void DebugTask(void const *argument)
     uint32_t PreviousWakeTime = osKernelSysTick();
 
     DebugData.Head = 0x55AA55AA;
-    DebugData.Tail = 0xAA55AA55;
+    DebugData.Tail = 0X7f800000;
 
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
         
         DebugData.Value[0] = Referee.ShootData.InitialSpeed * 100.f; //ChassisShooting.PositionPID.Error[0];
-        DebugData.Value[1] = DebugData.TempValue[0] + DebugData.TempValue[1]; //ChassisShooting.PositionPID.P;
+        DebugData.Value[1] = 10.f; //ChassisShooting.PositionPID.P;
         DebugData.Value[2] = 0; //ChassisShooting.Motor.Position.UnwrapedAfterGear.Set;
-        DebugData.Value[3] = Gimbal.MotorYaw.Position.Real; //ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
+        DebugData.Value[3] = 0; //ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
 
 //        for (int i = 0; i < 4; i++)
 //        {
@@ -36,7 +36,7 @@ void DebugTask(void const *argument)
 //        }
 				
         DebugData.Value[4] = DebugData.TempValue[0];
-        DebugData.Value[5] = -DebugData.TempValue[1];
+        DebugData.Value[5] = DebugData.TempValue[1];
         HAL_UART_Transmit_DMA(&huart1, (uint8_t *)&DebugData, sizeof(DebugData));
 
         //CDC_Transmit_FS((uint8_t *)&DebugData, sizeof(DebugData));

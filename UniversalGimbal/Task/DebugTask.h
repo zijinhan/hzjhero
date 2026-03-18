@@ -15,8 +15,8 @@
 typedef struct 
 {
     uint32_t Head;
-    float Value[4];
-    int16_t SendValue[4];
+    float Value[8];
+    //int16_t SendValue[4];
     uint32_t Tail;
 } DebugData_t;
 

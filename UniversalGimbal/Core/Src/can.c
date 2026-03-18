@@ -326,6 +326,8 @@ void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef* hcan)
     case BOARD_COMM_CHASSIS_ODOMETER_SPEED_CANID:
       ChassisBoard_ReceiveSpeed(&RxMessage, Data);
       break;
+    case BOARD_COMM_CHASSIS_YAWPOSITION_CANID:
+      ChassisBoard_ReceiveYawPosition(&RxMessage, Data);
     default:
       if (RxMessage.StdId >= REFEREE_CAN_BUF1_BASE_ID && RxMessage.StdId < REFEREE_CAN_BUF1_BASE_ID + REFEREE_CAN_MAX_PACKET)
         GimbalBoard_ReceiveRefereeBuf1(&RxMessage, Data);

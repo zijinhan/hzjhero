@@ -17,7 +17,7 @@
 #include "header.h"
 
 #define INERTIAL_TASK_UPDATE_TICK 2
-#define MANUAL_GYRO_Z_OFFSET     (0.0024538f)   //对yaw轴零飘的补偿角速度 单位rad/s
+#define MANUAL_GYRO_Z_OFFSET (0.0024538f) // 对yaw轴零飘的补偿角速度 单位rad/s
 
 void BodyFrameToEarthFrame(const float *vecBF, float *vecEF, float *q);
 void EarthFrameToBodyFrame(const float *vecEF, float *vecBF, float *q);
@@ -108,7 +108,7 @@ void InertialCalibrateTask(void const *argument)
 /// @param
 void Inertial_ImuInit(void)
 {
-    SET_BIT(Daemon.ErrorFlag, ERR_GIMBAL_INERTIAL_INIT); 
+    SET_BIT(Daemon.ErrorFlag, ERR_GIMBAL_INERTIAL_INIT);
 
     Inertial.IMU = &BMI088;
     while (BMI088_init(&hspi1, 0) != BMI088_NO_ERROR)
@@ -196,8 +196,8 @@ void InertialTask(void const *argument)
         Inertial.Gyro[AY] = -Inertial.IMU->Gyro[AX];
         Inertial.Gyro[AZ] = Inertial.IMU->Gyro[AZ];
 
-        Inertial.Gyro[AZ] -= MANUAL_GYRO_Z_OFFSET;      //yaw轴零飘补偿
-        
+        Inertial.Gyro[AZ] -= MANUAL_GYRO_Z_OFFSET; // yaw轴零飘补偿
+
         // demo function,用于修正安装误差,可以不管,本demo暂时没用
         // IMU_Param_Correction(&Inertial_Param, Inertial.Gyro, Inertial.Accel);
 
@@ -240,15 +240,15 @@ void InertialTask(void const *argument)
 
         // 针对摩擦轮对Pitch的数据进行优化（可能是面对震动，融合解算把加速单给抛弃了，所以导致角速度积分）
         // 后面有空可以试试在开启摩擦轮的时候进行角速度和角度的卡尔曼滤波，这里先暂时使用编码器值
-        //注意电机的位置的方向和陀螺仪的方向的一致性问题，这里是一致的所以没有做处理
+        // 注意电机的位置的方向和陀螺仪的方向的一致性问题，这里是一致的所以没有做处理
         const float ImuPitchAngle = Inertial.Pitch;                                // IMU角度
-        float EncoderPitchAngleRaw = Motor_GetPositionDegree(&Gimbal.Pitch.Motor) ; // 编码器角度
-        float EncoderPitchAngle = EncoderPitchAngleRaw;                                 // 方向修正`
+        float EncoderPitchAngleRaw = Motor_GetPositionDegree(&Gimbal.Pitch.Motor); // 编码器角度
+        float EncoderPitchAngle = EncoderPitchAngleRaw;                            // 方向修正`
 
         // 开启摩擦轮 且 未切换到编码器模式
         if (Controller.FrictionOn && !Gimbal.Pitch.UseEncoderFeedback)
         {
-            Gimbal.Pitch.EncoderOffset = AngleDiffF(ImuPitchAngle , EncoderPitchAngle, 360.f); // 计算当前的偏移量
+            Gimbal.Pitch.EncoderOffset = AngleDiffF(ImuPitchAngle, EncoderPitchAngle, 360.f); // 计算当前的偏移量
             Gimbal.Pitch.UseEncoderFeedback = 1;
             /* 取消任何挂起或正在进行的切换 */
             pitch_switch_pending = 0;
@@ -305,14 +305,14 @@ void InertialTask(void const *argument)
             Inertial.Pitch = ImuPitchAngle;
         }
 
-        //按G开启云台锁定后以编码器值作为Yaw轴位置反馈
+        // 按G开启云台锁定后以编码器值作为Yaw轴位置反馈
         const float ImuYawAngle = Inertial.Yaw;                                // 真实的IMU绝对角度
         float EncoderYawAngleRaw = Motor_GetPositionDegree(&Gimbal.Yaw.Motor); // 编码器角度
         float EncoderYawAngle = EncoderYawAngleRaw;                            // 确保与IMU方向一致
 
         if (Controller.isGimbalLockOn && !Gimbal.Yaw.UseEncoderFeedback)
         {
-            Gimbal.Yaw.EncoderOffset = AngleDiffF(ImuYawAngle, EncoderYawAngle, 360.f); 
+            Gimbal.Yaw.EncoderOffset = AngleDiffF(ImuYawAngle, EncoderYawAngle, 360.f);
             Gimbal.Yaw.UseEncoderFeedback = 1;
         }
         else if (!Controller.isGimbalLockOn && Gimbal.Yaw.UseEncoderFeedback)
@@ -329,6 +329,8 @@ void InertialTask(void const *argument)
         {
             Inertial.Yaw = ImuYawAngle;
         }
+
+        NUC_SendConfig(Inertial.Yaw, Inertial.Pitch, Inertial.Roll);
     }
 }
 /**

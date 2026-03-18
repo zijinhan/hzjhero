@@ -168,7 +168,7 @@ void GimbalBoard_ReceiveRefereeBuf2(CAN_RxHeaderTypeDef *canHeader, uint8_t data
     }
 }
 
-void GimbalBoard_ReceiveYawPosition(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
+void ChassisBoard_ReceiveYawPosition(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
 {
     switch (canHeader->StdId)
     {

@@ -20,6 +20,7 @@ volatile ChassisShooting_t ChassisShooting;
 static uint32_t LastErrBackTick = 0;
 static uint8_t LastErrFlag = 0xFF;
 static float FeederZeroOffset = 0.0f;
+static uint32_t LastYawSendTick = 0;
 
 static void Shooting_CheckStuck(void);   // 卡弹检测
 void Shooting_Disable(void);             // 执行失能，带自动复位
@@ -89,6 +90,7 @@ void ShootingTask(void const *argument)
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, SHOOTING_TASK_UPDATE_TICK);
+        uint32_t Nowtick = HAL_GetTick();
 
         Motor_UpdateUnwrap(&ChassisShooting.Motor); // 更新拨弹盘的累计角度->解卷绕 注意采样定理
 
@@ -110,6 +112,16 @@ void ShootingTask(void const *argument)
             Motor_UnwrapedAfterGearPositionPID_Calc(&ChassisShooting.Motor, &ChassisShooting.PositionPID, &ChassisShooting.SpeedPID);
         }
 
+        if (Controller.isGimbalLockOn)
+        {
+            uint8_t Timeout = (Nowtick - LastYawSendTick >= 50);
+            if (Timeout)
+            {
+                GimbalBoard_SendYawPosition();
+                LastYawSendTick = Nowtick;
+            }
+        }
+        
         Shooting_MotorOutput();
     }
 }
