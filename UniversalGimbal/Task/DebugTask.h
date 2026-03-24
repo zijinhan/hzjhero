@@ -8,19 +8,19 @@
 #include "stdint.h"
 #include "cmsis_os.h"
 
-#define DEBUG_MODE_NORMAL   0
-#define DEBUG_MODE_FFT      1
-#define DEBUG_MODE      DEBUG_MODE_NORMAL    
+#define DEBUG_MODE_NORMAL 0
+#define DEBUG_MODE_FFT 1
+#define DEBUG_MODE DEBUG_MODE_NORMAL
 
-typedef struct 
+typedef struct
 {
     uint32_t Head;
-    float Value[8];
-    //int16_t SendValue[4];
+    float Value[1];
+    // int16_t SendValue[4];
     uint32_t Tail;
 } DebugData_t;
 
-void DebugTask(void const * argument);
+void DebugTask(void const *argument);
 
 extern volatile DebugData_t DebugData;
 

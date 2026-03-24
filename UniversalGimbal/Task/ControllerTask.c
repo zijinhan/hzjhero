@@ -144,8 +144,8 @@ void Controller_Pad_DBUS(void)
         Controller.View.Pitch =
             PITCH_INIT_DEGREE +
             (((RC_DBUS.Pad.CH3 - 1024) > 0) ? ((RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MAX_DEGREE) : (-(RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MIN_DEGREE));
-        //Controller.View.Pitch = 12.f;
-		}
+        // Controller.View.Pitch = 12.f;
+    }
 
     Controller.AimingOn = ((int)RC_DBUS.Pad.CH4 - 1024) < -500;
 
@@ -159,7 +159,7 @@ void Controller_Pad_DBUS(void)
     else
         Controller.ShootingOn = RESET;
 }
-
+float tempitch = 18.65;
 void Controller_Pad_VTM(void)
 {
     isComputerMode.Value = 0;
@@ -171,9 +171,9 @@ void Controller_Pad_VTM(void)
     {
         Controller.View.Yaw += -(RC_VTM.Pad.CH3 - 1024) / 660.f * YAW_SENSITY_PAD * (CONTROLLER_TASK_UPDATE_TICK / 1000.f);
         Controller.View.Pitch =
-            PITCH_INIT_DEGREE +
+            PITCH_INIT_DEGREE + 
             (((RC_VTM.Pad.CH2 - 1024) > 0) ? ((RC_VTM.Pad.CH2 - 1024) / 660.f * PITCH_MAX_DEGREE) : (-(RC_VTM.Pad.CH2 - 1024) / 660.f * PITCH_MIN_DEGREE));
-        //Controller.View.Pitch = 15.5f;
+        // Controller.View.Pitch = 15.5f;
     }
 
     tempAimon.Value = RC_VTM.Pad.S2 == 1;
@@ -217,20 +217,20 @@ void Controller_MouseKeyboard(void)
     {
         if (!Controller.AimingOn || Vision.NUC->VisonResult == NO_DETECTED)
         {
-            if ( NUC.Pitch_ControlMode == ANGLE_CONTROL)
+            if (NUC.Pitch_ControlMode == ANGLE_CONTROL)
             {
                 Controller.View.Pitch = Vision.NUC->PitchDataRecieve;
             }
-            if ( NUC.Yaw_ControlMode == ANGLE_CONTROL)
+            if (NUC.Yaw_ControlMode == ANGLE_CONTROL)
             {
                 Controller.View.Yaw = Vision.NUC->YawDataRecieve;
             }
 
-            if ( NUC.Pitch_ControlMode == ANGLE_INCRESEMENT_CONTROL)
+            if (NUC.Pitch_ControlMode == ANGLE_INCRESEMENT_CONTROL)
             {
                 Controller.View.Pitch = Vision.NUC->PitchDataRecieve + Inertial.Pitch;
             }
-            if ( NUC.Yaw_ControlMode == ANGLE_INCRESEMENT_CONTROL)
+            if (NUC.Yaw_ControlMode == ANGLE_INCRESEMENT_CONTROL)
             {
                 Controller.View.Yaw = Vision.NUC->YawDataRecieve + Inertial.Yaw;
             }
@@ -283,17 +283,17 @@ void Controller_MouseKeyboard(void)
 
     if (Key_Update(&Mouse.R) == KEY_PRESSED)
     {
-        //Shooting.Sight.PreSightYaw = Shooting.Sight.SightYawOn;
+        // Shooting.Sight.PreSightYaw = Shooting.Sight.SightYawOn;
         Shooting.Sight.SightYawOn = !Shooting.Sight.SightYawOn;
     }
 
     if (Key_Update(&Keyboard.F) == KEY_LONG_PRESS)
     {
         Shooting.DeployModeOn = !Shooting.DeployModeOn;
-        //Shooting.Sight.PreSightPitch = Shooting.Sight.SightPitchOn;
+        // Shooting.Sight.PreSightPitch = Shooting.Sight.SightPitchOn;
         Shooting.Sight.SightPitchOn = !Shooting.Sight.SightPitchOn;
     }
-    
+
     if (Key_Update(&Keyboard.R) == KEY_LONG_PRESS)
         Controller.FrictionOn = !Controller.FrictionOn;
 

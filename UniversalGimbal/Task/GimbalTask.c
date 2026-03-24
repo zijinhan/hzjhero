@@ -1,8 +1,8 @@
 /**
  * @attention   采用UTF-8字符集编码
  * @brief       云台任务 改进俯仰限幅
- *              
- * @authors     北工大PIP战队 樊郡捷 
+ *
+ * @authors     北工大PIP战队 樊郡捷
  * @version     v1.2
  * @date        2025-02-18
  * @details     云台控制器的更新任务
@@ -57,20 +57,20 @@ void GimbalTask(void const *argument)
     PID_InitParam.kD = 0;
     PID_InitParam.CircleResolution = 360;
     PID_InitParam.MaxError = 90;
-    PID_InitParam.MaxOutput = 36;
+    PID_InitParam.MaxOutput = 3;
     PID_InitParam.I_Max = 0;
     PID_InitParam.DeadBand = 0;
     PID_InitParam.IntegralBand = 0;
     PID_Init(&Gimbal.Pitch.PositionPID, &PID_InitParam);
 
     PID_InitParam.kP = 10000;
-    PID_InitParam.kI = 70;
-    PID_InitParam.kD = 0;
+    PID_InitParam.kI = 2500;
+    PID_InitParam.kD = 0.4f;
     PID_InitParam.MaxError = 36;
     PID_InitParam.MaxOutput = 27000;
-    PID_InitParam.I_Max = 3200;
+    PID_InitParam.I_Max = 27000;
     PID_InitParam.DeadBand = 0;
-    PID_InitParam.IntegralBand = FLOAT_MAX_VAL;
+    PID_InitParam.IntegralBand = 0.5;
     PID_Init(&Gimbal.Pitch.SpeedPID, &PID_InitParam);
 
     LPF_1stOrderIIR_Init(&YawSpeedFilter, PID_InitParam.DeltaTime, 30.0f);
@@ -99,8 +99,8 @@ void GimbalTask(void const *argument)
 /// @param
 void Gimbal_YawPID_Calc(void)
 {
-    //float yawdegree = Motor_GetPositionDegree(&Gimbal.Yaw);
-    //PID_AngleCalc(&Gimbal.Yaw.PositionPID, yawdegree, Controller.View.Yaw);
+    // float yawdegree = Motor_GetPositionDegree(&Gimbal.Yaw);
+    // PID_AngleCalc(&Gimbal.Yaw.PositionPID, yawdegree, Controller.View.Yaw);
 
     float raw_speed;
     if (Gimbal.Yaw.UseEncoderFeedback)
@@ -113,9 +113,9 @@ void Gimbal_YawPID_Calc(void)
     }
     LPF_1stOrderIIR_Update(&YawSpeedFilter, raw_speed);
     float smooth_speed = YawSpeedFilter.Output;
-    
+
     PID_AngleCalc(&Gimbal.Yaw.PositionPID, Inertial.Yaw, Controller.View.Yaw);
-    //float SpeedSet = Gimbal.Yaw.PositionPID.Output;
+    // float SpeedSet = Gimbal.Yaw.PositionPID.Output;
     PID_Calc(&Gimbal.Yaw.SpeedPID, smooth_speed, Gimbal.Yaw.PositionPID.Output);
 }
 
@@ -126,11 +126,11 @@ void Gimbal_PitchPID_CalcWithConstrain(void)
     // 软限位
     const int PitchTopEnc = PITCH_MAX_ENCODER;
     const int PitchBottomEnc = PITCH_MIN_ENCODER; // 云台上抬对应编码器数值增大
-    
-    // 下列定义永远对应上抬增大的结果
-    float ErrAngle = AngleDiffF(Controller.View.Pitch, Inertial.Pitch, Gimbal.Pitch.PositionPID.CircleResolution);  // 与目标的差
 
-    int TopDeltaEnc, BottomDeltaEnc;    // 与限幅的差
+    // 下列定义永远对应上抬增大的结果
+    float ErrAngle = AngleDiffF(Controller.View.Pitch, Inertial.Pitch, Gimbal.Pitch.PositionPID.CircleResolution); // 与目标的差
+
+    int TopDeltaEnc, BottomDeltaEnc;                                                       // 与限幅的差
     if (AngleDiffF(PitchTopEnc, PitchBottomEnc, Gimbal.Pitch.Motor.EncoderResolution) > 0) // 云台上抬对应编码器数值增大
     {
         TopDeltaEnc = AngleDiffF(PitchTopEnc, Gimbal.Pitch.Motor.Position.Real, Gimbal.Pitch.Motor.EncoderResolution);
@@ -148,10 +148,10 @@ void Gimbal_PitchPID_CalcWithConstrain(void)
     else if (ErrAngle < BottomDeltaAngle)
         Controller.View.Pitch = Controller.View.Pitch - ErrAngle + BottomDeltaAngle;
     PID_AngleCalc(&Gimbal.Pitch.PositionPID, Inertial.Pitch, Controller.View.Pitch);
-    //PID_AngleCalc(&Gimbal.Pitch.PositionPID, yawdegree, Controller.View.Pitch);
+    // PID_AngleCalc(&Gimbal.Pitch.PositionPID, yawdegree, Controller.View.Pitch);
 
     PID_Calc(&Gimbal.Pitch.SpeedPID, Inertial.Gyro[AX], Gimbal.Pitch.PositionPID.Output);
-    //PID_Calc(&Gimbal.Pitch.SpeedPID, Gimbal.Pitch.Motor.Speed.Real, Gimbal.Pitch.PositionPID.Output);
+    // PID_Calc(&Gimbal.Pitch.SpeedPID, Gimbal.Pitch.Motor.Speed.Real, Gimbal.Pitch.PositionPID.Output);
 
     // Gimbal.Pitch.SpeedPID.Output = 0;
     //  重力补偿
@@ -161,7 +161,7 @@ void Gimbal_PitchPID_CalcWithConstrain(void)
     else
         Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output;
 
-    //Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output;
+    // Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output;
 }
 
 void Gimbal_Disable(void)

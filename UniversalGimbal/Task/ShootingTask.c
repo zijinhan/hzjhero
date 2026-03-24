@@ -11,21 +11,20 @@
 #include "header.h"
 
 #define SHOOTING_TASK_UPDATE_TICK 2
-#define FEEDING_PERIOD_TICK (1000 * 1 / SHOOTING_FREQ)
-
+#define FEEDING_PERIOD_TICK (1000 * 2.2f / SHOOTING_FREQ)
 
 Shooting_t Shooting;
-HXJservo_t   HXJservoYaw;
-HXJservo_t   HXJservoPitch;
+HXJservo_t HXJservoYaw;
+HXJservo_t HXJservoPitch;
 
 // 底盘错误标志位，控制是否允许发射
 int isFeederReady;
 int isFatalError = 1;
-int isNewShoot; //1为常规模式 2为部署模式
+int isNewShoot; // 1为常规模式 2为部署模式
 
 // 摩擦轮速度设定 根据规则设定大概转速 同环境下先打几发校准射速防止超射速
-int FRICTIONDEPLOYSETSPEED = 7000;
-int FRICTIONSETSPEED = 4600;
+int FRICTIONDEPLOYSETSPEED = 6500;
+int FRICTIONSETSPEED = 6000;
 
 // static int PrevEnableState = RESET;
 
@@ -78,7 +77,7 @@ void ShootingTask(void const *argument)
 
     PID_InitParam.kP = 10;
     PID_InitParam.kI = 0;
-    PID_InitParam.kD = 0.001;//0.0006
+    PID_InitParam.kD = 0.001; // 0.0006
     PID_InitParam.MaxError = FLOAT_MAX_VAL;
     PID_InitParam.MaxOutput = 10000;
     PID_InitParam.I_Max = 200;
@@ -105,7 +104,7 @@ void ShootingTask(void const *argument)
         // 检查底盘拨弹盘状态
         ChassisShootingErrors();
 
-        //使能失能控制
+        // 使能失能控制
         if (Controller.isEnable != PrevEnableState)
         {
             if (Controller.isEnable == RESET)
@@ -121,33 +120,33 @@ void ShootingTask(void const *argument)
             PrevEnableState = Controller.isEnable;
         }
 
-        //Yaw轴舵机（瞄具）控制
+        // Yaw轴舵机（瞄具）控制
         if (Shooting.Sight.SightYawOn != Shooting.Sight.PreSightYaw)
         {
             if (Shooting.Sight.SightYawOn == SET)
             {
                 HXJservo_SetAngle(&HXJservoYaw, HXJSERVO_YAW_ANGLE_TARGET);
-                //HXJservo_SetAngle(&HXJservoPitch, HXJSERVO_PITCH_ANGLE_TARGET);
+                // HXJservo_SetAngle(&HXJservoPitch, HXJSERVO_PITCH_ANGLE_TARGET);
             }
             else
             {
                 HXJservo_SetAngle(&HXJservoYaw, HXJSERVO_YAW_ANGLE_INIT);
-                //HXJservo_SetAngle(&HXJservoPitch, HXJSERVO_PITCH_ANGLE_INIT);
+                // HXJservo_SetAngle(&HXJservoPitch, HXJSERVO_PITCH_ANGLE_INIT);
             }
             Shooting.Sight.PreSightYaw = Shooting.Sight.SightYawOn;
         }
 
-        //Pitch舵机（吊射）控制
+        // Pitch舵机（吊射）控制
         if (Shooting.Sight.SightPitchOn != Shooting.Sight.PreSightPitch)
         {
             if (Shooting.Sight.SightPitchOn == SET)
             {
-                //HXJservo_SetAngle(&HXJservoYaw, HXJSERVO_YAW_ANGLE_TARGET);
+                // HXJservo_SetAngle(&HXJservoYaw, HXJSERVO_YAW_ANGLE_TARGET);
                 HXJservo_SetAngle(&HXJservoPitch, HXJSERVO_PITCH_ANGLE_TARGET);
             }
             else
             {
-                //HXJservo_SetAngle(&HXJservoYaw, HXJSERVO_YAW_ANGLE_INIT);
+                // HXJservo_SetAngle(&HXJservoYaw, HXJSERVO_YAW_ANGLE_INIT);
                 HXJservo_SetAngle(&HXJservoPitch, HXJSERVO_PITCH_ANGLE_INIT);
             }
             Shooting.Sight.PreSightPitch = Shooting.Sight.SightPitchOn;
@@ -224,7 +223,7 @@ void ShootingTask(void const *argument)
         //             FRICTIONSETSPEED += 50;
         //         }
         //     }
-            
+
         //     if (isNewShoot == 2)
         //     {
         //         if (Controller.FrictionOn && Shooting.DeployModeOn && Referee.ShootData.InitialSpeed > RULESETSINITPEED)
@@ -236,10 +235,10 @@ void ShootingTask(void const *argument)
         //             FRICTIONDEPLOYSETSPEED += 50;
         //         }
         //     }
-            
+
         //     isNewShoot = 0;
         // }
-        
+
         Shooting_FrictionSpeedPID_Calc(SHOOTING_FRI_L);
         Shooting_FrictionSpeedPID_Calc(SHOOTING_FRI_R);
         Shooting_FrictionSynchronizedPID_Calc();
