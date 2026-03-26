@@ -145,12 +145,13 @@ void GimbalBoard_ReceiveState(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
         Gimbal.FrictionOn = (data[0] & (1 << 0)) ? SET : RESET;
         Gimbal.ShootingOn = (data[0] & (1 << 1)) ? SET : RESET;
         Gimbal.AimingOn = (data[0] & (1 << 2)) ? SET : RESET;
-        //Gimbal.AimingInvRotateEnable = (data[0] & (1 << 3)) ? SET : RESET;
+        // Gimbal.AimingInvRotateEnable = (data[0] & (1 << 3)) ? SET : RESET;
         Gimbal.isNucOnline = (data[0] & (1 << 4) ? SET : RESET);
         Gimbal.isBoxOn = (data[0] & (1 << 5) ? SET : RESET);
         Gimbal.isBossMode = (data[0] & (1 << 6) ? SET : RESET);
         Gimbal.VisionMode = (VisionMode_t)data[1];
         Gimbal.VisionTargetID = data[2] - 10;
+        Gimbal.VisonResult = data[3];
         break;
     default:
         break;
@@ -169,7 +170,7 @@ void GimbalBoard_ReceiveShooting(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]
         GimbalCommand_e gimbalcmd = (GimbalCommand_e)command0;
         // 传入data以便之后扩展
         ChassisShooting_OnCANReceive(gimbalcmd, data);
-        //Feeding_Once();
+        // Feeding_Once();
         break;
     default:
         break;
@@ -183,7 +184,7 @@ void GimbalBoard_ReceiveDebugData(CAN_RxHeaderTypeDef *canheader, uint8_t data[8
     case BOARD_COMM_GIMBAL_DEBUGDATA_CANID:
     {
         int16_t temp_int16Data[4];
-        //memcpy(temp_int16Data, data, 8);
+        // memcpy(temp_int16Data, data, 8);
         memcpy(DebugData.TempValue, data, 8);
         // for (int i = 0; i < 4; i++)
         // {

@@ -856,39 +856,14 @@
           <GroupName>Application/User/UI</GroupName>
           <Files>
             <File>
+              <FileName>ui_g.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\UI\ui_g.c</FilePath>
+            </File>
+            <File>
               <FileName>ui_interface.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\UI\ui_interface.c</FilePath>
-            </File>
-            <File>
-              <FileName>ui_Main_HighFreq_0.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\UI\ui_Main_HighFreq_0.c</FilePath>
-            </File>
-            <File>
-              <FileName>ui_Main_LowFreq_0.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\UI\ui_Main_LowFreq_0.c</FilePath>
-            </File>
-            <File>
-              <FileName>ui_Main_Static1_0.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\UI\ui_Main_Static1_0.c</FilePath>
-            </File>
-            <File>
-              <FileName>ui_Main_TextBox_0.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\UI\ui_Main_TextBox_0.c</FilePath>
-            </File>
-            <File>
-              <FileName>ui_Main_TextFriction_0.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\UI\ui_Main_TextFriction_0.c</FilePath>
-            </File>
-            <File>
-              <FileName>ui_Main_TextSpin_0.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\UI\ui_Main_TextSpin_0.c</FilePath>
             </File>
           </Files>
         </Group>

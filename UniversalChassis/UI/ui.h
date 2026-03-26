@@ -1,90 +1,41 @@
 //
 // Created by RM UI Designer
+// Static Edition
 //
 
 #ifndef UI_H
 #define UI_H
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 #include "ui_interface.h"
 
-#include "ui_Main_HighFreq_0.h"
+#include "ui_g.h"
 
-#define ui_init_Main_HighFreq() \
-_ui_init_Main_HighFreq_0()
+	void ui_init_g_Ungroup(void);
+	void ui_update_g_Ungroup(void);
+	void ui_remove_g_Ungroup(void);
 
-#define ui_update_Main_HighFreq() \
-_ui_update_Main_HighFreq_0()
+	void ui_init_g_dynamic1(void);
+	void ui_update_g_dynamic1(void);
+	void ui_remove_g_dynamic1(void);
 
-#define ui_remove_Main_HighFreq() \
-_ui_remove_Main_HighFreq_0()
-    
+	void ui_init_g_dynamic2(void);
+	void ui_update_g_dynamic2(void);
+	void ui_remove_g_dynamic2(void);
 
-#include "ui_Main_LowFreq_0.h"
+	void ui_init_g_text1(void);
+	void ui_update_g_text1(void);
+	void ui_remove_g_text1(void);
 
-#define ui_init_Main_LowFreq() \
-_ui_init_Main_LowFreq_0()
-
-#define ui_update_Main_LowFreq() \
-_ui_update_Main_LowFreq_0()
-
-#define ui_remove_Main_LowFreq() \
-_ui_remove_Main_LowFreq_0()
-    
-
-#include "ui_Main_TextFriction_0.h"
-
-#define ui_init_Main_TextFriction() \
-_ui_init_Main_TextFriction_0()
-
-#define ui_update_Main_TextFriction() \
-_ui_update_Main_TextFriction_0()
-
-#define ui_remove_Main_TextFriction() \
-_ui_remove_Main_TextFriction_0()
-    
-
-#include "ui_Main_TextBox_0.h"
-
-#define ui_init_Main_TextBox() \
-_ui_init_Main_TextBox_0()
-
-#define ui_update_Main_TextBox() \
-_ui_update_Main_TextBox_0()
-
-#define ui_remove_Main_TextBox() \
-_ui_remove_Main_TextBox_0()
-    
-
-#include "ui_Main_TextSpin_0.h"
-
-#define ui_init_Main_TextSpin() \
-_ui_init_Main_TextSpin_0()
-
-#define ui_update_Main_TextSpin() \
-_ui_update_Main_TextSpin_0()
-
-#define ui_remove_Main_TextSpin() \
-_ui_remove_Main_TextSpin_0()
-    
-
-#include "ui_Main_Static1_0.h"
-
-#define ui_init_Main_Static1() \
-_ui_init_Main_Static1_0()
-
-#define ui_update_Main_Static1() \
-_ui_update_Main_Static1_0()
-
-#define ui_remove_Main_Static1() \
-_ui_remove_Main_Static1_0()
-    
-
+	void ui_init_g_text2(void);
+	void ui_update_g_text2(void);
+	void ui_remove_g_text2(void);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif //UI_H
+#endif // UI_H

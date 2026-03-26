@@ -30,8 +30,9 @@ typedef struct
     int isNucOnline;
     int AimingOn;
     VisionMode_t VisionMode;
-    //int AimingInvRotateEnable;
+    // int AimingInvRotateEnable;
     int VisionTargetID;
+    int VisonResult;
 
     uint32_t LastOnlineTick;
 } Gimbal_t;

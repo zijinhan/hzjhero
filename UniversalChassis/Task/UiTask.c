@@ -2,169 +2,107 @@
 
 #include "ui.h"
 
-#define UI_UPDATE_LOWFREQ 0
-#define UI_UPDATE_HIGHFREQ 1
+UiState_t UiState = {0};
 
-UiState_t UiState = { 0 };
+typedef enum
+{
+    NO_DETECTED = 0xB4,
+    DETECTED_NO_LOCKED = 0xA8,
+    DETECTED_AND_LOCKED = 0xB0
+} VisonResult_t;
 
-const int UiUpdateOrder[] = {
-    UI_UPDATE_LOWFREQ,
-    UI_UPDATE_HIGHFREQ,
-    UI_UPDATE_HIGHFREQ,
-    UI_UPDATE_HIGHFREQ,
-    UI_UPDATE_HIGHFREQ,
-    UI_UPDATE_LOWFREQ,
-    UI_UPDATE_HIGHFREQ,
-    UI_UPDATE_HIGHFREQ,
-    UI_UPDATE_HIGHFREQ,
-    UI_UPDATE_HIGHFREQ,
-};
+void UiInit(void)
+{
+    ui_init_g_Ungroup();
+    osDelay(100);
+    ui_init_g_dynamic1();
+    osDelay(100);
+    ui_init_g_dynamic2();
+    osDelay(100);
+    ui_init_g_text1();
+    osDelay(100);
+    ui_init_g_text2();
+    osDelay(100);
+}
 
-void UiTask(void const* argument)
+void UiStateUpdate(void)
+{
+    UiState.LastState.FrictionOn = UiState.State.FrictionOn;
+    UiState.LastState.SpinMode = UiState.State.SpinMode;
+    UiState.LastState.AimingOn = UiState.State.AimingOn;
+    UiState.LastState.ShootingState = UiState.State.ShootingState;
+    UiState.LastState.AimingLocked = UiState.State.AimingLocked;
+
+    UiState.State.FrictionOn = Gimbal.FrictionOn;
+    UiState.State.SpinMode = Controller.isSpinMode;
+    UiState.State.AimingOn = Gimbal.AimingOn;
+    UiState.State.ShootingState = ChassisShooting.State;
+    UiState.State.AimingLocked = Gimbal.VisonResult;
+    ui_g_dynamic1_friction_state->color = UiState.State.FrictionOn ? UI_COLOR_GREEN : UI_COLOR_WHITE;
+    ui_g_dynamic1_spin_state->color = UiState.State.SpinMode ? UI_COLOR_GREEN : UI_COLOR_WHITE;
+    ui_g_dynamic1_aiming_state->color = UiState.State.AimingOn ? UI_COLOR_GREEN : UI_COLOR_WHITE;
+    ui_g_dynamic1_shooting_state->color = UiState.State.ShootingState == FEEDER_STATE_FATAL_ERROR ? UI_COLOR_PURPLISH_RED : UI_COLOR_GREEN;
+    ui_g_dynamic1_lock_state->color = UiState.State.AimingLocked == NO_DETECTED ? UI_COLOR_WHITE : UiState.State.AimingLocked == DETECTED_NO_LOCKED ? UI_COLOR_ORANGE
+                                                                                                                                                    : UI_COLOR_GREEN;
+    UiState.IsStateChanged = (UiState.State.FrictionOn != UiState.LastState.FrictionOn) ||
+                             (UiState.State.SpinMode != UiState.LastState.SpinMode) ||
+                             (UiState.State.AimingOn != UiState.LastState.AimingOn) ||
+                             (UiState.State.ShootingState != UiState.LastState.ShootingState) ||
+                             (UiState.State.AimingLocked != UiState.LastState.AimingLocked);
+    ui_g_dynamic2_yaw_float->number = (int)(Inertial.Yaw * 1000);
+    ui_g_dynamic2_pitch_float->number = (int)(Inertial.Pitch * 1000);
+    ui_g_dynamic2_roll_float->number = (int)(Inertial.Roll * 1000);
+    ui_g_dynamic2_supercap_float->number = (int)(PowerControl.Cap->Rx.capEnergy * 1000);
+}
+
+void UiUpdateAll(void)
+{
+    ui_update_g_Ungroup();
+    osDelay(100);
+    ui_update_g_dynamic1();
+    osDelay(100);
+    ui_update_g_dynamic2();
+    osDelay(100);
+    ui_update_g_text1();
+    osDelay(100);
+    ui_update_g_text2();
+    osDelay(100);
+}
+
+/// @brief 动态ui 状态发生变化才更新。防止出现意外，所有ui 5秒强制刷新一次。
+/// @param argument
+void UiTask(void const *argument)
 {
     uint32_t PreviousWakeTime = osKernelSysTick();
 
-    float PrevRivalHP = 0;
-    float PrevRivalID = -1;
-    float Persent;
-
     ui_self_id = Referee.RobotStatus.RobotId;
+
+    UiInit();
+    UiStateUpdate();
+    UiUpdateAll();
+
+    uint32_t LastForceUpdateTick = HAL_GetTick();
 
     while (1)
     {
-        uint32_t NowTick;
-
-        osDelayUntil(&PreviousWakeTime, 100);
-
+        uint32_t NowTick = HAL_GetTick();
         ui_self_id = Referee.RobotStatus.RobotId;
 
-        if (!UiState.isInitialized)
-        {
-            ui_init_Main_Static1();
-            osDelayUntil(&PreviousWakeTime, 200);
-            ui_init_Main_TextBox();
-            osDelayUntil(&PreviousWakeTime, 200);
-            ui_init_Main_TextFriction();
-            osDelayUntil(&PreviousWakeTime, 200);
-            ui_init_Main_TextSpin();
-            osDelayUntil(&PreviousWakeTime, 100);
-            ui_init_Main_HighFreq();
-            osDelayUntil(&PreviousWakeTime, 100);
-            ui_init_Main_LowFreq();
-            osDelayUntil(&PreviousWakeTime, 100);
+        osDelayUntil(&PreviousWakeTime, 200);
 
-            UiState.isInitialized = 1;
+        UiStateUpdate();
+        if (UiState.IsStateChanged)
+        {
+            ui_update_g_dynamic1();
+            osDelay(100);
         }
 
-        float YawSin, YawCos;
-        NowTick = HAL_GetTick();
-        switch (UiUpdateOrder[UiState.UpdateCounter])
+        UiState.IsForceUpdate = (NowTick - LastForceUpdateTick >= 5000);
+        if (UiState.IsForceUpdate)
         {
-        case UI_UPDATE_HIGHFREQ:
-            //arm_sin_cos_f32(-(Gimbal.MotorYaw.Position.Real - YAW_INIT_ENCODER) * 360.f / Gimbal.MotorYaw.EncoderResolution, &YawSin, &YawCos);
-
-            ui_Main_HighFreq_ArmorFront->start_x = 1650 - 70 * YawSin;
-            ui_Main_HighFreq_ArmorFront->start_y = 680 + 70 * YawCos;
-            ui_Main_HighFreq_ArmorFront->end_x = ui_Main_HighFreq_ArmorFront->start_x + 30;
-            ui_Main_HighFreq_ArmorFront->end_y = ui_Main_HighFreq_ArmorFront->start_y + 30;
-            ui_Main_HighFreq_ArmorFront->color = (NowTick - Referee.LastHurtTick.Front < 1500) ? UI_COLOR_ORANGE : UI_COLOR_GREEN;
-
-            if (!Gimbal.FrictionOn)
-                ui_Main_HighFreq_IndicatorFriction->color = ((NowTick % 400) < 200) ? UI_COLOR_ORANGE : UI_COLOR_CYAN;
-            else
-                ui_Main_HighFreq_IndicatorFriction->color = Gimbal.FrictionOn ? UI_COLOR_GREEN : UI_COLOR_ORANGE;
-
-            Persent = ConstrainF(PowerControl.Cap->Rx.capEnergy / 255.0f, 1, 0);
-            ui_Main_HighFreq_Energy->start_angle = 180 - Persent * 50;
-            ui_Main_HighFreq_Energy->end_angle = 180 + Persent * 50 + 1;
-            ui_Main_HighFreq_Energy->color = Gimbal.isBossMode ? UI_COLOR_PURPLISH_RED : ((Persent > 0.25f) ? UI_COLOR_WHITE : UI_COLOR_YELLOW);
-
-            Persent = ConstrainF(Referee.ProjectileAllowance.ProjectileAllowance17mm / 100.f, 1, 0);
-            ui_Main_HighFreq_Ammo->start_angle = 90 - Persent * 20;
-            ui_Main_HighFreq_Ammo->end_angle = 90 + Persent * 20 + 1;
-            ui_Main_HighFreq_Ammo->color = Gimbal.isBossMode ? UI_COLOR_PURPLISH_RED : ((Persent > 0.25f) ? UI_COLOR_WHITE : UI_COLOR_YELLOW);
-
-            ui_Main_HighFreq_NumberRivalID->number = Gimbal.VisionTargetID <= 5 ? Gimbal.VisionTargetID : Gimbal.VisionTargetID + 1;
-            PrevRivalID = ui_Main_HighFreq_NumberRivalID->number;
-
-            ui_update_Main_HighFreq();
-            break;
-        case UI_UPDATE_LOWFREQ:
-            ui_Main_LowFreq_IndicatorBox->color = Gimbal.isBoxOn ? UI_COLOR_GREEN : UI_COLOR_ORANGE;
-
-            ui_Main_LowFreq_IndicatorSpin->color = Controller.isSpinMode ? UI_COLOR_GREEN : (Controller.isHurtFeedbackOn ? UI_COLOR_ORANGE : UI_COLOR_PURPLISH_RED);
-
-
-            ui_Main_LowFreq_AimingCenter->color = Gimbal.isNucOnline ?  UI_COLOR_GREEN  : UI_COLOR_YELLOW;
-
-            switch (Gimbal.VisionTargetID + (Referee.RobotStatus.RobotId < 100 ? 100 : 0))
-            {
-            case 1:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_1_robot_HP;
-                break;
-            case 2:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_2_robot_HP;
-                break;
-            case 3:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_3_robot_HP;
-                break;
-            case 4:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_4_robot_HP;
-                break;
-            case 5:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.reserved;
-                break;
-            case 6:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_7_robot_HP;
-                break;
-            case 7:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_outpost_HP;
-                break;
-            case 8:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_base_HP;
-                break;
-            case 101:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_1_robot_HP;
-                break;
-            case 102:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_2_robot_HP;
-                break;
-            case 103:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_3_robot_HP;
-                break;
-            case 104:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_4_robot_HP;
-                break;
-            case 105:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.reserved;
-                break;
-            case 106:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_7_robot_HP;
-                break;
-            case 107:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_outpost_HP;
-                break;
-            case 108:
-                ui_Main_LowFreq_NumberRivalHP->number = Referee.GameRobotHP.ally_base_HP;
-                break;
-            default:
-                ui_Main_LowFreq_NumberRivalHP->number = 0;
-                break;
-            }
-            if (ui_Main_LowFreq_NumberRivalHP->number < PrevRivalHP && ui_Main_HighFreq_NumberRivalID->number == PrevRivalID)
-                ui_Main_LowFreq_NumberRivalHP->color = UI_COLOR_YELLOW;
-            else
-                ui_Main_LowFreq_NumberRivalHP->color = UI_COLOR_GREEN;
-            PrevRivalHP = ui_Main_LowFreq_NumberRivalHP->number;
-
-            ui_update_Main_LowFreq();
-            break;
-        default:
-            break;
+            UiUpdateAll();
+            LastForceUpdateTick = NowTick;
         }
-
-        UiState.UpdateCounter++;
-        if (UiState.UpdateCounter >= (sizeof(UiUpdateOrder) / sizeof(int)))
-            UiState.UpdateCounter = 0;
+        ui_update_g_dynamic2();
     }
 }

@@ -310,6 +310,7 @@ void ChassisBoard_SendState(void)
             ((Controller.isBossMode ? 1 : 0) << 6);
         StateMail->Data[1] = (int)Controller.VisionMode;
         StateMail->Data[2] = 10;
+        StateMail->Data[3] = NUC.VisonResult;
         osMailPut(BoardCommTxMailQueue, StateMail);
     }
 }
@@ -360,8 +361,8 @@ void ChassisBoard_SendDebug(void)
     {
         DebugMail->ID = BOARD_COMM_GIMBAL_DEBUGDATA_CANID;
         DebugMail->DLC = 8;
-        //memcpy(DebugMail->Data, (const void*)DebugData.SendValue, 8);
-        memcpy(DebugMail->Data, (const void*)DebugData.Value, 8);
+        // memcpy(DebugMail->Data, (const void*)DebugData.SendValue, 8);
+        memcpy(DebugMail->Data, (const void *)DebugData.Value, 8);
         osMailPut(BoardCommTxMailQueue, DebugMail);
     }
 }
