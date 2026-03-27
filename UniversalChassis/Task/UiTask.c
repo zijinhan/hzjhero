@@ -11,16 +11,18 @@ typedef enum
     DETECTED_AND_LOCKED = 0xB0
 } VisonResult_t;
 
+uint32_t PreviousWakeTime;
+
 void UiInit(void)
 {
     ui_init_g_Ungroup();
-    osDelay(100);
+    osDelayUntil(&PreviousWakeTime, 200);
     ui_init_g_dynamic1();
-    osDelay(100);
-    ui_init_g_dynamic2();
-    osDelay(100);
-    ui_init_g_text1();
-    osDelay(100);
+    osDelayUntil(&PreviousWakeTime, 200);
+    // ui_init_g_dynamic2();
+    // osDelay(100);
+    // ui_init_g_text1();
+    // osDelayUntil(&PreviousWakeTime, 200);
     ui_init_g_text2();
     osDelay(100);
 }
@@ -57,29 +59,29 @@ void UiStateUpdate(void)
 
 void UiUpdateAll(void)
 {
-    ui_update_g_Ungroup();
-    osDelay(100);
+    // ui_update_g_Ungroup();
+    osDelayUntil(&PreviousWakeTime, 200);
     ui_update_g_dynamic1();
-    osDelay(100);
-    ui_update_g_dynamic2();
-    osDelay(100);
-    ui_update_g_text1();
-    osDelay(100);
+    osDelayUntil(&PreviousWakeTime, 200);
+    // ui_update_g_dynamic2();
+    // osDelay(100);
+    // ui_update_g_text1();
+    // osDelay(100);
     ui_update_g_text2();
-    osDelay(100);
+    osDelayUntil(&PreviousWakeTime, 200);
 }
 
 /// @brief 动态ui 状态发生变化才更新。防止出现意外，所有ui 5秒强制刷新一次。
 /// @param argument
 void UiTask(void const *argument)
 {
-    uint32_t PreviousWakeTime = osKernelSysTick();
+    PreviousWakeTime = osKernelSysTick();
 
     ui_self_id = Referee.RobotStatus.RobotId;
 
     UiInit();
-    UiStateUpdate();
-    UiUpdateAll();
+    // UiStateUpdate();
+    // UiUpdateAll();
 
     uint32_t LastForceUpdateTick = HAL_GetTick();
 
@@ -89,20 +91,21 @@ void UiTask(void const *argument)
         ui_self_id = Referee.RobotStatus.RobotId;
 
         osDelayUntil(&PreviousWakeTime, 200);
+        UiUpdateAll();
 
         UiStateUpdate();
-        if (UiState.IsStateChanged)
-        {
-            ui_update_g_dynamic1();
-            osDelay(100);
-        }
+        //     if (UiState.IsStateChanged)
+        //     {
+        //         ui_update_g_dynamic1();
+        //         osDelay(100);
+        //     }
 
-        UiState.IsForceUpdate = (NowTick - LastForceUpdateTick >= 5000);
-        if (UiState.IsForceUpdate)
-        {
-            UiUpdateAll();
-            LastForceUpdateTick = NowTick;
-        }
-        ui_update_g_dynamic2();
+        //     UiState.IsForceUpdate = (NowTick - LastForceUpdateTick >= 5000);
+        //     if (UiState.IsForceUpdate)
+        //     {
+        //         UiUpdateAll();
+        //         LastForceUpdateTick = NowTick;
+        //     }
+        //     ui_update_g_dynamic2();
     }
 }
