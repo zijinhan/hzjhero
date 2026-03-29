@@ -274,12 +274,13 @@ void Controller_MouseKeyboard(void)
             Controller.View.YawVisionOffset = 0;
             Controller.View.PitchVisionOffset = 0;
         }
-        Controller.AimingOn = SET;
+        //Controller.AimingOn = SET;
+        Controller.AimingOn = !Controller.AimingOn;
     }
-    else
-    {
-        Controller.AimingOn = RESET;
-    }
+    // else
+    // {
+    //     Controller.AimingOn = RESET;
+    // }
 
     if (Key_Update(&Mouse.R) == KEY_PRESSED)
     {

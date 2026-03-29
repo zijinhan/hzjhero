@@ -1,7 +1,7 @@
 /**
  * @attention   采用UTF-8字符集编码
  * @brief       裁判系统读取
- * @authors     北工大PIP战队 李君豪 孙绍博 冯星侨
+ * @authors     北工大PIP战队 李君豪 孙绍博 冯星侨 梁超
  * @version     v1.0
  * @date        2025-02-12
  * @details
@@ -38,10 +38,10 @@ void Referee_RxCallback_Parsing(uint8_t* rxBuf, int frameLen)
     Referee.PackageCount++;
     Referee.LastOnlineTick = HAL_GetTick();
 
-    int cmdId = (rxBuf[5]) | (rxBuf[6] << 8);
+    int CmdId = (rxBuf[5]) | (rxBuf[6] << 8);
     const uint8_t* Data = &rxBuf[7];
 
-    switch (cmdId)
+    switch (CmdId)
     {
     case 0x0001:
         memcpy(&Referee.GameStatus, Data, sizeof(Referee.GameStatus));
@@ -75,26 +75,23 @@ void Referee_RxCallback_Parsing(uint8_t* rxBuf, int frameLen)
         break;
     case 0x0206:
         memcpy(&Referee.HurtData, Data, sizeof(Referee.HurtData));
-		if (Referee.HurtData.HPDeductionReason == 0)
+        switch (Referee.HurtData.ArmorId)
         {
-			switch (Referee.HurtData.ArmorId)
-			{
-			case 0:
-				Referee.LastHurtTick.Front = HAL_GetTick();
-				break;
-			case 1:
-				Referee.LastHurtTick.Left = HAL_GetTick();
-				break;
-			case 2:
-				Referee.LastHurtTick.Back = HAL_GetTick();
-				break;
-			case 3:
-				Referee.LastHurtTick.Right = HAL_GetTick();
-				break;
-			default:
-				break;
-			}
-		}
+        case 0:
+            Referee.LastHurtTick.Front = HAL_GetTick();
+            break;
+        case 1:
+            Referee.LastHurtTick.Left = HAL_GetTick();
+            break;
+        case 2:
+            Referee.LastHurtTick.Back = HAL_GetTick();
+            break;
+        case 3:
+            Referee.LastHurtTick.Right = HAL_GetTick();
+            break;
+        default:
+            break;
+        }
         break;
     case 0x0207:
         memcpy(&Referee.ShootData, Data, sizeof(Referee.ShootData));
@@ -147,14 +144,14 @@ void Referee_Set(void)
 
     Referee.GameResult.Winner = 0; // 获胜者
 
-    Referee.GameRobotHP.ally_1_robot_HP = 0;   // 红队1号机器人血量
-    Referee.GameRobotHP.ally_2_robot_HP = 0;   // 红队2号机器人血量
-    Referee.GameRobotHP.ally_3_robot_HP = 0;   // 红队3号机器人血量
-    Referee.GameRobotHP.ally_4_robot_HP = 0;   // 红队4号机器人血量
-    Referee.GameRobotHP.reserved= 0;            // 保留位
-    Referee.GameRobotHP.ally_7_robot_HP = 0;   // 红队7号机器人血量
-    Referee.GameRobotHP.ally_outpost_HP = 0;  // 红队前哨站血量
-    Referee.GameRobotHP.ally_base_HP = 0;     // 红队基地血量
+    Referee.GameRobotHP.ally_1_robot_HP = 0;   // 1号机器人血量
+    Referee.GameRobotHP.ally_2_robot_HP = 0;   // 2号机器人血量
+    Referee.GameRobotHP.ally_3_robot_HP = 0;   // 3号机器人血量
+    Referee.GameRobotHP.ally_4_robot_HP = 0;   // 4号机器人血量
+    Referee.GameRobotHP.ally_7_robot_HP = 0;   // 7号机器人血量
+    Referee.GameRobotHP.ally_base_HP = 0;       // 前哨站血量
+    Referee.GameRobotHP.ally_outpost_HP = 0;   // 基地血量
+
 
     Referee.EventData.EventData = 0;
 
@@ -192,6 +189,7 @@ void Referee_Set(void)
     Referee.Buff.DefenceBuff = 0;       // 防御增益
     Referee.Buff.VulnerabilityBuff = 0; // 弱点增益
     Referee.Buff.AttackBuff = 0;        // 攻击增益
+    Referee.Buff.RemainingEnergy = 0;
 
     Referee.HurtData.ArmorId = 0;           // 护甲ID
     Referee.HurtData.HPDeductionReason = 0; // 血量扣除原因
@@ -204,7 +202,6 @@ void Referee_Set(void)
     Referee.ProjectileAllowance.ProjectileAllowance17mm = 0; // 17mm弹丸许可
     Referee.ProjectileAllowance.ProjectileAllowance42mm = 0; // 42mm弹丸许可
     Referee.ProjectileAllowance.RemainingGoldCoin = 0;       // 剩余金币
-    Referee.ProjectileAllowance.ProjectileAllowanceFortress = 0; // 要塞17mm弹丸许可
 
     Referee.RfidStatus.RfidStatus = 0; // RFID状态
 
@@ -224,7 +221,7 @@ void Referee_Set(void)
     Referee.GroundRobotPosition.reserved = 0; // 保留位
     Referee.GroundRobotPosition.reserved1 = 0; // 保留位
 
-    Referee.RadarMarkData.MarkProgress = 0;      // 标记进度
+    Referee.RadarMarkData.MarkProgress = 0;
 
     Referee.SentryInfo.SentryInfo = 0;  // 哨兵信息
     Referee.SentryInfo.SentryInfo2 = 0; // 哨兵信息2

@@ -22,6 +22,7 @@ VisionMode_t;
 
 typedef enum
 {
+    DECISION_MODE_DISABLE = 0xFF,
     DECISION_MODE_AOTU = 0xB4,
     DECISION_MODE_DISTANCE = 0xF3,
     DECISION_MODE_SCREEN = 0xA8   

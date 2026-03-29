@@ -104,6 +104,7 @@ typedef struct
         uint8_t DefenceBuff;
         uint8_t VulnerabilityBuff;
         uint16_t AttackBuff;
+        uint8_t RemainingEnergy;
     } Buff;
 
     __packed struct
@@ -190,7 +191,6 @@ typedef struct
     } MapCommand;
 } Referee_t;
 
-void Referee_Set(void);
 void Referee_Init(void);
 void Referee_RxCallback(uint8_t* rxBuf, int rxSize);
 

@@ -63,14 +63,15 @@ void DebugTask(void const *argument)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
 
-        // DebugData.Value[0] = Shooting.Friction_Synchronize[0].SpeedPID.Output;//Shooting.Friction_Synchronize.SpeedPID.P //Shooting.Friction[0].Motor.Speed.Real
-        // DebugData.Value[1] = Shooting.Friction_Synchronize[1].SpeedPID.Output;//Shooting.Friction_Synchronize.SpeedPID.D
-        // DebugData.Value[2] = Shooting.Friction_Synchronize[0].SpeedPID.P;
-        // DebugData.Value[3] = Shooting.Friction_Synchronize[1].SpeedPID.P;
-        // DebugData.Value[4] = Shooting.Friction_Synchronize[0].SpeedPID.D;
-        // DebugData.Value[5] = Shooting.Friction_Synchronize[1].SpeedPID.D;
-        // DebugData.Value[6] = Shooting.Friction[0].Motor.Speed.Real;
-        DebugData.Value[0] = Referee.ShootData.InitialSpeed; //-Shooting.Friction[1].Motor.Speed.Real
+        DebugData.Value[0] = Shooting.Friction[0].Motor.Speed.Real;//Shooting.Friction_Synchronize.SpeedPID.P //Shooting.Friction[0].Motor.Speed.Real
+        DebugData.Value[1] = -Shooting.Friction[1].Motor.Speed.Real;//Shooting.Friction_Synchronize.SpeedPID.D
+        DebugData.Value[2] = FRICTIONSETSPEED;
+        DebugData.Value[3] = FRICTIONDEPLOYSETSPEED;
+        DebugData.Value[4] = Shooting.Friction_Synchronize[0].SpeedPID.Output;
+        DebugData.Value[5] = Shooting.Friction_Synchronize[1].SpeedPID.Output;
+        
+        //DebugData.Value[6] = Shooting.Friction[0].Motor.Speed.Real;
+        // DebugData.Value[0] = Referee.ShootData.InitialSpeed; //-Shooting.Friction[1].Motor.Speed.Real
 
         // 在非调试情况下最好把下面的转发函数注释掉 以防可能的堵占
         // DebugDataSend();

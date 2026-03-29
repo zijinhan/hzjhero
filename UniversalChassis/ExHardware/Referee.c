@@ -14,6 +14,10 @@ Referee_t Referee = {0};
 
 void Referee_Set(void);
 
+extern DMA_HandleTypeDef hdma_usart6_rx;
+
+void Referee_Set(void);
+
 void Referee_Init(void)
 {
     Referee.LastOnlineTick = 0;
@@ -38,7 +42,6 @@ void Referee_RxCallback(uint8_t *rxBuf, int rxSize)
                 break;
         }
     }
-
     if (!CRC8_VerifyChecksum(rxBuf, 5))
     {
         Referee.ErrorCount++;
@@ -46,7 +49,6 @@ void Referee_RxCallback(uint8_t *rxBuf, int rxSize)
         __HAL_DMA_DISABLE_IT(&hdma_usart6_rx, DMA_IT_HT);
         return;
     }
-
     int DataLength = (rxBuf[1]) | (rxBuf[2] << 8);
     if (rxSize < 5 || // 帧头至少5字节
         rxSize < 5 + 2 + DataLength + 2)
@@ -57,14 +59,13 @@ void Referee_RxCallback(uint8_t *rxBuf, int rxSize)
         return;
     }
 
-    if (!CRC16_VerifyChecksum(rxBuf, 5 + 2 + DataLength + 2)) // 数据CRC16                                                      // 帧头CRC8
+    if (!CRC16_VerifyChecksum(rxBuf, 5 + 2 + DataLength + 2)) // 数据CRC16
     {
         Referee.ErrorCount++;
         HAL_UARTEx_ReceiveToIdle_DMA(&huart6, RefereeRxBuf, 192);
         __HAL_DMA_DISABLE_IT(&hdma_usart6_rx, DMA_IT_HT);
         return;
     }
-    
     Referee.PackageCount++;
     Referee.LastOnlineTick = HAL_GetTick();
 
@@ -106,25 +107,22 @@ void Referee_RxCallback(uint8_t *rxBuf, int rxSize)
         break;
     case 0x0206:
         memcpy(&Referee.HurtData, Data, sizeof(Referee.HurtData));
-		if (Referee.HurtData.HPDeductionReason == 0)
+        switch (Referee.HurtData.ArmorId)
         {
-			switch (Referee.HurtData.ArmorId)
-			{
-			case 0:
-				Referee.LastHurtTick.Front = HAL_GetTick();
-				break;
-			case 1:
-				Referee.LastHurtTick.Left = HAL_GetTick();
-				break;
-			case 2:
-				Referee.LastHurtTick.Back = HAL_GetTick();
-				break;
-			case 3:
-				Referee.LastHurtTick.Right = HAL_GetTick();
-				break;
-			default:
-				break;
-			}
+        case 0:
+            Referee.LastHurtTick.Front = HAL_GetTick();
+            break;
+        case 1:
+            Referee.LastHurtTick.Left = HAL_GetTick();
+            break;
+        case 2:
+            Referee.LastHurtTick.Back = HAL_GetTick();
+            break;
+        case 3:
+            Referee.LastHurtTick.Right = HAL_GetTick();
+            break;
+        default:
+            break;
         }
         break;
     case 0x0207:
@@ -191,14 +189,14 @@ void Referee_Set(void)
 
     Referee.GameResult.Winner = 0; // 获胜者
 
-    Referee.GameRobotHP.ally_1_robot_HP = 0;   // 红队1号机器人血量
-    Referee.GameRobotHP.ally_2_robot_HP = 0;   // 红队2号机器人血量
-    Referee.GameRobotHP.ally_3_robot_HP = 0;   // 红队3号机器人血量
-    Referee.GameRobotHP.ally_4_robot_HP = 0;   // 红队4号机器人血量
-    Referee.GameRobotHP.reserved= 0;            // 保留位
-    Referee.GameRobotHP.ally_7_robot_HP = 0;   // 红队7号机器人血量
-    Referee.GameRobotHP.ally_outpost_HP = 0;  // 红队前哨站血量
-    Referee.GameRobotHP.ally_base_HP = 0;     // 红队基地血量
+    Referee.GameRobotHP.ally_1_robot_HP = 0;   // 1号机器人血量
+    Referee.GameRobotHP.ally_2_robot_HP = 0;   // 2号机器人血量
+    Referee.GameRobotHP.ally_3_robot_HP = 0;   // 3号机器人血量
+    Referee.GameRobotHP.ally_4_robot_HP = 0;   // 4号机器人血量
+    Referee.GameRobotHP.ally_7_robot_HP = 0;   // 7号机器人血量
+    Referee.GameRobotHP.ally_base_HP = 0;       // 前哨站血量
+    Referee.GameRobotHP.ally_outpost_HP = 0;   // 基地血量
+
 
     Referee.EventData.EventData = 0;
 
@@ -248,7 +246,6 @@ void Referee_Set(void)
     Referee.ProjectileAllowance.ProjectileAllowance17mm = 0; // 17mm弹丸许可
     Referee.ProjectileAllowance.ProjectileAllowance42mm = 0; // 42mm弹丸许可
     Referee.ProjectileAllowance.RemainingGoldCoin = 0;       // 剩余金币
-    Referee.ProjectileAllowance.ProjectileAllowanceFortress = 0; // 要塞17mm弹丸许可
 
     Referee.RfidStatus.RfidStatus = 0; // RFID状态
 
@@ -268,7 +265,7 @@ void Referee_Set(void)
     Referee.GroundRobotPosition.reserved = 0; // 保留位
     Referee.GroundRobotPosition.reserved1 = 0; // 保留位
 
-    Referee.RadarMarkData.MarkProgress = 0;      // 标记进度
+    Referee.RadarMarkData.MarkProgress = 0;
 
     Referee.SentryInfo.SentryInfo = 0;  // 哨兵信息
     Referee.SentryInfo.SentryInfo2 = 0; // 哨兵信息2

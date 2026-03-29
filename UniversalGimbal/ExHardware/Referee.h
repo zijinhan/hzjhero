@@ -11,6 +11,7 @@
 typedef struct
 {
     int PackageCount;   //接收到的数据包数量
+    int StickyCount;    //粘包数量
     int ErrorCount;     //错误数据计数
     uint32_t LastOnlineTick;
 
@@ -103,6 +104,7 @@ typedef struct
         uint8_t DefenceBuff;
         uint8_t VulnerabilityBuff;
         uint16_t AttackBuff;
+        uint8_t RemainingEnergy;
     } Buff;
 
     __packed struct
@@ -190,7 +192,6 @@ typedef struct
 } Referee_t;
 
 void Referee_RxCallback_Parsing(uint8_t *rxBuf, int frameLen);
-void Referee_Set(void);
 
 extern uint8_t RefereeRxBuf[192];
 extern Referee_t Referee;

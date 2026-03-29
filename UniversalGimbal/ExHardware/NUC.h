@@ -23,6 +23,12 @@ typedef enum
     DETECTED_AND_LOCKED = 0xB0
 } VisonResult_t;
 
+typedef enum
+{
+    ENABLE_TO_SHOOT = 0xA8,
+    DISABLE_TO_SHOOT = 0xB0
+} ShootingPremision_t;
+
 typedef struct
 {
     uint8_t Yaw_ControlMode;

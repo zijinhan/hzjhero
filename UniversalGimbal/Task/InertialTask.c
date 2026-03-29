@@ -17,7 +17,7 @@
 #include "header.h"
 
 #define INERTIAL_TASK_UPDATE_TICK 2
-#define MANUAL_GYRO_Z_OFFSET (0.0024538f) // 对yaw轴零飘的补偿角速度 单位rad/s
+#define MANUAL_GYRO_Z_OFFSET (0.0023898f) // 对yaw轴零飘的补偿角速度 单位rad/s
 
 void BodyFrameToEarthFrame(const float *vecBF, float *vecEF, float *q);
 void EarthFrameToBodyFrame(const float *vecEF, float *vecBF, float *q);

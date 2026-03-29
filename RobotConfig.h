@@ -27,7 +27,7 @@ enum RobotNumber
 #define GIMBAL_BOARD_OFFSET_Z (0.055f) // 云台C板到云台轴心的*垂直*距离 靠上为正值
 
 #define CHASSIS_SPEED (2.5f)
-#define CHASSIS_MOTOR_MAX_RPM (6000)           // rpm
+#define CHASSIS_MOTOR_MAX_RPM (6500)           // rpm
 #define CHASSIS_SPIN_SPEED (360.f)             // deg/s
 #define CHASSIS_SLIDE_CONSTRAIN_INTERVAL (1.f) // 打滑抑制速度区间 轮速设定值不会超过观测值±此值
 #define CHASSIS_SPEED_RAMP (3.f)               // 加速度
@@ -50,7 +50,7 @@ enum RobotNumber
 #define PITCH_MAX_DEGREE PITCH_ENCODER_TO_DEGREE(PITCH_MAX_ENCODER)
 #define PITCH_MIN_DEGREE PITCH_ENCODER_TO_DEGREE(PITCH_MIN_ENCODER)
 
-#define YAW_INIT_ENCODER (2087) // 对应Yaw轴电机编码器数值
+#define YAW_INIT_ENCODER (2124) // 对应Yaw轴电机编码器数值
 
 #define PITCH_SENSITY_MOUSE (0.05f)
 #define YAW_SENSITY_MOUSE (0.05f)

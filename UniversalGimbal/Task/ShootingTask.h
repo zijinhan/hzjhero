@@ -76,6 +76,9 @@ typedef struct
 
 void ShootingTask(void const *argument);
 
+extern int FRICTIONDEPLOYSETSPEED;
+extern int FRICTIONSETSPEED;
+
 extern Shooting_t Shooting;
 
 #endif
