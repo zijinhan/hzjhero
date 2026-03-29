@@ -1,3 +1,16 @@
+/**
+ * @attention   采用UTF-8字符集编码
+ * @file        UiTask.c
+ * @brief       UI显示任务
+ * @authors     北工大PIP战队 季可斌
+ * @version     v1.0
+ * @date        2026-03-30
+ * @details     负责操作手界面(UI)的状态管理与动态刷新。
+ *              - 每周期轮询机器人状态 (摩擦轮、小陀螺、自瞄、射击、视觉锁定)状态发生变化时才刷新 dynamic1
+ *              - 实时刷新 dynamic2 更新超级电容能量等动态数值
+ *              - 防止操作手意外清除所有ui，每10秒强制重新初始化并全量刷新一次
+ */
+
 #include "Header.h"
 
 #include "ui.h"
@@ -17,11 +30,11 @@ void UiInit(void)
 {
     ui_init_g_Ungroup();
     ui_init_g_dynamic1();
-    // ui_init_g_dynamic2();
-    // ui_init_g_text1();
+    ui_init_g_dynamic2();
+    ui_init_g_text1();
     ui_init_g_text2();
 }
-
+int captemp;
 void UiStateUpdate(void)
 {
     UiState.LastState.FrictionOn = UiState.State.FrictionOn;
@@ -34,6 +47,7 @@ void UiStateUpdate(void)
     UiState.State.SpinMode = Controller.isSpinMode;
     UiState.State.AimingOn = Gimbal.AimingOn;
     UiState.State.ShootingState = ChassisShooting.State;
+    //UiState.State.ShootingState = FEEDER_STATE_FATAL_ERROR;
     UiState.State.AimingLocked = Gimbal.VisonResult;
     ui_g_dynamic1_friction_state->color = UiState.State.FrictionOn ? UI_COLOR_GREEN : UI_COLOR_WHITE;
     ui_g_dynamic1_spin_state->color = UiState.State.SpinMode ? UI_COLOR_GREEN : UI_COLOR_WHITE;
@@ -50,14 +64,16 @@ void UiStateUpdate(void)
     ui_g_dynamic2_pitch_float->number = (int)(Inertial.Pitch * 1000);
     ui_g_dynamic2_roll_float->number = (int)(Inertial.Roll * 1000);
     ui_g_dynamic2_supercap_float->number = (int)(PowerControl.Cap->Rx.capEnergy * 1000);
+    ui_g_dynamic2_scapline->end_x = ui_g_dynamic2_scapline->start_x + (int)(PowerControl.Cap->Rx.capEnergy * 1.5);
+    // ui_g_dynamic2_scapline->end_x = ui_g_dynamic2_scapline->start_x + (int)(captemp * 1.5);
 }
 
 void UiUpdateAll(void)
 {
     ui_update_g_Ungroup();
     ui_update_g_dynamic1();
-    // ui_update_g_dynamic2();
-    // ui_update_g_text1();
+    ui_update_g_dynamic2();
+    ui_update_g_text1();
     ui_update_g_text2();
 }
 
@@ -88,12 +104,12 @@ void UiTask(void const *argument)
             ui_update_g_dynamic1();
         }
 
-        UiState.IsForceUpdate = (NowTick - LastForceUpdateTick >= 5000);
+        UiState.IsForceUpdate = (NowTick - LastForceUpdateTick >= 10000);
         if (UiState.IsForceUpdate)
         {
             UiInit();
             LastForceUpdateTick = NowTick;
         }
-        //     ui_update_g_dynamic2();
+        ui_update_g_dynamic2();
     }
 }

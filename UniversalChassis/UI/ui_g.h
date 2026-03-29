@@ -29,6 +29,7 @@ extern ui_interface_number_t *ui_g_dynamic2_yaw_float;
 extern ui_interface_number_t *ui_g_dynamic2_pitch_float;
 extern ui_interface_number_t *ui_g_dynamic2_roll_float;
 extern ui_interface_number_t *ui_g_dynamic2_supercap_float;
+extern ui_interface_line_t *ui_g_dynamic2_scapline;
 
 void ui_init_g_dynamic2(void);
 void ui_update_g_dynamic2(void);
@@ -38,6 +39,7 @@ extern ui_interface_string_t *ui_g_text1_yaw;
 extern ui_interface_string_t *ui_g_text1_pitch;
 extern ui_interface_string_t *ui_g_text1_roll;
 extern ui_interface_string_t *ui_g_text1_cap;
+extern ui_interface_rect_t *ui_g_text1_scap;
 
 void ui_init_g_text1(void);
 void ui_update_g_text1(void);

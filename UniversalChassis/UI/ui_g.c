@@ -109,55 +109,55 @@ void _ui_init_g_dynamic1_0()
         ui_g_dynamic1_0.data[i].operate_type = 0;
     }
 
-    ui_g_dynamic1_spin_state->figure_type = 1;
-    ui_g_dynamic1_spin_state->operate_type = 1;
-    ui_g_dynamic1_spin_state->layer = 1;
-    ui_g_dynamic1_spin_state->color = 5;
-    ui_g_dynamic1_spin_state->start_x = 1860;
-    ui_g_dynamic1_spin_state->start_y = 788 - 270;
-    ui_g_dynamic1_spin_state->width = 20;
-    ui_g_dynamic1_spin_state->end_x = 1875;
-    ui_g_dynamic1_spin_state->end_y = 803 - 270;
-
-    ui_g_dynamic1_aiming_state->figure_type = 1;
-    ui_g_dynamic1_aiming_state->operate_type = 1;
-    ui_g_dynamic1_aiming_state->layer = 2;
-    ui_g_dynamic1_aiming_state->color = 5;
-    ui_g_dynamic1_aiming_state->start_x = 1860;
-    ui_g_dynamic1_aiming_state->start_y = 748 - 270;
-    ui_g_dynamic1_aiming_state->width = 20;
-    ui_g_dynamic1_aiming_state->end_x = 1875;
-    ui_g_dynamic1_aiming_state->end_y = 762 - 270;
-
     ui_g_dynamic1_shooting_state->figure_type = 1;
     ui_g_dynamic1_shooting_state->operate_type = 1;
-    ui_g_dynamic1_shooting_state->layer = 3;
-    ui_g_dynamic1_shooting_state->color = 5;
+    ui_g_dynamic1_shooting_state->layer = 1;
+    ui_g_dynamic1_shooting_state->color = 8;
     ui_g_dynamic1_shooting_state->start_x = 1860;
-    ui_g_dynamic1_shooting_state->start_y = 708 - 270;
+    ui_g_dynamic1_shooting_state->start_y = 518;
     ui_g_dynamic1_shooting_state->width = 20;
     ui_g_dynamic1_shooting_state->end_x = 1875;
-    ui_g_dynamic1_shooting_state->end_y = 723 - 270;
+    ui_g_dynamic1_shooting_state->end_y = 533;
 
     ui_g_dynamic1_lock_state->figure_type = 1;
     ui_g_dynamic1_lock_state->operate_type = 1;
-    ui_g_dynamic1_lock_state->layer = 4;
-    ui_g_dynamic1_lock_state->color = 5;
+    ui_g_dynamic1_lock_state->layer = 2;
+    ui_g_dynamic1_lock_state->color = 8;
     ui_g_dynamic1_lock_state->start_x = 1860;
-    ui_g_dynamic1_lock_state->start_y = 668 - 270;
+    ui_g_dynamic1_lock_state->start_y = 478;
     ui_g_dynamic1_lock_state->width = 20;
     ui_g_dynamic1_lock_state->end_x = 1875;
-    ui_g_dynamic1_lock_state->end_y = 683 - 270;
+    ui_g_dynamic1_lock_state->end_y = 493;
 
     ui_g_dynamic1_friction_state->figure_type = 1;
     ui_g_dynamic1_friction_state->operate_type = 1;
-    ui_g_dynamic1_friction_state->layer = 5;
-    ui_g_dynamic1_friction_state->color = 5;
+    ui_g_dynamic1_friction_state->layer = 3;
+    ui_g_dynamic1_friction_state->color = 8;
     ui_g_dynamic1_friction_state->start_x = 1860;
-    ui_g_dynamic1_friction_state->start_y = 828 - 270;
+    ui_g_dynamic1_friction_state->start_y = 438;
     ui_g_dynamic1_friction_state->width = 20;
     ui_g_dynamic1_friction_state->end_x = 1875;
-    ui_g_dynamic1_friction_state->end_y = 843 - 270;
+    ui_g_dynamic1_friction_state->end_y = 453;
+
+    ui_g_dynamic1_spin_state->figure_type = 1;
+    ui_g_dynamic1_spin_state->operate_type = 1;
+    ui_g_dynamic1_spin_state->layer = 4;
+    ui_g_dynamic1_spin_state->color = 8;
+    ui_g_dynamic1_spin_state->start_x = 1860;
+    ui_g_dynamic1_spin_state->start_y = 398;
+    ui_g_dynamic1_spin_state->width = 20;
+    ui_g_dynamic1_spin_state->end_x = 1875;
+    ui_g_dynamic1_spin_state->end_y = 413;
+
+    ui_g_dynamic1_aiming_state->figure_type = 1;
+    ui_g_dynamic1_aiming_state->operate_type = 1;
+    ui_g_dynamic1_aiming_state->layer = 5;
+    ui_g_dynamic1_aiming_state->color = 8;
+    ui_g_dynamic1_aiming_state->start_x = 1860;
+    ui_g_dynamic1_aiming_state->start_y = 358;
+    ui_g_dynamic1_aiming_state->width = 20;
+    ui_g_dynamic1_aiming_state->end_x = 1875;
+    ui_g_dynamic1_aiming_state->end_y = 373;
 
     ui_proc_5_frame(&ui_g_dynamic1_0);
     SEND_MESSAGE((uint8_t *)&ui_g_dynamic1_0, sizeof(ui_g_dynamic1_0));
@@ -206,10 +206,11 @@ ui_interface_number_t *ui_g_dynamic2_yaw_float = (ui_interface_number_t *)&(ui_g
 ui_interface_number_t *ui_g_dynamic2_pitch_float = (ui_interface_number_t *)&(ui_g_dynamic2_0.data[1]);
 ui_interface_number_t *ui_g_dynamic2_roll_float = (ui_interface_number_t *)&(ui_g_dynamic2_0.data[2]);
 ui_interface_number_t *ui_g_dynamic2_supercap_float = (ui_interface_number_t *)&(ui_g_dynamic2_0.data[3]);
+ui_interface_line_t *ui_g_dynamic2_scapline = (ui_interface_line_t*)&(ui_g_dynamic2_0.data[4]);
 
 void _ui_init_g_dynamic2_0()
 {
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < 5; i++)
     {
         ui_g_dynamic2_0.data[i].figure_name[0] = 0;
         ui_g_dynamic2_0.data[i].figure_name[1] = 2;
@@ -253,13 +254,23 @@ void _ui_init_g_dynamic2_0()
 
     ui_g_dynamic2_supercap_float->figure_type = 5;
     ui_g_dynamic2_supercap_float->operate_type = 1;
-    ui_g_dynamic2_supercap_float->layer = 4;
+    ui_g_dynamic2_supercap_float->layer = 0;
     ui_g_dynamic2_supercap_float->color = 0;
-    ui_g_dynamic2_supercap_float->start_x = 154;
-    ui_g_dynamic2_supercap_float->start_y = 249;
+    ui_g_dynamic2_supercap_float->start_x = 1145;
+    ui_g_dynamic2_supercap_float->start_y = 85;
     ui_g_dynamic2_supercap_float->width = 2;
     ui_g_dynamic2_supercap_float->font_size = 20;
     ui_g_dynamic2_supercap_float->number = 12345;
+
+    ui_g_dynamic2_scapline->figure_type = 0;
+    ui_g_dynamic2_scapline->operate_type = 1;
+    ui_g_dynamic2_scapline->layer = 0;
+    ui_g_dynamic2_scapline->color = 2;
+    ui_g_dynamic2_scapline->start_x = 780;
+    ui_g_dynamic2_scapline->start_y = 74;
+    ui_g_dynamic2_scapline->width = 8;
+    ui_g_dynamic2_scapline->end_x = 1101;
+    ui_g_dynamic2_scapline->end_y = 74;
 
     ui_proc_5_frame(&ui_g_dynamic2_0);
     SEND_MESSAGE((uint8_t *)&ui_g_dynamic2_0, sizeof(ui_g_dynamic2_0));
@@ -267,7 +278,7 @@ void _ui_init_g_dynamic2_0()
 
 void _ui_update_g_dynamic2_0()
 {
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < 5; i++)
     {
         ui_g_dynamic2_0.data[i].operate_type = 2;
     }
@@ -278,7 +289,7 @@ void _ui_update_g_dynamic2_0()
 
 void _ui_remove_g_dynamic2_0()
 {
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < 5; i++)
     {
         ui_g_dynamic2_0.data[i].operate_type = 3;
     }
@@ -436,8 +447,8 @@ void _ui_init_g_text1_3()
     ui_g_text1_cap->operate_type = 1;
     ui_g_text1_cap->layer = 0;
     ui_g_text1_cap->color = 0;
-    ui_g_text1_cap->start_x = 48;
-    ui_g_text1_cap->start_y = 249;
+    ui_g_text1_cap->start_x = 678;
+    ui_g_text1_cap->start_y = 85;
     ui_g_text1_cap->width = 2;
     ui_g_text1_cap->font_size = 20;
     ui_g_text1_cap->str_length = 5;
@@ -463,28 +474,82 @@ void _ui_remove_g_text1_3()
     SEND_MESSAGE((uint8_t *)&ui_g_text1_3, sizeof(ui_g_text1_3));
 }
 
+ui_1_frame_t ui_g_text1_4;
+ui_interface_rect_t *ui_g_text1_scap = (ui_interface_rect_t *)&(ui_g_text1_4.data[0]);
+
+void _ui_init_g_text1_4() {
+    for (int i = 0; i < 1; i++) {
+        ui_g_text1_4.data[i].figure_name[0] = 0;
+        ui_g_text1_4.data[i].figure_name[1] = 3;
+        ui_g_text1_4.data[i].figure_name[2] = i + 4;
+        ui_g_text1_4.data[i].operate_type = 1;
+    }
+    for (int i = 1; i < 1; i++) {
+        ui_g_text1_4.data[i].operate_type = 0;
+    }
+
+    ui_g_text1_scap->figure_type = 1;
+    ui_g_text1_scap->operate_type = 1;
+    ui_g_text1_scap->layer = 0;
+    ui_g_text1_scap->color = 0;
+    ui_g_text1_scap->start_x = 780;
+    ui_g_text1_scap->start_y = 70;
+    ui_g_text1_scap->width = 2;
+    ui_g_text1_scap->end_x = 1140;
+    ui_g_text1_scap->end_y = 80;
+
+
+    ui_proc_1_frame(&ui_g_text1_4);
+    SEND_MESSAGE((uint8_t *) &ui_g_text1_4, sizeof(ui_g_text1_4));
+}
+
+void _ui_update_g_text1_4()
+{
+    for (int i = 0; i < 1; i++)
+    {
+        ui_g_text1_4.data[i].operate_type = 2;
+    }
+
+    ui_proc_1_frame(&ui_g_text1_4);
+    SEND_MESSAGE((uint8_t *)&ui_g_text1_4, sizeof(ui_g_text1_4));
+}
+
+void _ui_remove_g_text1_4()
+{
+    for (int i = 0; i < 1; i++)
+    {
+        ui_g_text1_4.data[i].operate_type = 3;
+    }
+
+    ui_proc_1_frame(&ui_g_text1_4);
+    SEND_MESSAGE((uint8_t *)&ui_g_text1_4, sizeof(ui_g_text1_4));
+}
+
 void ui_init_g_text1()
 {
-    _ui_init_g_text1_0();
-    _ui_init_g_text1_1();
-    _ui_init_g_text1_2();
+    // _ui_init_g_text1_0();
+    // _ui_init_g_text1_1();
+    // _ui_init_g_text1_2();
     _ui_init_g_text1_3();
+    _ui_init_g_text1_4();
 }
 
 void ui_update_g_text1()
 {
-    _ui_update_g_text1_0();
-    _ui_update_g_text1_1();
-    _ui_update_g_text1_2();
+    // _ui_update_g_text1_0();
+    // _ui_update_g_text1_1();
+    // _ui_update_g_text1_2();
     _ui_update_g_text1_3();
+    _ui_update_g_text1_4();
 }
 
 void ui_remove_g_text1()
 {
-    _ui_remove_g_text1_0();
-    _ui_remove_g_text1_1();
-    _ui_remove_g_text1_2();
+    // _ui_remove_g_text1_0();
+    // _ui_remove_g_text1_1();
+    // _ui_remove_g_text1_2();
     _ui_remove_g_text1_3();
+    _ui_remove_g_text1_4();
 }
 
 ui_string_frame_t ui_g_text2_0;
@@ -502,7 +567,7 @@ void _ui_init_g_text2_0()
     ui_g_text2_lock->layer = 0;
     ui_g_text2_lock->color = 0;
     ui_g_text2_lock->start_x = 1765;
-    ui_g_text2_lock->start_y = 540;
+    ui_g_text2_lock->start_y = 497;
     ui_g_text2_lock->width = 2;
     ui_g_text2_lock->font_size = 20;
     ui_g_text2_lock->str_length = 5;
@@ -542,7 +607,7 @@ void _ui_init_g_text2_1()
     ui_g_text2_fiction->layer = 0;
     ui_g_text2_fiction->color = 0;
     ui_g_text2_fiction->start_x = 1765;
-    ui_g_text2_fiction->start_y = 500;
+    ui_g_text2_fiction->start_y = 457;
     ui_g_text2_fiction->width = 2;
     ui_g_text2_fiction->font_size = 20;
     ui_g_text2_fiction->str_length = 5;
@@ -582,7 +647,7 @@ void _ui_init_g_text2_2()
     ui_g_text2_spin->layer = 0;
     ui_g_text2_spin->color = 0;
     ui_g_text2_spin->start_x = 1765;
-    ui_g_text2_spin->start_y = 460;
+    ui_g_text2_spin->start_y = 417;
     ui_g_text2_spin->width = 2;
     ui_g_text2_spin->font_size = 20;
     ui_g_text2_spin->str_length = 5;
@@ -622,7 +687,7 @@ void _ui_init_g_text2_3()
     ui_g_text2_aimi->layer = 0;
     ui_g_text2_aimi->color = 0;
     ui_g_text2_aimi->start_x = 1765;
-    ui_g_text2_aimi->start_y = 420;
+    ui_g_text2_aimi->start_y = 377;
     ui_g_text2_aimi->width = 2;
     ui_g_text2_aimi->font_size = 20;
     ui_g_text2_aimi->str_length = 5;
@@ -662,7 +727,7 @@ void _ui_init_g_text2_4()
     ui_g_text2_shoot->layer = 0;
     ui_g_text2_shoot->color = 0;
     ui_g_text2_shoot->start_x = 1765;
-    ui_g_text2_shoot->start_y = 580;
+    ui_g_text2_shoot->start_y = 537;
     ui_g_text2_shoot->width = 2;
     ui_g_text2_shoot->font_size = 20;
     ui_g_text2_shoot->str_length = 5;
