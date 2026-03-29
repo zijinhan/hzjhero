@@ -65,3 +65,4 @@
 #include "PowerControlTask.h"
 #include "ShootingTask.h"
 #include "UiTask.h"
+#include "UiCommTask.h"

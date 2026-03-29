@@ -50,7 +50,7 @@ enum RobotNumber
 #define PITCH_MAX_DEGREE PITCH_ENCODER_TO_DEGREE(PITCH_MAX_ENCODER)
 #define PITCH_MIN_DEGREE PITCH_ENCODER_TO_DEGREE(PITCH_MIN_ENCODER)
 
-#define YAW_INIT_ENCODER (3052) // 对应Yaw轴电机编码器数值
+#define YAW_INIT_ENCODER (2087) // 对应Yaw轴电机编码器数值
 
 #define PITCH_SENSITY_MOUSE (0.05f)
 #define YAW_SENSITY_MOUSE (0.05f)
@@ -92,9 +92,9 @@ enum RobotNumber
 #define ERR_GIMBAL_INERTIAL_INIT (1 << 0 << 16)
 #define ERR_GIMBAL_OTHER (1 << 15 << 16)
 
-//新增错误标志 与Daemon.Errorflag传的不一样
-#define ERR_FEEDER_STUCK            (1 << 1)    // 第1位：拨盘卡弹
-#define ERR_FEEDER_FATAL_FAILURE    (1 << 2)    // 第2位：拨盘反转失败
-#define CLEAR_FATAL_ERROR           (1 << 3)    // 第3位：反转成功 清除严重错误
+// 新增错误标志 与Daemon.Errorflag传的不一样
+#define ERR_FEEDER_STUCK (1 << 1)         // 第1位：拨盘卡弹
+#define ERR_FEEDER_FATAL_FAILURE (1 << 2) // 第2位：拨盘反转失败
+#define CLEAR_FATAL_ERROR (1 << 3)        // 第3位：反转成功 清除严重错误
 
 #endif

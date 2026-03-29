@@ -9,17 +9,20 @@
 
 ui_2_frame_t ui_g_Ungroup_0;
 
-ui_interface_line_t *ui_g_Ungroup_line1 = (ui_interface_line_t*)&(ui_g_Ungroup_0.data[0]);
-ui_interface_line_t *ui_g_Ungroup_line2 = (ui_interface_line_t*)&(ui_g_Ungroup_0.data[1]);
+ui_interface_line_t *ui_g_Ungroup_line1 = (ui_interface_line_t *)&(ui_g_Ungroup_0.data[0]);
+ui_interface_line_t *ui_g_Ungroup_line2 = (ui_interface_line_t *)&(ui_g_Ungroup_0.data[1]);
 
-void _ui_init_g_Ungroup_0() {
-    for (int i = 0; i < 2; i++) {
+void _ui_init_g_Ungroup_0()
+{
+    for (int i = 0; i < 2; i++)
+    {
         ui_g_Ungroup_0.data[i].figure_name[0] = 0;
         ui_g_Ungroup_0.data[i].figure_name[1] = 0;
         ui_g_Ungroup_0.data[i].figure_name[2] = i + 0;
         ui_g_Ungroup_0.data[i].operate_type = 1;
     }
-    for (int i = 2; i < 2; i++) {
+    for (int i = 2; i < 2; i++)
+    {
         ui_g_Ungroup_0.data[i].operate_type = 0;
     }
 
@@ -43,168 +46,184 @@ void _ui_init_g_Ungroup_0() {
     ui_g_Ungroup_line2->end_x = 959;
     ui_g_Ungroup_line2->end_y = 400;
 
-
     ui_proc_2_frame(&ui_g_Ungroup_0);
-    SEND_MESSAGE((uint8_t *) &ui_g_Ungroup_0, sizeof(ui_g_Ungroup_0));
+    SEND_MESSAGE((uint8_t *)&ui_g_Ungroup_0, sizeof(ui_g_Ungroup_0));
 }
 
-void _ui_update_g_Ungroup_0() {
-    for (int i = 0; i < 2; i++) {
+void _ui_update_g_Ungroup_0()
+{
+    for (int i = 0; i < 2; i++)
+    {
         ui_g_Ungroup_0.data[i].operate_type = 2;
     }
 
     ui_proc_2_frame(&ui_g_Ungroup_0);
-    SEND_MESSAGE((uint8_t *) &ui_g_Ungroup_0, sizeof(ui_g_Ungroup_0));
+    SEND_MESSAGE((uint8_t *)&ui_g_Ungroup_0, sizeof(ui_g_Ungroup_0));
 }
 
-void _ui_remove_g_Ungroup_0() {
-    for (int i = 0; i < 2; i++) {
+void _ui_remove_g_Ungroup_0()
+{
+    for (int i = 0; i < 2; i++)
+    {
         ui_g_Ungroup_0.data[i].operate_type = 3;
     }
 
     ui_proc_2_frame(&ui_g_Ungroup_0);
-    SEND_MESSAGE((uint8_t *) &ui_g_Ungroup_0, sizeof(ui_g_Ungroup_0));
+    SEND_MESSAGE((uint8_t *)&ui_g_Ungroup_0, sizeof(ui_g_Ungroup_0));
 }
 
-
-void ui_init_g_Ungroup() {
+void ui_init_g_Ungroup()
+{
     _ui_init_g_Ungroup_0();
 }
 
-void ui_update_g_Ungroup() {
+void ui_update_g_Ungroup()
+{
     _ui_update_g_Ungroup_0();
 }
 
-void ui_remove_g_Ungroup() {
+void ui_remove_g_Ungroup()
+{
     _ui_remove_g_Ungroup_0();
 }
 
 ui_5_frame_t ui_g_dynamic1_0;
 
-ui_interface_rect_t *ui_g_dynamic1_spin_state = (ui_interface_rect_t*)&(ui_g_dynamic1_0.data[0]);
-ui_interface_rect_t *ui_g_dynamic1_aiming_state = (ui_interface_rect_t*)&(ui_g_dynamic1_0.data[1]);
-ui_interface_rect_t *ui_g_dynamic1_shooting_state = (ui_interface_rect_t*)&(ui_g_dynamic1_0.data[2]);
-ui_interface_rect_t *ui_g_dynamic1_lock_state = (ui_interface_rect_t*)&(ui_g_dynamic1_0.data[3]);
-ui_interface_rect_t *ui_g_dynamic1_friction_state = (ui_interface_rect_t*)&(ui_g_dynamic1_0.data[4]);
+ui_interface_rect_t *ui_g_dynamic1_spin_state = (ui_interface_rect_t *)&(ui_g_dynamic1_0.data[0]);
+ui_interface_rect_t *ui_g_dynamic1_aiming_state = (ui_interface_rect_t *)&(ui_g_dynamic1_0.data[1]);
+ui_interface_rect_t *ui_g_dynamic1_shooting_state = (ui_interface_rect_t *)&(ui_g_dynamic1_0.data[2]);
+ui_interface_rect_t *ui_g_dynamic1_lock_state = (ui_interface_rect_t *)&(ui_g_dynamic1_0.data[3]);
+ui_interface_rect_t *ui_g_dynamic1_friction_state = (ui_interface_rect_t *)&(ui_g_dynamic1_0.data[4]);
 
-void _ui_init_g_dynamic1_0() {
-    for (int i = 0; i < 5; i++) {
+void _ui_init_g_dynamic1_0()
+{
+    for (int i = 0; i < 5; i++)
+    {
         ui_g_dynamic1_0.data[i].figure_name[0] = 0;
         ui_g_dynamic1_0.data[i].figure_name[1] = 1;
         ui_g_dynamic1_0.data[i].figure_name[2] = i + 0;
         ui_g_dynamic1_0.data[i].operate_type = 1;
     }
-    for (int i = 5; i < 5; i++) {
+    for (int i = 5; i < 5; i++)
+    {
         ui_g_dynamic1_0.data[i].operate_type = 0;
     }
 
     ui_g_dynamic1_spin_state->figure_type = 1;
     ui_g_dynamic1_spin_state->operate_type = 1;
-    ui_g_dynamic1_spin_state->layer = 0;
+    ui_g_dynamic1_spin_state->layer = 1;
     ui_g_dynamic1_spin_state->color = 5;
-    ui_g_dynamic1_spin_state->start_x = 1823;
-    ui_g_dynamic1_spin_state->start_y = 788;
+    ui_g_dynamic1_spin_state->start_x = 1860;
+    ui_g_dynamic1_spin_state->start_y = 788 - 270;
     ui_g_dynamic1_spin_state->width = 20;
-    ui_g_dynamic1_spin_state->end_x = 1838;
-    ui_g_dynamic1_spin_state->end_y = 803;
+    ui_g_dynamic1_spin_state->end_x = 1875;
+    ui_g_dynamic1_spin_state->end_y = 803 - 270;
 
     ui_g_dynamic1_aiming_state->figure_type = 1;
     ui_g_dynamic1_aiming_state->operate_type = 1;
-    ui_g_dynamic1_aiming_state->layer = 0;
+    ui_g_dynamic1_aiming_state->layer = 2;
     ui_g_dynamic1_aiming_state->color = 5;
-    ui_g_dynamic1_aiming_state->start_x = 1823;
-    ui_g_dynamic1_aiming_state->start_y = 748;
+    ui_g_dynamic1_aiming_state->start_x = 1860;
+    ui_g_dynamic1_aiming_state->start_y = 748 - 270;
     ui_g_dynamic1_aiming_state->width = 20;
-    ui_g_dynamic1_aiming_state->end_x = 1837;
-    ui_g_dynamic1_aiming_state->end_y = 762;
+    ui_g_dynamic1_aiming_state->end_x = 1875;
+    ui_g_dynamic1_aiming_state->end_y = 762 - 270;
 
     ui_g_dynamic1_shooting_state->figure_type = 1;
     ui_g_dynamic1_shooting_state->operate_type = 1;
-    ui_g_dynamic1_shooting_state->layer = 0;
+    ui_g_dynamic1_shooting_state->layer = 3;
     ui_g_dynamic1_shooting_state->color = 5;
-    ui_g_dynamic1_shooting_state->start_x = 1823;
-    ui_g_dynamic1_shooting_state->start_y = 708;
+    ui_g_dynamic1_shooting_state->start_x = 1860;
+    ui_g_dynamic1_shooting_state->start_y = 708 - 270;
     ui_g_dynamic1_shooting_state->width = 20;
-    ui_g_dynamic1_shooting_state->end_x = 1838;
-    ui_g_dynamic1_shooting_state->end_y = 723;
+    ui_g_dynamic1_shooting_state->end_x = 1875;
+    ui_g_dynamic1_shooting_state->end_y = 723 - 270;
 
     ui_g_dynamic1_lock_state->figure_type = 1;
     ui_g_dynamic1_lock_state->operate_type = 1;
-    ui_g_dynamic1_lock_state->layer = 0;
+    ui_g_dynamic1_lock_state->layer = 4;
     ui_g_dynamic1_lock_state->color = 5;
-    ui_g_dynamic1_lock_state->start_x = 1823;
-    ui_g_dynamic1_lock_state->start_y = 669;
+    ui_g_dynamic1_lock_state->start_x = 1860;
+    ui_g_dynamic1_lock_state->start_y = 668 - 270;
     ui_g_dynamic1_lock_state->width = 20;
-    ui_g_dynamic1_lock_state->end_x = 1838;
-    ui_g_dynamic1_lock_state->end_y = 684;
+    ui_g_dynamic1_lock_state->end_x = 1875;
+    ui_g_dynamic1_lock_state->end_y = 683 - 270;
 
     ui_g_dynamic1_friction_state->figure_type = 1;
     ui_g_dynamic1_friction_state->operate_type = 1;
-    ui_g_dynamic1_friction_state->layer = 0;
+    ui_g_dynamic1_friction_state->layer = 5;
     ui_g_dynamic1_friction_state->color = 5;
-    ui_g_dynamic1_friction_state->start_x = 1823;
-    ui_g_dynamic1_friction_state->start_y = 828;
+    ui_g_dynamic1_friction_state->start_x = 1860;
+    ui_g_dynamic1_friction_state->start_y = 828 - 270;
     ui_g_dynamic1_friction_state->width = 20;
-    ui_g_dynamic1_friction_state->end_x = 1838;
-    ui_g_dynamic1_friction_state->end_y = 843;
-
+    ui_g_dynamic1_friction_state->end_x = 1875;
+    ui_g_dynamic1_friction_state->end_y = 843 - 270;
 
     ui_proc_5_frame(&ui_g_dynamic1_0);
-    SEND_MESSAGE((uint8_t *) &ui_g_dynamic1_0, sizeof(ui_g_dynamic1_0));
+    SEND_MESSAGE((uint8_t *)&ui_g_dynamic1_0, sizeof(ui_g_dynamic1_0));
 }
 
-void _ui_update_g_dynamic1_0() {
-    for (int i = 0; i < 5; i++) {
+void _ui_update_g_dynamic1_0()
+{
+    for (int i = 0; i < 5; i++)
+    {
         ui_g_dynamic1_0.data[i].operate_type = 2;
     }
 
     ui_proc_5_frame(&ui_g_dynamic1_0);
-    SEND_MESSAGE((uint8_t *) &ui_g_dynamic1_0, sizeof(ui_g_dynamic1_0));
+    SEND_MESSAGE((uint8_t *)&ui_g_dynamic1_0, sizeof(ui_g_dynamic1_0));
 }
 
-void _ui_remove_g_dynamic1_0() {
-    for (int i = 0; i < 5; i++) {
+void _ui_remove_g_dynamic1_0()
+{
+    for (int i = 0; i < 5; i++)
+    {
         ui_g_dynamic1_0.data[i].operate_type = 3;
     }
 
     ui_proc_5_frame(&ui_g_dynamic1_0);
-    SEND_MESSAGE((uint8_t *) &ui_g_dynamic1_0, sizeof(ui_g_dynamic1_0));
+    SEND_MESSAGE((uint8_t *)&ui_g_dynamic1_0, sizeof(ui_g_dynamic1_0));
 }
 
-
-void ui_init_g_dynamic1() {
+void ui_init_g_dynamic1()
+{
     _ui_init_g_dynamic1_0();
 }
 
-void ui_update_g_dynamic1() {
+void ui_update_g_dynamic1()
+{
     _ui_update_g_dynamic1_0();
 }
 
-void ui_remove_g_dynamic1() {
+void ui_remove_g_dynamic1()
+{
     _ui_remove_g_dynamic1_0();
 }
 
 ui_5_frame_t ui_g_dynamic2_0;
 
-ui_interface_number_t *ui_g_dynamic2_yaw_float = (ui_interface_number_t*)&(ui_g_dynamic2_0.data[0]);
-ui_interface_number_t *ui_g_dynamic2_pitch_float = (ui_interface_number_t*)&(ui_g_dynamic2_0.data[1]);
-ui_interface_number_t *ui_g_dynamic2_roll_float = (ui_interface_number_t*)&(ui_g_dynamic2_0.data[2]);
-ui_interface_number_t *ui_g_dynamic2_supercap_float = (ui_interface_number_t*)&(ui_g_dynamic2_0.data[3]);
+ui_interface_number_t *ui_g_dynamic2_yaw_float = (ui_interface_number_t *)&(ui_g_dynamic2_0.data[0]);
+ui_interface_number_t *ui_g_dynamic2_pitch_float = (ui_interface_number_t *)&(ui_g_dynamic2_0.data[1]);
+ui_interface_number_t *ui_g_dynamic2_roll_float = (ui_interface_number_t *)&(ui_g_dynamic2_0.data[2]);
+ui_interface_number_t *ui_g_dynamic2_supercap_float = (ui_interface_number_t *)&(ui_g_dynamic2_0.data[3]);
 
-void _ui_init_g_dynamic2_0() {
-    for (int i = 0; i < 4; i++) {
+void _ui_init_g_dynamic2_0()
+{
+    for (int i = 0; i < 4; i++)
+    {
         ui_g_dynamic2_0.data[i].figure_name[0] = 0;
         ui_g_dynamic2_0.data[i].figure_name[1] = 2;
         ui_g_dynamic2_0.data[i].figure_name[2] = i + 0;
         ui_g_dynamic2_0.data[i].operate_type = 1;
     }
-    for (int i = 4; i < 5; i++) {
+    for (int i = 4; i < 5; i++)
+    {
         ui_g_dynamic2_0.data[i].operate_type = 0;
     }
 
     ui_g_dynamic2_yaw_float->figure_type = 5;
     ui_g_dynamic2_yaw_float->operate_type = 1;
-    ui_g_dynamic2_yaw_float->layer = 0;
+    ui_g_dynamic2_yaw_float->layer = 1;
     ui_g_dynamic2_yaw_float->color = 0;
     ui_g_dynamic2_yaw_float->start_x = 154;
     ui_g_dynamic2_yaw_float->start_y = 366;
@@ -214,7 +233,7 @@ void _ui_init_g_dynamic2_0() {
 
     ui_g_dynamic2_pitch_float->figure_type = 5;
     ui_g_dynamic2_pitch_float->operate_type = 1;
-    ui_g_dynamic2_pitch_float->layer = 0;
+    ui_g_dynamic2_pitch_float->layer = 2;
     ui_g_dynamic2_pitch_float->color = 0;
     ui_g_dynamic2_pitch_float->start_x = 154;
     ui_g_dynamic2_pitch_float->start_y = 326;
@@ -224,7 +243,7 @@ void _ui_init_g_dynamic2_0() {
 
     ui_g_dynamic2_roll_float->figure_type = 5;
     ui_g_dynamic2_roll_float->operate_type = 1;
-    ui_g_dynamic2_roll_float->layer = 0;
+    ui_g_dynamic2_roll_float->layer = 3;
     ui_g_dynamic2_roll_float->color = 0;
     ui_g_dynamic2_roll_float->start_x = 154;
     ui_g_dynamic2_roll_float->start_y = 289;
@@ -234,7 +253,7 @@ void _ui_init_g_dynamic2_0() {
 
     ui_g_dynamic2_supercap_float->figure_type = 5;
     ui_g_dynamic2_supercap_float->operate_type = 1;
-    ui_g_dynamic2_supercap_float->layer = 0;
+    ui_g_dynamic2_supercap_float->layer = 4;
     ui_g_dynamic2_supercap_float->color = 0;
     ui_g_dynamic2_supercap_float->start_x = 154;
     ui_g_dynamic2_supercap_float->start_y = 249;
@@ -242,47 +261,52 @@ void _ui_init_g_dynamic2_0() {
     ui_g_dynamic2_supercap_float->font_size = 20;
     ui_g_dynamic2_supercap_float->number = 12345;
 
-
     ui_proc_5_frame(&ui_g_dynamic2_0);
-    SEND_MESSAGE((uint8_t *) &ui_g_dynamic2_0, sizeof(ui_g_dynamic2_0));
+    SEND_MESSAGE((uint8_t *)&ui_g_dynamic2_0, sizeof(ui_g_dynamic2_0));
 }
 
-void _ui_update_g_dynamic2_0() {
-    for (int i = 0; i < 4; i++) {
+void _ui_update_g_dynamic2_0()
+{
+    for (int i = 0; i < 4; i++)
+    {
         ui_g_dynamic2_0.data[i].operate_type = 2;
     }
 
     ui_proc_5_frame(&ui_g_dynamic2_0);
-    SEND_MESSAGE((uint8_t *) &ui_g_dynamic2_0, sizeof(ui_g_dynamic2_0));
+    SEND_MESSAGE((uint8_t *)&ui_g_dynamic2_0, sizeof(ui_g_dynamic2_0));
 }
 
-void _ui_remove_g_dynamic2_0() {
-    for (int i = 0; i < 4; i++) {
+void _ui_remove_g_dynamic2_0()
+{
+    for (int i = 0; i < 4; i++)
+    {
         ui_g_dynamic2_0.data[i].operate_type = 3;
     }
 
     ui_proc_5_frame(&ui_g_dynamic2_0);
-    SEND_MESSAGE((uint8_t *) &ui_g_dynamic2_0, sizeof(ui_g_dynamic2_0));
+    SEND_MESSAGE((uint8_t *)&ui_g_dynamic2_0, sizeof(ui_g_dynamic2_0));
 }
 
-
-void ui_init_g_dynamic2() {
+void ui_init_g_dynamic2()
+{
     _ui_init_g_dynamic2_0();
 }
 
-void ui_update_g_dynamic2() {
+void ui_update_g_dynamic2()
+{
     _ui_update_g_dynamic2_0();
 }
 
-void ui_remove_g_dynamic2() {
+void ui_remove_g_dynamic2()
+{
     _ui_remove_g_dynamic2_0();
 }
 
-
 ui_string_frame_t ui_g_text1_0;
-ui_interface_string_t* ui_g_text1_yaw = &(ui_g_text1_0.option);
+ui_interface_string_t *ui_g_text1_yaw = &(ui_g_text1_0.option);
 
-void _ui_init_g_text1_0() {
+void _ui_init_g_text1_0()
+{
     ui_g_text1_0.option.figure_name[0] = 0;
     ui_g_text1_0.option.figure_name[1] = 3;
     ui_g_text1_0.option.figure_name[2] = 0;
@@ -299,28 +323,30 @@ void _ui_init_g_text1_0() {
     ui_g_text1_yaw->str_length = 4;
     strcpy(ui_g_text1_yaw->string, "yaw:");
 
-
     ui_proc_string_frame(&ui_g_text1_0);
-    SEND_MESSAGE((uint8_t *) &ui_g_text1_0, sizeof(ui_g_text1_0));
+    SEND_MESSAGE((uint8_t *)&ui_g_text1_0, sizeof(ui_g_text1_0));
 }
 
-void _ui_update_g_text1_0() {
+void _ui_update_g_text1_0()
+{
     ui_g_text1_0.option.operate_type = 2;
 
     ui_proc_string_frame(&ui_g_text1_0);
-    SEND_MESSAGE((uint8_t *) &ui_g_text1_0, sizeof(ui_g_text1_0));
+    SEND_MESSAGE((uint8_t *)&ui_g_text1_0, sizeof(ui_g_text1_0));
 }
 
-void _ui_remove_g_text1_0() {
+void _ui_remove_g_text1_0()
+{
     ui_g_text1_0.option.operate_type = 3;
 
     ui_proc_string_frame(&ui_g_text1_0);
-    SEND_MESSAGE((uint8_t *) &ui_g_text1_0, sizeof(ui_g_text1_0));
+    SEND_MESSAGE((uint8_t *)&ui_g_text1_0, sizeof(ui_g_text1_0));
 }
 ui_string_frame_t ui_g_text1_1;
-ui_interface_string_t* ui_g_text1_pitch = &(ui_g_text1_1.option);
+ui_interface_string_t *ui_g_text1_pitch = &(ui_g_text1_1.option);
 
-void _ui_init_g_text1_1() {
+void _ui_init_g_text1_1()
+{
     ui_g_text1_1.option.figure_name[0] = 0;
     ui_g_text1_1.option.figure_name[1] = 3;
     ui_g_text1_1.option.figure_name[2] = 1;
@@ -337,28 +363,30 @@ void _ui_init_g_text1_1() {
     ui_g_text1_pitch->str_length = 6;
     strcpy(ui_g_text1_pitch->string, "Pitch:");
 
-
     ui_proc_string_frame(&ui_g_text1_1);
-    SEND_MESSAGE((uint8_t *) &ui_g_text1_1, sizeof(ui_g_text1_1));
+    SEND_MESSAGE((uint8_t *)&ui_g_text1_1, sizeof(ui_g_text1_1));
 }
 
-void _ui_update_g_text1_1() {
+void _ui_update_g_text1_1()
+{
     ui_g_text1_1.option.operate_type = 2;
 
     ui_proc_string_frame(&ui_g_text1_1);
-    SEND_MESSAGE((uint8_t *) &ui_g_text1_1, sizeof(ui_g_text1_1));
+    SEND_MESSAGE((uint8_t *)&ui_g_text1_1, sizeof(ui_g_text1_1));
 }
 
-void _ui_remove_g_text1_1() {
+void _ui_remove_g_text1_1()
+{
     ui_g_text1_1.option.operate_type = 3;
 
     ui_proc_string_frame(&ui_g_text1_1);
-    SEND_MESSAGE((uint8_t *) &ui_g_text1_1, sizeof(ui_g_text1_1));
+    SEND_MESSAGE((uint8_t *)&ui_g_text1_1, sizeof(ui_g_text1_1));
 }
 ui_string_frame_t ui_g_text1_2;
-ui_interface_string_t* ui_g_text1_roll = &(ui_g_text1_2.option);
+ui_interface_string_t *ui_g_text1_roll = &(ui_g_text1_2.option);
 
-void _ui_init_g_text1_2() {
+void _ui_init_g_text1_2()
+{
     ui_g_text1_2.option.figure_name[0] = 0;
     ui_g_text1_2.option.figure_name[1] = 3;
     ui_g_text1_2.option.figure_name[2] = 2;
@@ -375,28 +403,30 @@ void _ui_init_g_text1_2() {
     ui_g_text1_roll->str_length = 5;
     strcpy(ui_g_text1_roll->string, "roll:");
 
-
     ui_proc_string_frame(&ui_g_text1_2);
-    SEND_MESSAGE((uint8_t *) &ui_g_text1_2, sizeof(ui_g_text1_2));
+    SEND_MESSAGE((uint8_t *)&ui_g_text1_2, sizeof(ui_g_text1_2));
 }
 
-void _ui_update_g_text1_2() {
+void _ui_update_g_text1_2()
+{
     ui_g_text1_2.option.operate_type = 2;
 
     ui_proc_string_frame(&ui_g_text1_2);
-    SEND_MESSAGE((uint8_t *) &ui_g_text1_2, sizeof(ui_g_text1_2));
+    SEND_MESSAGE((uint8_t *)&ui_g_text1_2, sizeof(ui_g_text1_2));
 }
 
-void _ui_remove_g_text1_2() {
+void _ui_remove_g_text1_2()
+{
     ui_g_text1_2.option.operate_type = 3;
 
     ui_proc_string_frame(&ui_g_text1_2);
-    SEND_MESSAGE((uint8_t *) &ui_g_text1_2, sizeof(ui_g_text1_2));
+    SEND_MESSAGE((uint8_t *)&ui_g_text1_2, sizeof(ui_g_text1_2));
 }
 ui_string_frame_t ui_g_text1_3;
-ui_interface_string_t* ui_g_text1_cap = &(ui_g_text1_3.option);
+ui_interface_string_t *ui_g_text1_cap = &(ui_g_text1_3.option);
 
-void _ui_init_g_text1_3() {
+void _ui_init_g_text1_3()
+{
     ui_g_text1_3.option.figure_name[0] = 0;
     ui_g_text1_3.option.figure_name[1] = 3;
     ui_g_text1_3.option.figure_name[2] = 3;
@@ -413,51 +443,55 @@ void _ui_init_g_text1_3() {
     ui_g_text1_cap->str_length = 5;
     strcpy(ui_g_text1_cap->string, "scap:");
 
-
     ui_proc_string_frame(&ui_g_text1_3);
-    SEND_MESSAGE((uint8_t *) &ui_g_text1_3, sizeof(ui_g_text1_3));
+    SEND_MESSAGE((uint8_t *)&ui_g_text1_3, sizeof(ui_g_text1_3));
 }
 
-void _ui_update_g_text1_3() {
+void _ui_update_g_text1_3()
+{
     ui_g_text1_3.option.operate_type = 2;
 
     ui_proc_string_frame(&ui_g_text1_3);
-    SEND_MESSAGE((uint8_t *) &ui_g_text1_3, sizeof(ui_g_text1_3));
+    SEND_MESSAGE((uint8_t *)&ui_g_text1_3, sizeof(ui_g_text1_3));
 }
 
-void _ui_remove_g_text1_3() {
+void _ui_remove_g_text1_3()
+{
     ui_g_text1_3.option.operate_type = 3;
 
     ui_proc_string_frame(&ui_g_text1_3);
-    SEND_MESSAGE((uint8_t *) &ui_g_text1_3, sizeof(ui_g_text1_3));
+    SEND_MESSAGE((uint8_t *)&ui_g_text1_3, sizeof(ui_g_text1_3));
 }
 
-void ui_init_g_text1() {
+void ui_init_g_text1()
+{
     _ui_init_g_text1_0();
     _ui_init_g_text1_1();
     _ui_init_g_text1_2();
     _ui_init_g_text1_3();
 }
 
-void ui_update_g_text1() {
+void ui_update_g_text1()
+{
     _ui_update_g_text1_0();
     _ui_update_g_text1_1();
     _ui_update_g_text1_2();
     _ui_update_g_text1_3();
 }
 
-void ui_remove_g_text1() {
+void ui_remove_g_text1()
+{
     _ui_remove_g_text1_0();
     _ui_remove_g_text1_1();
     _ui_remove_g_text1_2();
     _ui_remove_g_text1_3();
 }
 
-
 ui_string_frame_t ui_g_text2_0;
-ui_interface_string_t* ui_g_text2_lock = &(ui_g_text2_0.option);
+ui_interface_string_t *ui_g_text2_lock = &(ui_g_text2_0.option);
 
-void _ui_init_g_text2_0() {
+void _ui_init_g_text2_0()
+{
     ui_g_text2_0.option.figure_name[0] = 0;
     ui_g_text2_0.option.figure_name[1] = 4;
     ui_g_text2_0.option.figure_name[2] = 0;
@@ -467,35 +501,37 @@ void _ui_init_g_text2_0() {
     ui_g_text2_lock->operate_type = 1;
     ui_g_text2_lock->layer = 0;
     ui_g_text2_lock->color = 0;
-    ui_g_text2_lock->start_x = 1718;
-    ui_g_text2_lock->start_y = 698;
+    ui_g_text2_lock->start_x = 1765;
+    ui_g_text2_lock->start_y = 540;
     ui_g_text2_lock->width = 2;
     ui_g_text2_lock->font_size = 20;
     ui_g_text2_lock->str_length = 5;
     strcpy(ui_g_text2_lock->string, "lock:");
 
-
     ui_proc_string_frame(&ui_g_text2_0);
-    SEND_MESSAGE((uint8_t *) &ui_g_text2_0, sizeof(ui_g_text2_0));
+    SEND_MESSAGE((uint8_t *)&ui_g_text2_0, sizeof(ui_g_text2_0));
 }
 
-void _ui_update_g_text2_0() {
+void _ui_update_g_text2_0()
+{
     ui_g_text2_0.option.operate_type = 2;
 
     ui_proc_string_frame(&ui_g_text2_0);
-    SEND_MESSAGE((uint8_t *) &ui_g_text2_0, sizeof(ui_g_text2_0));
+    SEND_MESSAGE((uint8_t *)&ui_g_text2_0, sizeof(ui_g_text2_0));
 }
 
-void _ui_remove_g_text2_0() {
+void _ui_remove_g_text2_0()
+{
     ui_g_text2_0.option.operate_type = 3;
 
     ui_proc_string_frame(&ui_g_text2_0);
-    SEND_MESSAGE((uint8_t *) &ui_g_text2_0, sizeof(ui_g_text2_0));
+    SEND_MESSAGE((uint8_t *)&ui_g_text2_0, sizeof(ui_g_text2_0));
 }
 ui_string_frame_t ui_g_text2_1;
-ui_interface_string_t* ui_g_text2_fiction = &(ui_g_text2_1.option);
+ui_interface_string_t *ui_g_text2_fiction = &(ui_g_text2_1.option);
 
-void _ui_init_g_text2_1() {
+void _ui_init_g_text2_1()
+{
     ui_g_text2_1.option.figure_name[0] = 0;
     ui_g_text2_1.option.figure_name[1] = 4;
     ui_g_text2_1.option.figure_name[2] = 1;
@@ -505,35 +541,37 @@ void _ui_init_g_text2_1() {
     ui_g_text2_fiction->operate_type = 1;
     ui_g_text2_fiction->layer = 0;
     ui_g_text2_fiction->color = 0;
-    ui_g_text2_fiction->start_x = 1718;
-    ui_g_text2_fiction->start_y = 856;
+    ui_g_text2_fiction->start_x = 1765;
+    ui_g_text2_fiction->start_y = 500;
     ui_g_text2_fiction->width = 2;
     ui_g_text2_fiction->font_size = 20;
     ui_g_text2_fiction->str_length = 5;
     strcpy(ui_g_text2_fiction->string, "Fric:");
 
-
     ui_proc_string_frame(&ui_g_text2_1);
-    SEND_MESSAGE((uint8_t *) &ui_g_text2_1, sizeof(ui_g_text2_1));
+    SEND_MESSAGE((uint8_t *)&ui_g_text2_1, sizeof(ui_g_text2_1));
 }
 
-void _ui_update_g_text2_1() {
+void _ui_update_g_text2_1()
+{
     ui_g_text2_1.option.operate_type = 2;
 
     ui_proc_string_frame(&ui_g_text2_1);
-    SEND_MESSAGE((uint8_t *) &ui_g_text2_1, sizeof(ui_g_text2_1));
+    SEND_MESSAGE((uint8_t *)&ui_g_text2_1, sizeof(ui_g_text2_1));
 }
 
-void _ui_remove_g_text2_1() {
+void _ui_remove_g_text2_1()
+{
     ui_g_text2_1.option.operate_type = 3;
 
     ui_proc_string_frame(&ui_g_text2_1);
-    SEND_MESSAGE((uint8_t *) &ui_g_text2_1, sizeof(ui_g_text2_1));
+    SEND_MESSAGE((uint8_t *)&ui_g_text2_1, sizeof(ui_g_text2_1));
 }
 ui_string_frame_t ui_g_text2_2;
-ui_interface_string_t* ui_g_text2_spin = &(ui_g_text2_2.option);
+ui_interface_string_t *ui_g_text2_spin = &(ui_g_text2_2.option);
 
-void _ui_init_g_text2_2() {
+void _ui_init_g_text2_2()
+{
     ui_g_text2_2.option.figure_name[0] = 0;
     ui_g_text2_2.option.figure_name[1] = 4;
     ui_g_text2_2.option.figure_name[2] = 2;
@@ -543,35 +581,37 @@ void _ui_init_g_text2_2() {
     ui_g_text2_spin->operate_type = 1;
     ui_g_text2_spin->layer = 0;
     ui_g_text2_spin->color = 0;
-    ui_g_text2_spin->start_x = 1718;
-    ui_g_text2_spin->start_y = 814;
+    ui_g_text2_spin->start_x = 1765;
+    ui_g_text2_spin->start_y = 460;
     ui_g_text2_spin->width = 2;
     ui_g_text2_spin->font_size = 20;
     ui_g_text2_spin->str_length = 5;
     strcpy(ui_g_text2_spin->string, "Spin:");
 
-
     ui_proc_string_frame(&ui_g_text2_2);
-    SEND_MESSAGE((uint8_t *) &ui_g_text2_2, sizeof(ui_g_text2_2));
+    SEND_MESSAGE((uint8_t *)&ui_g_text2_2, sizeof(ui_g_text2_2));
 }
 
-void _ui_update_g_text2_2() {
+void _ui_update_g_text2_2()
+{
     ui_g_text2_2.option.operate_type = 2;
 
     ui_proc_string_frame(&ui_g_text2_2);
-    SEND_MESSAGE((uint8_t *) &ui_g_text2_2, sizeof(ui_g_text2_2));
+    SEND_MESSAGE((uint8_t *)&ui_g_text2_2, sizeof(ui_g_text2_2));
 }
 
-void _ui_remove_g_text2_2() {
+void _ui_remove_g_text2_2()
+{
     ui_g_text2_2.option.operate_type = 3;
 
     ui_proc_string_frame(&ui_g_text2_2);
-    SEND_MESSAGE((uint8_t *) &ui_g_text2_2, sizeof(ui_g_text2_2));
+    SEND_MESSAGE((uint8_t *)&ui_g_text2_2, sizeof(ui_g_text2_2));
 }
 ui_string_frame_t ui_g_text2_3;
-ui_interface_string_t* ui_g_text2_aimi = &(ui_g_text2_3.option);
+ui_interface_string_t *ui_g_text2_aimi = &(ui_g_text2_3.option);
 
-void _ui_init_g_text2_3() {
+void _ui_init_g_text2_3()
+{
     ui_g_text2_3.option.figure_name[0] = 0;
     ui_g_text2_3.option.figure_name[1] = 4;
     ui_g_text2_3.option.figure_name[2] = 3;
@@ -581,35 +621,37 @@ void _ui_init_g_text2_3() {
     ui_g_text2_aimi->operate_type = 1;
     ui_g_text2_aimi->layer = 0;
     ui_g_text2_aimi->color = 0;
-    ui_g_text2_aimi->start_x = 1718;
-    ui_g_text2_aimi->start_y = 777;
+    ui_g_text2_aimi->start_x = 1765;
+    ui_g_text2_aimi->start_y = 420;
     ui_g_text2_aimi->width = 2;
     ui_g_text2_aimi->font_size = 20;
     ui_g_text2_aimi->str_length = 5;
     strcpy(ui_g_text2_aimi->string, "aimi:");
 
-
     ui_proc_string_frame(&ui_g_text2_3);
-    SEND_MESSAGE((uint8_t *) &ui_g_text2_3, sizeof(ui_g_text2_3));
+    SEND_MESSAGE((uint8_t *)&ui_g_text2_3, sizeof(ui_g_text2_3));
 }
 
-void _ui_update_g_text2_3() {
+void _ui_update_g_text2_3()
+{
     ui_g_text2_3.option.operate_type = 2;
 
     ui_proc_string_frame(&ui_g_text2_3);
-    SEND_MESSAGE((uint8_t *) &ui_g_text2_3, sizeof(ui_g_text2_3));
+    SEND_MESSAGE((uint8_t *)&ui_g_text2_3, sizeof(ui_g_text2_3));
 }
 
-void _ui_remove_g_text2_3() {
+void _ui_remove_g_text2_3()
+{
     ui_g_text2_3.option.operate_type = 3;
 
     ui_proc_string_frame(&ui_g_text2_3);
-    SEND_MESSAGE((uint8_t *) &ui_g_text2_3, sizeof(ui_g_text2_3));
+    SEND_MESSAGE((uint8_t *)&ui_g_text2_3, sizeof(ui_g_text2_3));
 }
 ui_string_frame_t ui_g_text2_4;
-ui_interface_string_t* ui_g_text2_shoot = &(ui_g_text2_4.option);
+ui_interface_string_t *ui_g_text2_shoot = &(ui_g_text2_4.option);
 
-void _ui_init_g_text2_4() {
+void _ui_init_g_text2_4()
+{
     ui_g_text2_4.option.figure_name[0] = 0;
     ui_g_text2_4.option.figure_name[1] = 4;
     ui_g_text2_4.option.figure_name[2] = 4;
@@ -619,33 +661,35 @@ void _ui_init_g_text2_4() {
     ui_g_text2_shoot->operate_type = 1;
     ui_g_text2_shoot->layer = 0;
     ui_g_text2_shoot->color = 0;
-    ui_g_text2_shoot->start_x = 1718;
-    ui_g_text2_shoot->start_y = 737;
+    ui_g_text2_shoot->start_x = 1765;
+    ui_g_text2_shoot->start_y = 580;
     ui_g_text2_shoot->width = 2;
     ui_g_text2_shoot->font_size = 20;
     ui_g_text2_shoot->str_length = 5;
     strcpy(ui_g_text2_shoot->string, "Shot:");
 
-
     ui_proc_string_frame(&ui_g_text2_4);
-    SEND_MESSAGE((uint8_t *) &ui_g_text2_4, sizeof(ui_g_text2_4));
+    SEND_MESSAGE((uint8_t *)&ui_g_text2_4, sizeof(ui_g_text2_4));
 }
 
-void _ui_update_g_text2_4() {
+void _ui_update_g_text2_4()
+{
     ui_g_text2_4.option.operate_type = 2;
 
     ui_proc_string_frame(&ui_g_text2_4);
-    SEND_MESSAGE((uint8_t *) &ui_g_text2_4, sizeof(ui_g_text2_4));
+    SEND_MESSAGE((uint8_t *)&ui_g_text2_4, sizeof(ui_g_text2_4));
 }
 
-void _ui_remove_g_text2_4() {
+void _ui_remove_g_text2_4()
+{
     ui_g_text2_4.option.operate_type = 3;
 
     ui_proc_string_frame(&ui_g_text2_4);
-    SEND_MESSAGE((uint8_t *) &ui_g_text2_4, sizeof(ui_g_text2_4));
+    SEND_MESSAGE((uint8_t *)&ui_g_text2_4, sizeof(ui_g_text2_4));
 }
 
-void ui_init_g_text2() {
+void ui_init_g_text2()
+{
     _ui_init_g_text2_0();
     _ui_init_g_text2_1();
     _ui_init_g_text2_2();
@@ -653,7 +697,8 @@ void ui_init_g_text2() {
     _ui_init_g_text2_4();
 }
 
-void ui_update_g_text2() {
+void ui_update_g_text2()
+{
     _ui_update_g_text2_0();
     _ui_update_g_text2_1();
     _ui_update_g_text2_2();
@@ -661,11 +706,11 @@ void ui_update_g_text2() {
     _ui_update_g_text2_4();
 }
 
-void ui_remove_g_text2() {
+void ui_remove_g_text2()
+{
     _ui_remove_g_text2_0();
     _ui_remove_g_text2_1();
     _ui_remove_g_text2_2();
     _ui_remove_g_text2_3();
     _ui_remove_g_text2_4();
 }
-

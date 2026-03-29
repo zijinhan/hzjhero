@@ -77,6 +77,9 @@ osStaticThreadDef_t SuperCapControlBlock;
 osThreadId UiHandle;
 uint32_t UiBuffer[ 128 ];
 osStaticThreadDef_t UiControlBlock;
+osThreadId UiCommHandle;
+uint32_t UiCommBuffer[ 256 ];
+osStaticThreadDef_t UiCommControlBlock;
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -93,6 +96,7 @@ void ControllerTask(void const * argument);
 void BoardCommTask(void const * argument);
 void PowerControlTask(void const * argument);
 void UiTask(void const * argument);
+void UiCommTask(void const * argument);
 
 extern void MX_USB_DEVICE_Init(void);
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
@@ -179,6 +183,10 @@ void MX_FREERTOS_Init(void) {
   /* definition and creation of Ui */
   osThreadStaticDef(Ui, UiTask, osPriorityBelowNormal, 0, 128, UiBuffer, &UiControlBlock);
   UiHandle = osThreadCreate(osThread(Ui), NULL);
+
+  /* definition and creation of UiComm */
+  osThreadStaticDef(UiComm, UiCommTask, osPriorityNormal, 0, 256, UiCommBuffer, &UiCommControlBlock);
+  UiCommHandle = osThreadCreate(osThread(UiComm), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -366,6 +374,24 @@ __weak void UiTask(void const * argument)
     osDelay(1);
   }
   /* USER CODE END UiTask */
+}
+
+/* USER CODE BEGIN Header_UiCommTask */
+/**
+* @brief Function implementing the UiComm thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_UiCommTask */
+__weak void UiCommTask(void const * argument)
+{
+  /* USER CODE BEGIN UiCommTask */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END UiCommTask */
 }
 
 /* Private application code --------------------------------------------------*/

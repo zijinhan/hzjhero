@@ -8,15 +8,17 @@
 uint8_t seq = 0;
 int ui_self_id = 1;
 
-#include "usart.h"
+#include "UiCommTask.h"
 void print_message(const uint8_t *message, const int length)
 {
-    // for (int i = 0; i < length; i++) {
-    //     printf("%02x ", message[i]);
-    // }
-    // printf("\n\n");
+    if (UiCommTxMailQueue == NULL || length > UI_COMM_MAIL_MAX_SIZE) return;
 
-    HAL_UART_Transmit_IT(&huart6, message, length);
+    UiCommMail_t* mail = (UiCommMail_t*)osMailAlloc(UiCommTxMailQueue, 0);
+    if (mail == NULL) return;  // 队列满则丢弃
+
+    mail->Length = (uint16_t)length;
+    memcpy(mail->Data, message, length);
+    osMailPut(UiCommTxMailQueue, mail);
 }
 
 const unsigned char CRC8_TAB_ui[256] = {
