@@ -75,6 +75,7 @@ void AddData2NucTx(uint8_t *NucTx, float data)
 
 void NUC_SendConfig(float Yaw, float Pitch, float Roll)
 {
+    //帧内校验
     NucTxBuf[0] = 0xA9;
     NucTxBuf[1] = 0xC8;
     NucTxBuf[2] = 0xB3;
@@ -82,6 +83,7 @@ void NUC_SendConfig(float Yaw, float Pitch, float Roll)
     NucTxBuf[7] = 0x55;
     NucTxBuf[20] = 0x55;
     NucTxBuf[33] = 0x55;
+    NucTxBuf[39] = 0x55;
 
     NucTxBuf[4] = Vision.VisionMode;
     NucTxBuf[5] = Vision.DecisionMode;
@@ -96,6 +98,12 @@ void NUC_SendConfig(float Yaw, float Pitch, float Roll)
 
     NucTxBuf[34] = ((uint16_t)Referee.ShootData.InitialSpeed) & 0xFF;
     NucTxBuf[35] = (((uint16_t)Referee.ShootData.InitialSpeed) >> 8) & 0xFF;
+
+    NucTxBuf[36] = Referee.GameStatus.GameType;
+
+    AddData2NucTx(&NucTxBuf[37], Referee.GameStatus.StageRemainTime);
+    AddData2NucTx(&NucTxBuf[40], Controller.View.YawVisionOffset);
+    AddData2NucTx(&NucTxBuf[44], Controller.View.PitchVisionOffset);
 
     CRC16_Append(NucTxBuf, 62, CRC16_CCITT);
 

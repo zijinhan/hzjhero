@@ -11,7 +11,7 @@
 typedef struct 
 {
     uint32_t Head;
-    float Value[8];
+    float Value[6];
     uint32_t Tail;
 
     float TempValue[4];

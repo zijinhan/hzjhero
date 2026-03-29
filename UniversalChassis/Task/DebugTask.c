@@ -18,30 +18,34 @@ void DebugTask(void const *argument)
 {
     uint32_t PreviousWakeTime = osKernelSysTick();
 
-    DebugData.Head = 0x55AA55AA;
+    DebugData.Head = 0;//0x55AA55AA
     DebugData.Tail = 0X7f800000;
 
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
         
-        DebugData.Value[0] = Referee.ShootData.InitialSpeed * 100.f; //ChassisShooting.PositionPID.Error[0];
-        DebugData.Value[1] = 10.f; //ChassisShooting.PositionPID.P;
-        DebugData.Value[2] = 0; //ChassisShooting.Motor.Position.UnwrapedAfterGear.Set;
-        DebugData.Value[3] = 0; //ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
+        DebugData.Value[0] = SuperCap.Rx.chassisPower; //ChassisShooting.PositionPID.Error[0];
+        DebugData.Value[1] = Referee.PowerHeatData.BufferEnergy; //ChassisShooting.PositionPID.P;
+        DebugData.Value[2] = PowerControl.Cap->Rx.capEnergy; //ChassisShooting.Motor.Position.UnwrapedAfterGear.Set;
+        DebugData.Value[3] = Chassis.Move.CCW_CW.Real; //ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;	
+        DebugData.Value[4] = Chassis.Move.CCW_CW.Set;
+        DebugData.Value[5] = Gimbal.MotorYaw.Position.Real;
 
-//        for (int i = 0; i < 4; i++)
-//        {
-//            DebugData.Value[i+4] = DebugData.TempValue[i];
-//        }
-				
-        DebugData.Value[4] = DebugData.TempValue[0];
-        DebugData.Value[5] = DebugData.TempValue[1];
-        HAL_UART_Transmit_DMA(&huart1, (uint8_t *)&DebugData, sizeof(DebugData));
+        //        for (int i = 0; i < 4; i++)
+        //        {
+        //            DebugData.Value[i+4] = DebugData.TempValue[i];
+        //        }
+        HAL_UART_Transmit_DMA(&huart1, (uint8_t *)&DebugData, 40);
 
         //CDC_Transmit_FS((uint8_t *)&DebugData, sizeof(DebugData));
     }
 }
+
+    // DebugData.Value[0] = SuperCap.Rx.chassisPower; //ChassisShooting.PositionPID.Error[0];
+    // DebugData.Value[1] = Referee.PowerHeatData.BufferEnergy; //ChassisShooting.PositionPID.P;
+    // DebugData.Value[2] = PowerControl.Cap->Rx.capEnergy; //ChassisShooting.Motor.Position.UnwrapedAfterGear.Set;
+    // DebugData.Value[3] = Chassis.Move.CCW_CW.Real; //ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
 
 // DebugData.Value[0] = Chassis.Wheel[0].Motor.Speed.Set;  //ChassisShooting.Motor.Position.Set;//FusionINS.Robot.Speed.FB;
 // DebugData.Value[1] = Chassis.Wheel[0].Motor.Speed.Real; //ChassisShooting.Motor.Position.Real;
@@ -64,3 +68,9 @@ void DebugTask(void const *argument)
 //DebugData.Value[4] = ChassisShooting.Motor.Current.Real;
 //DebugData.Value[5] = ChassisShooting.SpeedPID.Error[0];
 
+    // DebugData.Value[0] = Chassis.Wheel[0].SpeedPID.P; //ChassisShooting.PositionPID.Error[0];
+    // DebugData.Value[1] = Chassis.Wheel[0].SpeedPID.I; //ChassisShooting.PositionPID.P;
+    // DebugData.Value[2] = Chassis.Wheel[0].SpeedPID.D; //ChassisShooting.Motor.Position.UnwrapedAfterGear.Set;
+    // DebugData.Value[3] = Chassis.Wheel[0].SpeedPID.Error[0]; //ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
+    // DebugData.Value[4] = Chassis.Wheel[0].SpeedPID.Output;
+    // DebugData.Value[5] = Chassis.Wheel[0].Motor.Speed.Set;
