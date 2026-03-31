@@ -17,7 +17,7 @@
 #include "stm32f4xx_hal.h"
 #include <math.h>
 
-float BMI088_ACCEL_SEN = BMI088_ACCEL_24G_SEN;  //6G
+float BMI088_ACCEL_SEN = BMI088_ACCEL_6G_SEN;  //6G
 float BMI088_GYRO_SEN = BMI088_GYRO_2000_SEN;
 
 static uint8_t res = 0;
@@ -91,7 +91,7 @@ static uint8_t write_BMI088_accel_reg_data_error[BMI088_WRITE_ACCEL_REG_NUM][3] 
         {BMI088_ACC_PWR_CTRL, BMI088_ACC_ENABLE_ACC_ON, BMI088_ACC_PWR_CTRL_ERROR},
         {BMI088_ACC_PWR_CONF, BMI088_ACC_PWR_ACTIVE_MODE, BMI088_ACC_PWR_CONF_ERROR},
         {BMI088_ACC_CONF, BMI088_ACC_NORMAL | BMI088_ACC_800_HZ | BMI088_ACC_CONF_MUST_Set, BMI088_ACC_CONF_ERROR},
-        {BMI088_ACC_RANGE, BMI088_ACC_RANGE_24G, BMI088_ACC_RANGE_ERROR},   //6G
+        {BMI088_ACC_RANGE, BMI088_ACC_RANGE_6G, BMI088_ACC_RANGE_ERROR},   //6G
         {BMI088_INT1_IO_CTRL, BMI088_ACC_INT1_IO_ENABLE | BMI088_ACC_INT1_GPIO_PP | BMI088_ACC_INT1_GPIO_LOW, BMI088_INT1_IO_CTRL_ERROR},
         {BMI088_INT_MAP_DATA, BMI088_ACC_INT1_DRDY_INTERRUPT, BMI088_INT_MAP_DATA_ERROR}
 
@@ -100,7 +100,7 @@ static uint8_t write_BMI088_accel_reg_data_error[BMI088_WRITE_ACCEL_REG_NUM][3] 
 static uint8_t write_BMI088_gyro_reg_data_error[BMI088_WRITE_GYRO_REG_NUM][3] =
     {
         {BMI088_GYRO_RANGE, BMI088_GYRO_2000, BMI088_GYRO_RANGE_ERROR},
-        {BMI088_GYRO_BANDWIDTH, BMI088_GYRO_1000_116_HZ | BMI088_GYRO_BANDWIDTH_MUST_Set, BMI088_GYRO_BANDWIDTH_ERROR},
+        {BMI088_GYRO_BANDWIDTH, BMI088_GYRO_2000_230_HZ | BMI088_GYRO_BANDWIDTH_MUST_Set, BMI088_GYRO_BANDWIDTH_ERROR},
         {BMI088_GYRO_LPM1, BMI088_GYRO_NORMAL_MODE, BMI088_GYRO_LPM1_ERROR},
         {BMI088_GYRO_CTRL, BMI088_DRDY_ON, BMI088_GYRO_CTRL_ERROR},
         {BMI088_GYRO_INT3_INT4_IO_CONF, BMI088_GYRO_INT3_GPIO_PP | BMI088_GYRO_INT3_GPIO_LOW, BMI088_GYRO_INT3_INT4_IO_CONF_ERROR},
@@ -156,7 +156,7 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
     startTime = HAL_GetTick();
     do
     {
-        if (HAL_GetTick() - startTime > 10000)
+        if (HAL_GetTick() - startTime > 1000000)
         {
             // 校准超时
             bmi088->GyroOffset[0] = GxOFFSET;
@@ -245,11 +245,11 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
             bmi088->GyroOffset[i] /= (float)CaliTimes;
 
         // 记录标定时IMU温度
-        BMI088_accel_read_muli_reg(BMI088_TEMP_M, buf, 2);
-        bmi088_raw_temp = (int16_t)((buf[0] << 3) | (buf[1] >> 5));
-        if (bmi088_raw_temp > 1023)
-            bmi088_raw_temp -= 2048;
-        bmi088->TempWhenCali = bmi088_raw_temp * BMI088_TEMP_FACTOR + BMI088_TEMP_OFFSET;
+        //BMI088_accel_read_muli_reg(BMI088_TEMP_M, buf, 2);
+       // bmi088_raw_temp = (int16_t)((buf[0] << 3) | (buf[1] >> 5));
+        // if (bmi088_raw_temp > 1023)
+        //     bmi088_raw_temp -= 2048;
+        // bmi088->Temperature = bmi088_raw_temp * BMI088_TEMP_FACTOR + BMI088_TEMP_OFFSET;
 
         caliCount++;
     } while (gNormDiff > 0.5f ||

@@ -61,15 +61,17 @@ void DebugTask(void const *argument)
 
     while (1)
     {
+        uint32_t NowTick = HAL_GetTick();
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
 
-        DebugData.Value[0] = Shooting.Friction[0].Motor.Speed.Real;//Shooting.Friction_Synchronize.SpeedPID.P //Shooting.Friction[0].Motor.Speed.Real
-        DebugData.Value[1] = -Shooting.Friction[1].Motor.Speed.Real;//Shooting.Friction_Synchronize.SpeedPID.D
-        DebugData.Value[2] = FRICTIONSETSPEED;
-        DebugData.Value[3] = FRICTIONDEPLOYSETSPEED;
-        DebugData.Value[4] = Shooting.Friction_Synchronize[0].SpeedPID.Output;
-        DebugData.Value[5] = Shooting.Friction_Synchronize[1].SpeedPID.Output;
-        
+        //DebugData.Value[0] = Gimbal.Pitch.SpeedPID.P;     //Shooting.Friction_Synchronize.SpeedPID.P //Shooting.Friction[0].Motor.Speed.Real
+        DebugData.Value[0] = Gimbal.Pitch.SpeedPID.P;     //Shooting.Friction_Synchronize.SpeedPID.P //Shooting.Friction[0].Motor.Speed.Real
+        DebugData.Value[1] = Gimbal.Pitch.SpeedPID.I;    //Shooting.Friction_Synchronize.SpeedPID.D
+        DebugData.Value[2] = Gimbal.Pitch.SpeedPID.D;
+        DebugData.Value[3] = Gimbal.Pitch.SpeedPID.Output;
+        DebugData.Value[4] = Inertial.Pitch;
+        DebugData.Value[5] = Controller.View.Pitch;
+    
         //DebugData.Value[6] = Shooting.Friction[0].Motor.Speed.Real;
         // DebugData.Value[0] = Referee.ShootData.InitialSpeed; //-Shooting.Friction[1].Motor.Speed.Real
 

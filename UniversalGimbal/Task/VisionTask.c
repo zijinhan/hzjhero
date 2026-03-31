@@ -25,17 +25,17 @@ void VisionTask(void const *argument)
     {
         osThreadSuspend(osThreadGetId());
 
-        if (Controller.isEnable == RESET || NUC.VisonResult == NO_DETECTED || Controller.AimingOn == RESET)
+        if (Controller.isEnable == RESET || Controller.AimingOn == RESET)
             continue;
 
         if (NUC.Pitch_ControlMode == ANGLE_CONTROL)
         {
-            Controller.View.Pitch = Vision.NUC->PitchDataRecieve;
+            Controller.View.Pitch = Vision.NUC->PitchDataRecieve + Controller.View.PitchVisionOffset;
         }
 
         if (NUC.Yaw_ControlMode == ANGLE_CONTROL)
         {
-            Controller.View.Yaw = Vision.NUC->YawDataRecieve;
+            Controller.View.Yaw = Vision.NUC->YawDataRecieve + Controller.View.YawVisionOffset;
         }
 
         if (NUC.Pitch_ControlMode == ANGLE_INCRESEMENT_CONTROL)
@@ -48,7 +48,7 @@ void VisionTask(void const *argument)
             Controller.View.Yaw = Vision.NUC->YawDataRecieve + Inertial.Yaw;
         }
 
-        Controller.View.Yaw += Controller.View.YawVisionOffset;
-        Controller.View.Pitch += Controller.View.PitchVisionOffset;
+        // Controller.View.Yaw += Controller.View.YawVisionOffset;
+        // Controller.View.Pitch += Controller.View.PitchVisionOffset;
     }
 }

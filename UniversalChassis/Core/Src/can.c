@@ -347,6 +347,8 @@ void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef *hcan)
       break;
     case BOARD_COMM_GIMBAL_DEBUGDATA_CANID:
       GimbalBoard_ReceiveDebugData(&RxMessage, Data);
+    case BOARF_COMM_GIMBAL_UIDATA_CANID:
+      GimbalBoarf_ReceiveUIData(&RxMessage, Data);
       break;
     default:
       break;

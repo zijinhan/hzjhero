@@ -173,7 +173,7 @@ void Controller_Pad_VTM(void)
         Controller.View.Pitch =
             PITCH_INIT_DEGREE + 
             (((RC_VTM.Pad.CH2 - 1024) > 0) ? ((RC_VTM.Pad.CH2 - 1024) / 660.f * PITCH_MAX_DEGREE) : (-(RC_VTM.Pad.CH2 - 1024) / 660.f * PITCH_MIN_DEGREE));
-        // Controller.View.Pitch = 15.5f;
+        //Controller.View.Pitch = 5.f;
     }
 
     tempAimon.Value = RC_VTM.Pad.S2 == 1;
@@ -200,10 +200,12 @@ void Controller_MouseKeyboard(void)
     {
         if (!Controller.isGimbalLockOn)
         {
-            if (!Controller.AimingOn || Vision.NUC->VisonResult == NO_DETECTED)
+            if (!Controller.AimingOn )
             {
                 Controller.View.Yaw += -Mouse.X * YAW_SENSITY_MOUSE;
                 Controller.View.Pitch += -Mouse.Y * PITCH_SENSITY_MOUSE;
+                  Controller.View.YawVisionOffset = 0;
+                Controller.View.PitchVisionOffset = 0;
             }
             else
             // else if (Key_Update(&Keyboard.Q) == KEY_PRESSED && Vision.isDetected)
@@ -215,7 +217,7 @@ void Controller_MouseKeyboard(void)
     }
     else if (Controller.ComputerDataSource == RC_COMPUTERDATA_FROM_PC)
     {
-        if (!Controller.AimingOn || Vision.NUC->VisonResult == NO_DETECTED)
+        if (!Controller.AimingOn )
         {
             if (NUC.Pitch_ControlMode == ANGLE_CONTROL)
             {

@@ -15,6 +15,8 @@
 DjiMotor_t* DjiMotor_CanID_0x1FF_List[4] = { NULL };
 DjiMotor_t* DjiMotor_CanID_0x200_List[4] = { NULL };
 DjiMotor_t* DjiMotor_CanID_0x2FF_List[3] = { NULL };
+DjiMotor_t* DjiMotor_CanID_0x1FE_List[4] = { NULL };
+DjiMotor_t* DjiMotor_CanID_0x2FE_List[3] = { NULL };
 
 void M3508_Init(M3508_t* motor, int ID)
 {
@@ -115,9 +117,9 @@ void GM6020_Init(GM6020_t* motor, int ID)
     motor->LastOnlineTick = 0;
 
     if (ID >= 1 && ID <= 4)
-        DjiMotor_CanID_0x1FF_List[ID - 1] = motor;
+        DjiMotor_CanID_0x1FE_List[ID - 1] = motor;
     else if (ID >= 5 && ID <= 7)
-        DjiMotor_CanID_0x2FF_List[ID - 5] = motor;
+        DjiMotor_CanID_0x2FE_List[ID - 5] = motor;
 }
 
 void DjiMotor_Update(DjiMotor_t* motor, uint8_t data[8])
@@ -186,6 +188,47 @@ void DjiMotor_CanID_0x2FF_Output(void)
         {
             Data[i * 2] = (uint8_t)(DjiMotor_CanID_0x2FF_List[i]->Current.Set >> 8);
             Data[i * 2 + 1] = (uint8_t)(DjiMotor_CanID_0x2FF_List[i]->Current.Set);
+        }
+    }
+
+    uint32_t TxFifoUsed;
+    HAL_CAN_AddTxMessage(&hcan1, &TxMessage, Data, &TxFifoUsed);
+}
+
+void DjiMotor_CanID_0x1FE_Output(void)
+{
+    CAN_TxHeaderTypeDef TxMessage = { 0 };
+    uint8_t Data[8] = { 0 };
+
+    TxMessage.StdId = 0x1FE;
+    TxMessage.DLC = 8;
+
+    for (int i = 0; i < 4; i++)
+    {
+        if (DjiMotor_CanID_0x1FE_List[i] != NULL)
+        {
+            Data[i * 2] = (uint8_t)(DjiMotor_CanID_0x1FE_List[i]->Current.Set >> 8);
+            Data[i * 2 + 1] = (uint8_t)(DjiMotor_CanID_0x1FE_List[i]->Current.Set);
+        }
+    }
+    uint32_t TxFifoUsed;
+    HAL_CAN_AddTxMessage(&hcan1, &TxMessage, Data, &TxFifoUsed);
+}
+
+void DjiMotor_CanID_0x2FE_Output(void)
+{
+    CAN_TxHeaderTypeDef TxMessage = { 0 };
+    uint8_t Data[8] = { 0 };
+
+    TxMessage.StdId = 0x2FE;
+    TxMessage.DLC = 8;
+
+    for (int i = 0; i < 3; i++)
+    {
+        if (DjiMotor_CanID_0x2FE_List[i] != NULL)
+        {
+            Data[i * 2] = (uint8_t)(DjiMotor_CanID_0x2FE_List[i]->Current.Set >> 8);
+            Data[i * 2 + 1] = (uint8_t)(DjiMotor_CanID_0x2FE_List[i]->Current.Set);
         }
     }
 

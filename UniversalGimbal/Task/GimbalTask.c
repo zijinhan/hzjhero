@@ -15,7 +15,11 @@
 
 Gimbal_t Gimbal;
 LPF_1stOrderIIR_t YawSpeedFilter;
-float PitchCompensateFactor = 9000; // 重力补偿系数
+float PitchCompensateFactor = 3000; // 重力补偿系数
+float PitchCompensate_A = 1500.0f;
+float PitchCompensate_B = -9000.0f;
+float PitchCompensate_C = 2000.0f;
+
 float PitchSin, PitchCos;
 
 void Gimbal_YawPID_Calc(void);
@@ -52,25 +56,25 @@ void GimbalTask(void const *argument)
     PID_InitParam.IntegralBand = FLOAT_MAX_VAL;
     PID_Init(&Gimbal.Yaw.SpeedPID, &PID_InitParam);
 
-    PID_InitParam.kP = 0.6927423f;
+    PID_InitParam.kP = 0.5f;//0.6927423f
     PID_InitParam.kI = 0;
     PID_InitParam.kD = 0;
     PID_InitParam.CircleResolution = 360;
     PID_InitParam.MaxError = 90;
-    PID_InitParam.MaxOutput = 3;
+    PID_InitParam.MaxOutput = 5;//3
     PID_InitParam.I_Max = 0;
-    PID_InitParam.DeadBand = 0;
+    PID_InitParam.DeadBand = 0.05;
     PID_InitParam.IntegralBand = 0;
     PID_Init(&Gimbal.Pitch.PositionPID, &PID_InitParam);
 
-    PID_InitParam.kP = 10000;
-    PID_InitParam.kI = 2500;
-    PID_InitParam.kD = 0.4f;
+    PID_InitParam.kP = 7500;//10000
+    PID_InitParam.kI = 5000;//2500
+    PID_InitParam.kD = 0;
     PID_InitParam.MaxError = 36;
-    PID_InitParam.MaxOutput = 27000;
-    PID_InitParam.I_Max = 27000;
+    PID_InitParam.MaxOutput = 16000;
+    PID_InitParam.I_Max = 4000; //27000
     PID_InitParam.DeadBand = 0;
-    PID_InitParam.IntegralBand = 0.5;
+    PID_InitParam.IntegralBand = FLOAT_MAX_VAL;//0.5
     PID_Init(&Gimbal.Pitch.SpeedPID, &PID_InitParam);
 
     LPF_1stOrderIIR_Init(&YawSpeedFilter, PID_InitParam.DeltaTime, 30.0f);
@@ -91,7 +95,8 @@ void GimbalTask(void const *argument)
         Gimbal_PitchPID_CalcWithConstrain();
 
         ChassisBoard_SendYawOutput(Gimbal.Yaw.SpeedPID.Output);
-        DjiMotor_CanID_0x1FF_Output();
+        //DjiMotor_CanID_0x1FF_Output();
+        DjiMotor_CanID_0x1FE_Output();
     }
 }
 
@@ -156,10 +161,17 @@ void Gimbal_PitchPID_CalcWithConstrain(void)
     // Gimbal.Pitch.SpeedPID.Output = 0;
     //  重力补偿
     arm_sin_cos_f32(Inertial.Pitch, &PitchSin, &PitchCos);
-    if (fabs(Gimbal.Pitch.SpeedPID.Output - PitchCompensateFactor * PitchSin) <= Gimbal.Pitch.SpeedPID.MaxOut)
-        Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output - PitchCompensateFactor * PitchSin;
+    //PitchSin = sinf(Inertial.Pitch);
+    //PitchSin = sinhf(Inertial.Pitch);
+    //PitchCos = cosf(Inertial.Pitch);
+    float FeedForward = PitchCompensate_A * PitchCos + PitchCompensate_B * PitchSin + PitchCompensate_C;
+
+    if (fabs(Gimbal.Pitch.SpeedPID.Output + FeedForward) <= Gimbal.Pitch.SpeedPID.MaxOut)
+        Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output + FeedForward;
     else
         Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output;
+
+    //Gimbal.Pitch.Motor.Current.Set = 5000;
 
     // Gimbal.Pitch.Motor.Current.Set = Gimbal.Pitch.SpeedPID.Output;
 }
