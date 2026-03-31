@@ -168,18 +168,18 @@ void GimbalBoard_ReceiveRefereeBuf2(CAN_RxHeaderTypeDef *canHeader, uint8_t data
     }
 }
 
-void ChassisBoard_ReceiveYawPosition(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
-{
-    switch (canHeader->StdId)
-    {
-    case BOARD_COMM_CHASSIS_YAWPOSITION_CANID:
-        memcpy(&Gimbal.Yaw.Motor.Position.Real, &data[0], 4);
-        memcpy(&Gimbal.Yaw.Motor.Speed.Real, &data[4], 4);
-        break;
-    default:
-        break;
-    }
-}
+// void ChassisBoard_ReceiveYawPosition(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
+// {
+//     switch (canHeader->StdId)
+//     {
+//     case BOARD_COMM_CHASSIS_YAWPOSITION_CANID:
+//         memcpy(&Gimbal.Yaw.Motor.Position.Real, &data[0], 4);
+//         memcpy(&Gimbal.Yaw.Motor.Speed.Real, &data[4], 4);
+//         break;
+//     default:
+//         break;
+//     }
+// }
 
 /*  以下为发送数据函数  */
 
@@ -364,5 +364,19 @@ void ChassisBoard_SendDebug(void)
         // memcpy(DebugMail->Data, (const void*)DebugData.SendValue, 8);
         memcpy(DebugMail->Data, (const void *)DebugData.Value, 8);
         osMailPut(BoardCommTxMailQueue, DebugMail);
+    }
+}
+
+void ChassisBoard_SendUIData(void)
+{
+    BoardCommCanMail_t *UIDataMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
+    if (UIDataMail != NULL)
+    {
+        UIDataMail->ID = BOARF_COMM_GIMBAL_UIDATA_CANID;
+        UIDataMail->DLC = 8;
+        memcpy(&UIDataMail->Data[0], &Gimbal.Pitch.Motor.Position.Real, 4);
+        //memcpy(UIDataMail->Data[4], (const void *)Vision.NUC->VisonResult, sizeof(Vision.NUC->VisonResult));
+        UIDataMail->Data[4] = Vision.NUC->VisonResult;
+        osMailPut(BoardCommTxMailQueue, UIDataMail);
     }
 }

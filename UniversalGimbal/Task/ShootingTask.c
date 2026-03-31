@@ -12,6 +12,7 @@
 
 #define SHOOTING_TASK_UPDATE_TICK 2
 #define FEEDING_PERIOD_TICK (1000 * 1 / SHOOTING_FREQ)
+#define FEEDING_AIMINGON_PERIOD_TICK (1000 * 2 / SHOOTING_FREQ)
 
 Shooting_t Shooting;
 HXJservo_t HXJservoYaw;
@@ -24,7 +25,7 @@ int isNewShoot; // 1为常规模式 2为部署模式
 
 // 摩擦轮速度设定 根据规则设定大概转速 同环境下先打几发校准射速防止超射速
 int FRICTIONDEPLOYSETSPEED = 6500;
-int FRICTIONSETSPEED = 4500;
+int FRICTIONSETSPEED = 4300;
 
 // static int PrevEnableState = RESET;
 
@@ -174,7 +175,7 @@ void ShootingTask(void const *argument)
             }
             else if (Controller.AimingOn && Vision.NUC->ShootingPremision == ENABLE_TO_SHOOT)
             {
-                if (HAL_GetTick() - Shooting.LastFeedingTick > FEEDING_PERIOD_TICK && isFeederReady)
+                if (HAL_GetTick() - Shooting.LastFeedingTick > FEEDING_AIMINGON_PERIOD_TICK && isFeederReady)
                 {
                     ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
                     if (Shooting.DeployModeOn)
@@ -270,7 +271,7 @@ void ChassisShootingErrors(void)
     {
         isFatalError = 1;
 
-        // 在没有致命错误的前提下，再检查是否仍有普通卡弹错误
+        // 在没有致命错误的前提下，再检查是否有 普通卡弹错误、超热临界
         if (Shooting.Errflag & ERR_FEEDER_STUCK)
         {
             isFeederReady = 0;

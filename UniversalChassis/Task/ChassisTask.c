@@ -172,9 +172,9 @@ void ChassisTask(void const *argument)
         {
             float time_sec = NowTick / 1000.f;
             if (PowerControl.Cap->Rx.capEnergy > 20)
-                CCW_CW = CHASSIS_SPIN_SPEED * (1.5f + 0.2f * sinf(5.0f * time_sec));
+                CCW_CW = CHASSIS_SPIN_SPEED * (1.6f + 0.2f * sinf(5.0f * time_sec));
                 //CCW_CW = CHASSIS_SPIN_SPEED * (1.2 + 0.4f * arm_sin_f32(4.0f * time_sec));
-                //CCW_CW = CHASSIS_SPIN_SPEED * 1.5f;
+                //CCW_CW = CHASSIS_SPIN_SPEED * 1.6f;
             else
                 CCW_CW = CHASSIS_SPIN_SPEED;
             //CCW_CW = (RC_VTM.Pad.CH4 - 1024) * (CHASSIS_SPIN_SPEED / 660.f) + CHASSIS_SPIN_SPEED;

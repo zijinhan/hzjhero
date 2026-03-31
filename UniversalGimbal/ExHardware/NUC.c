@@ -96,12 +96,15 @@ void NUC_SendConfig(float Yaw, float Pitch, float Roll)
     AddData2NucTx(&NucTxBuf[25], Inertial.Gyro[AX]);
     AddData2NucTx(&NucTxBuf[29], Inertial.Gyro[AY]);
 
-    NucTxBuf[34] = ((uint16_t)Referee.ShootData.InitialSpeed) & 0xFF;
-    NucTxBuf[35] = (((uint16_t)Referee.ShootData.InitialSpeed) >> 8) & 0xFF;
+    NucTxBuf[34] = ((uint16_t)(Referee.ShootData.InitialSpeed * 1000)) & 0xFF;
+    NucTxBuf[35] = (((uint16_t)(Referee.ShootData.InitialSpeed * 1000)) >> 8) & 0xFF;
 
     NucTxBuf[36] = Referee.GameStatus.GameType;
 
-    AddData2NucTx(&NucTxBuf[37], Referee.GameStatus.StageRemainTime);
+    //AddData2NucTx(&NucTxBuf[37], Referee.GameStatus.StageRemainTime);
+    NucTxBuf[37] = ((uint16_t)Referee.GameStatus.StageRemainTime) & 0xFF;
+    NucTxBuf[38] = (((uint16_t)Referee.GameStatus.StageRemainTime) >> 8) & 0xFF; 
+
     AddData2NucTx(&NucTxBuf[40], Controller.View.YawVisionOffset);
     AddData2NucTx(&NucTxBuf[44], Controller.View.PitchVisionOffset);
 
@@ -207,7 +210,8 @@ void NUC_RxCallback(int isFromUart)
     NUC.PitchDataRecieve = (float)((NucRxBuf[14] << 24 | NucRxBuf[13] << 16 | NucRxBuf[12] << 8 | NucRxBuf[11]) / 1000.0f);
 
     NUC.VisonResult = NucRxBuf[16];
-    NUC.ShootingPremision = NucRxBuf[17] == 0xA8 ? 1 : 0;
+   // NUC.ShootingPremision = NucRxBuf[17] == 0xA8 ? 1 : 0;
+    NUC.ShootingPremision = NucRxBuf[17];
 
     NUC_RC_RxCallback();
 

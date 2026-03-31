@@ -112,15 +112,15 @@ void ShootingTask(void const *argument)
             Motor_UnwrapedAfterGearPositionPID_Calc(&ChassisShooting.Motor, &ChassisShooting.PositionPID, &ChassisShooting.SpeedPID);
         }
 
-        if (Controller.isGimbalLockOn)
-        {
-            uint8_t Timeout = (Nowtick - LastYawSendTick >= 50);
-            if (Timeout)
-            {
-                GimbalBoard_SendYawPosition();
-                LastYawSendTick = Nowtick;
-            }
-        }
+        // if (Controller.isGimbalLockOn)
+        // {
+        //     uint8_t Timeout = (Nowtick - LastYawSendTick >= 50);
+        //     if (Timeout)
+        //     {
+        //         GimbalBoard_SendYawPosition();
+        //         LastYawSendTick = Nowtick;
+        //     }
+        // }
         
         Shooting_MotorOutput();
     }
