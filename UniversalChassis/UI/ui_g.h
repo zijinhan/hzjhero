@@ -10,6 +10,9 @@
 
 extern ui_interface_line_t *ui_g_Ungroup_line1;
 extern ui_interface_line_t *ui_g_Ungroup_line2;
+extern ui_interface_line_t *ui_g_Ungroup_line3;
+extern ui_interface_line_t *ui_g_Ungroup_line4;
+extern ui_interface_line_t *ui_g_Ungroup_line5;
 
 void ui_init_g_Ungroup(void);
 void ui_update_g_Ungroup(void);

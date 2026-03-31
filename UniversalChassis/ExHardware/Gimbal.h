@@ -34,6 +34,10 @@ typedef struct
     int VisionTargetID;
     int VisonResult;
 
+    float Pitch;
+    float Yaw;
+    // float Roll;
+
     uint32_t LastOnlineTick;
 } Gimbal_t;
 
