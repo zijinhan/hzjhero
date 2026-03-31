@@ -32,7 +32,7 @@ typedef struct
     VisionMode_t VisionMode;
     // int AimingInvRotateEnable;
     int VisionTargetID;
-    int VisonResult;
+    int ShootingPremision;
 
     float Pitch;
     float Yaw;

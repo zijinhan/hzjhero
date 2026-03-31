@@ -151,7 +151,7 @@ void GimbalBoard_ReceiveState(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
         Gimbal.isBossMode = (data[0] & (1 << 6) ? SET : RESET);
         Gimbal.VisionMode = (VisionMode_t)data[1];
         Gimbal.VisionTargetID = data[2] - 10;
-        Gimbal.VisonResult = data[3];
+        Gimbal.ShootingPremision = data[3];
         break;
     default:
         break;
@@ -217,7 +217,8 @@ void GimbalBoarf_ReceiveUIData(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
     switch (canHeader->StdId)
     {
     case BOARF_COMM_GIMBAL_UIDATA_CANID:
-        
+        memcpy(&Gimbal.Pitch, &data[0], 4);
+        memcpy(&Gimbal.Yaw, &data[4], 4);
         break;
     default:
         break;

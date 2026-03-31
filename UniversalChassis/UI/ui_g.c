@@ -15,6 +15,13 @@ ui_interface_line_t *ui_g_Ungroup_line3 = (ui_interface_line_t*)&(ui_g_Ungroup_0
 ui_interface_line_t *ui_g_Ungroup_line4 = (ui_interface_line_t*)&(ui_g_Ungroup_0.data[3]);
 ui_interface_line_t *ui_g_Ungroup_line5 = (ui_interface_line_t*)&(ui_g_Ungroup_0.data[4]);
 
+int line1_y = 387;
+int line2_y = 539;
+int line3_y = 387;
+int line4_y = 353;
+int line5_y = 353;
+int line2_x = 960;
+
 void _ui_init_g_Ungroup_0() {
     for (int i = 0; i < 5; i++) {
         ui_g_Ungroup_0.data[i].figure_name[0] = 0;
@@ -31,50 +38,50 @@ void _ui_init_g_Ungroup_0() {
     ui_g_Ungroup_line1->layer = 0;
     ui_g_Ungroup_line1->color = 0;
     ui_g_Ungroup_line1->start_x = 826;
-    ui_g_Ungroup_line1->start_y = 439;
+    ui_g_Ungroup_line1->start_y = line1_y;
     ui_g_Ungroup_line1->width = 3;
     ui_g_Ungroup_line1->end_x = 1097;
-    ui_g_Ungroup_line1->end_y = 439;
+    ui_g_Ungroup_line1->end_y = line1_y;
 
     ui_g_Ungroup_line2->figure_type = 0;
     ui_g_Ungroup_line2->operate_type = 1;
     ui_g_Ungroup_line2->layer = 0;
     ui_g_Ungroup_line2->color = 0;
-    ui_g_Ungroup_line2->start_x = 961;
-    ui_g_Ungroup_line2->start_y = 540;
+    ui_g_Ungroup_line2->start_x = line2_x;
+    ui_g_Ungroup_line2->start_y = line2_y;
     ui_g_Ungroup_line2->width = 3;
-    ui_g_Ungroup_line2->end_x = 961;
-    ui_g_Ungroup_line2->end_y = 280;
+    ui_g_Ungroup_line2->end_x = line2_x;
+    ui_g_Ungroup_line2->end_y = line5_y;
 
     ui_g_Ungroup_line3->figure_type = 0;
     ui_g_Ungroup_line3->operate_type = 1;
     ui_g_Ungroup_line3->layer = 0;
     ui_g_Ungroup_line3->color = 0;
     ui_g_Ungroup_line3->start_x = 860;
-    ui_g_Ungroup_line3->start_y = 385;
+    ui_g_Ungroup_line3->start_y = line3_y;
     ui_g_Ungroup_line3->width = 3;
     ui_g_Ungroup_line3->end_x = 1060;
-    ui_g_Ungroup_line3->end_y = 385;
+    ui_g_Ungroup_line3->end_y = line3_y;
 
     ui_g_Ungroup_line4->figure_type = 0;
     ui_g_Ungroup_line4->operate_type = 1;
     ui_g_Ungroup_line4->layer = 0;
     ui_g_Ungroup_line4->color = 0;
     ui_g_Ungroup_line4->start_x = 888;
-    ui_g_Ungroup_line4->start_y = 281;
+    ui_g_Ungroup_line4->start_y = line4_y;
     ui_g_Ungroup_line4->width = 3;
     ui_g_Ungroup_line4->end_x = 1037;
-    ui_g_Ungroup_line4->end_y = 281;
+    ui_g_Ungroup_line4->end_y = line4_y;
 
     ui_g_Ungroup_line5->figure_type = 0;
     ui_g_Ungroup_line5->operate_type = 1;
     ui_g_Ungroup_line5->layer = 0;
     ui_g_Ungroup_line5->color = 0;
     ui_g_Ungroup_line5->start_x = 884;
-    ui_g_Ungroup_line5->start_y = 331;
+    ui_g_Ungroup_line5->start_y = line5_y;
     ui_g_Ungroup_line5->width = 3;
     ui_g_Ungroup_line5->end_x = 1039;
-    ui_g_Ungroup_line5->end_y = 331;
+    ui_g_Ungroup_line5->end_y = line5_y;
 
 
     ui_proc_5_frame(&ui_g_Ungroup_0);
@@ -251,27 +258,27 @@ void _ui_init_g_dynamic2_0()
 
     ui_g_dynamic2_yaw_float->figure_type = 5;
     ui_g_dynamic2_yaw_float->operate_type = 1;
-    ui_g_dynamic2_yaw_float->layer = 1;
+    ui_g_dynamic2_yaw_float->layer = 0;
     ui_g_dynamic2_yaw_float->color = 0;
-    ui_g_dynamic2_yaw_float->start_x = 154;
-    ui_g_dynamic2_yaw_float->start_y = 366;
+    ui_g_dynamic2_yaw_float->start_x = 142;
+    ui_g_dynamic2_yaw_float->start_y = 841;
     ui_g_dynamic2_yaw_float->width = 2;
     ui_g_dynamic2_yaw_float->font_size = 20;
     ui_g_dynamic2_yaw_float->number = 123450;
 
     ui_g_dynamic2_pitch_float->figure_type = 5;
     ui_g_dynamic2_pitch_float->operate_type = 1;
-    ui_g_dynamic2_pitch_float->layer = 2;
+    ui_g_dynamic2_pitch_float->layer = 0;
     ui_g_dynamic2_pitch_float->color = 0;
-    ui_g_dynamic2_pitch_float->start_x = 154;
-    ui_g_dynamic2_pitch_float->start_y = 326;
+    ui_g_dynamic2_pitch_float->start_x = 142;
+    ui_g_dynamic2_pitch_float->start_y = 802;
     ui_g_dynamic2_pitch_float->width = 2;
     ui_g_dynamic2_pitch_float->font_size = 20;
     ui_g_dynamic2_pitch_float->number = 12345;
 
     ui_g_dynamic2_roll_float->figure_type = 5;
     ui_g_dynamic2_roll_float->operate_type = 1;
-    ui_g_dynamic2_roll_float->layer = 3;
+    ui_g_dynamic2_roll_float->layer = 0;
     ui_g_dynamic2_roll_float->color = 0;
     ui_g_dynamic2_roll_float->start_x = 154;
     ui_g_dynamic2_roll_float->start_y = 289;

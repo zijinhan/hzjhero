@@ -19,10 +19,9 @@ UiState_t UiState = {0};
 
 typedef enum
 {
-    NO_DETECTED = 0xB4,
-    DETECTED_NO_LOCKED = 0xA8,
-    DETECTED_AND_LOCKED = 0xB0
-} VisonResult_t;
+    ENABLE_TO_SHOOT = 0xA8,
+    DISABLE_TO_SHOOT = 0xB0
+} ShootingPremision_t;
 
 uint32_t PreviousWakeTime;
 
@@ -47,13 +46,12 @@ void UiStateUpdate(void)
     UiState.State.SpinMode = Controller.isSpinMode;
     UiState.State.AimingOn = Gimbal.AimingOn;
     UiState.State.ShootingState = ChassisShooting.State;
-    UiState.State.AimingLocked = Gimbal.VisonResult;
+    UiState.State.AimingLocked = Gimbal.ShootingPremision;
     ui_g_dynamic1_friction_state->color = UiState.State.FrictionOn ? UI_COLOR_GREEN : UI_COLOR_WHITE;
     ui_g_dynamic1_spin_state->color = UiState.State.SpinMode ? UI_COLOR_GREEN : UI_COLOR_WHITE;
     ui_g_dynamic1_aiming_state->color = UiState.State.AimingOn ? UI_COLOR_GREEN : UI_COLOR_WHITE;
     ui_g_dynamic1_shooting_state->color = UiState.State.ShootingState == FEEDER_STATE_FATAL_ERROR ? UI_COLOR_PURPLISH_RED : UI_COLOR_WHITE;
-    ui_g_dynamic1_lock_state->color = (UiState.State.AimingLocked == NO_DETECTED || UiState.State.AimingLocked == 0) ? UI_COLOR_WHITE : UiState.State.AimingLocked == DETECTED_NO_LOCKED ? UI_COLOR_ORANGE
-                                                                                                                                                                                         : UI_COLOR_GREEN;
+    ui_g_dynamic1_lock_state->color = (UiState.State.AimingLocked == ENABLE_TO_SHOOT) ? UI_COLOR_GREEN : UI_COLOR_WHITE;
     UiState.IsStateChanged = (UiState.State.FrictionOn != UiState.LastState.FrictionOn) ||
                              (UiState.State.SpinMode != UiState.LastState.SpinMode) ||
                              (UiState.State.AimingOn != UiState.LastState.AimingOn) ||
@@ -61,7 +59,7 @@ void UiStateUpdate(void)
                              (UiState.State.AimingLocked != UiState.LastState.AimingLocked);
     ui_g_dynamic2_yaw_float->number = (int)(Gimbal.Yaw * 1000);
     ui_g_dynamic2_pitch_float->number = (int)(Gimbal.Pitch * 1000);
-    // ui_g_dynamic2_roll_float->number = (int)(Gimbal.Roll * 1000);
+    // ui_g_dynamic2_roll_float->number = (int)(Gimbal.Roll * 1000
     ui_g_dynamic2_supercap_float->number = (int)(PowerControl.Cap->Rx.capEnergy * 1000);
     ui_g_dynamic2_scapline->end_x = ui_g_dynamic2_scapline->start_x + (int)(PowerControl.Cap->Rx.capEnergy * 1.5);
 }

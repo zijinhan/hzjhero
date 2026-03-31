@@ -175,10 +175,12 @@ void InertialTask(void const *argument)
     static float pitch_blend_start = 0.0f;
     static float pitch_blend_target = 0.0f;
 
+    uint32_t lastuisenttick;
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, INERTIAL_TASK_UPDATE_TICK);
-
+        
+        uint32_t NowTick = HAL_GetTick();
         BMI088_Read(Inertial.IMU);
 
         PID_Calc(&Inertial.ImuHeaterPID, Inertial.IMU->Temperature, Inertial.IMU->TempWhenCali);
@@ -331,6 +333,10 @@ void InertialTask(void const *argument)
         // }
 
         NUC_SendConfig(Inertial.Yaw, Inertial.Pitch, Inertial.Roll);
+        if(NowTick - lastuisenttick >= 10){
+            lastuisenttick = NowTick;
+            ChassisBoard_SendUIData();
+        }
     }
 }
 /**

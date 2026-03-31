@@ -299,7 +299,7 @@ void ChassisBoard_SendState(void)
     if (StateMail != NULL)
     {
         StateMail->ID = BOARD_COMM_GIMBAL_STATE_CANID;
-        StateMail->DLC = 3;
+        StateMail->DLC = 4;
         StateMail->Data[0] =
             ((Controller.FrictionOn ? 1 : 0) << 0) |
             ((Controller.ShootingOn ? 1 : 0) << 1) |
@@ -310,7 +310,7 @@ void ChassisBoard_SendState(void)
             ((Controller.isBossMode ? 1 : 0) << 6);
         StateMail->Data[1] = (int)Controller.VisionMode;
         StateMail->Data[2] = 10;
-        StateMail->Data[3] = NUC.VisonResult;
+        StateMail->Data[3] = NUC.ShootingPremision;
         osMailPut(BoardCommTxMailQueue, StateMail);
     }
 }
@@ -374,9 +374,10 @@ void ChassisBoard_SendUIData(void)
     {
         UIDataMail->ID = BOARF_COMM_GIMBAL_UIDATA_CANID;
         UIDataMail->DLC = 8;
-        memcpy(&UIDataMail->Data[0], &Gimbal.Pitch.Motor.Position.Real, 4);
+        memcpy(&UIDataMail->Data[0], &Inertial.Pitch, 4);
+        memcpy(&UIDataMail->Data[4], &Inertial.Yaw, 4);
         //memcpy(UIDataMail->Data[4], (const void *)Vision.NUC->VisonResult, sizeof(Vision.NUC->VisonResult));
-        UIDataMail->Data[4] = Vision.NUC->VisonResult;
+        // UIDataMail->Data[4] = Vision.NUC->VisonResult;
         osMailPut(BoardCommTxMailQueue, UIDataMail);
     }
 }
