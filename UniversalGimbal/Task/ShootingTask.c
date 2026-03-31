@@ -159,7 +159,7 @@ void ShootingTask(void const *argument)
         {
             if (!Controller.AimingOn)
             {
-                if (HAL_GetTick() - Shooting.LastFeedingTick > FEEDING_PERIOD_TICK && isFeederReady)
+                if (HAL_GetTick() - Shooting.LastFeedingTick > FEEDING_PERIOD_TICK && isFeederReady && Referee.PowerHeatData.Shooter42mmBarrelHeat < 105)
                 {
                     ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
                     if (Shooting.DeployModeOn)
@@ -173,7 +173,7 @@ void ShootingTask(void const *argument)
                     Shooting.LastFeedingTick = HAL_GetTick();
                 }
             }
-            else if (Controller.AimingOn && Vision.NUC->ShootingPremision == ENABLE_TO_SHOOT)
+            else if (Controller.AimingOn && Vision.NUC->ShootingPremision == ENABLE_TO_SHOOT && Referee.PowerHeatData.Shooter42mmBarrelHeat < 105)
             {
                 if (HAL_GetTick() - Shooting.LastFeedingTick > FEEDING_AIMINGON_PERIOD_TICK && isFeederReady)
                 {
