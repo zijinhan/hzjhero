@@ -47,7 +47,7 @@ void UiStateUpdate(void)
     UiState.State.AimingOn = Gimbal.AimingOn;
     UiState.State.ShootingState = ChassisShooting.State;
     UiState.State.AimingLocked = Gimbal.ShootingPremision;
-    ui_g_dynamic1_friction_state->color = UiState.State.FrictionOn ? UI_COLOR_GREEN : UI_COLOR_WHITE;
+    ui_g_dynamic1_friction_state->color = UiState.State.FrictionOn ? (ChassisShooting.isFritionRealOn ? UI_COLOR_GREEN :UI_COLOR_PURPLISH_RED) : UI_COLOR_WHITE;
     ui_g_dynamic1_spin_state->color = UiState.State.SpinMode ? UI_COLOR_GREEN : UI_COLOR_WHITE;
     ui_g_dynamic1_aiming_state->color = UiState.State.AimingOn ? UI_COLOR_GREEN : UI_COLOR_WHITE;
     ui_g_dynamic1_shooting_state->color = UiState.State.ShootingState == FEEDER_STATE_FATAL_ERROR ? UI_COLOR_PURPLISH_RED : UI_COLOR_WHITE;

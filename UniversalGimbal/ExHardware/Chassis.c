@@ -299,7 +299,7 @@ void ChassisBoard_SendState(void)
     if (StateMail != NULL)
     {
         StateMail->ID = BOARD_COMM_GIMBAL_STATE_CANID;
-        StateMail->DLC = 4;
+        StateMail->DLC = 5;
         StateMail->Data[0] =
             ((Controller.FrictionOn ? 1 : 0) << 0) |
             ((Controller.ShootingOn ? 1 : 0) << 1) |
@@ -311,6 +311,7 @@ void ChassisBoard_SendState(void)
         StateMail->Data[1] = (int)Controller.VisionMode;
         StateMail->Data[2] = 10;
         StateMail->Data[3] = NUC.ShootingPremision;
+        StateMail->Data[4] = Shooting.isFritionRealOn;
         osMailPut(BoardCommTxMailQueue, StateMail);
     }
 }
