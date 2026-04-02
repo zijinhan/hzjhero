@@ -19,7 +19,7 @@ void VisionTask(void const *argument)
     Vision.NUC = &NUC;
 
     Vision.VisionMode = VISION_MODE_ARMOR;
-    Vision.DecisionMode = DECISION_MODE_AOTU;
+    Vision.DecisionMode = DECISION_MODE_SCREEN;
 
     while (1)
     {

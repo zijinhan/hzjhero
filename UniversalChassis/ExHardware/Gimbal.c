@@ -152,6 +152,7 @@ void GimbalBoard_ReceiveState(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
         Gimbal.VisionMode = (VisionMode_t)data[1];
         Gimbal.VisionTargetID = data[2] - 10;
         Gimbal.ShootingPremision = data[3];
+        ChassisShooting.isFritionRealOn = data[4];
         break;
     default:
         break;

@@ -23,9 +23,10 @@ int isFeederReady;
 int isFatalError = 1;
 int isNewShoot; // 1为常规模式 2为部署模式
 
+
 // 摩擦轮速度设定 根据规则设定大概转速 同环境下先打几发校准射速防止超射速
 int FRICTIONDEPLOYSETSPEED = 6500;
-int FRICTIONSETSPEED = 4300;
+int FRICTIONSETSPEED = 4400;
 
 // static int PrevEnableState = RESET;
 
@@ -92,6 +93,8 @@ void ShootingTask(void const *argument)
     HXJservo_Init(&HXJservoPitch, NULL, 1, HXJSERVO_PITCH_ANGLE_INIT);
 
     int PrevEnableState = SET;
+    Shooting.isFritionRealOn = RESET;
+
     uint32_t lastshootcmdtick = 0;
 
     ChassisBoard_SendShooting(GIMBAL_CMD_ENABLE);
@@ -216,11 +219,23 @@ void ShootingTask(void const *argument)
             SelfAdaptInitSpeed();
         }
 
+        
         Shooting_FrictionSpeedPID_Calc(SHOOTING_FRI_L);
         Shooting_FrictionSpeedPID_Calc(SHOOTING_FRI_R);
         Shooting_FrictionSynchronizedPID_Calc();
-
+        
         Shooting_MotorOutput();
+
+        if (Shooting.Friction[0].Motor.Speed.Real > 1000 && Shooting.Friction[1].Motor.Speed.Real < -1000)
+        {
+            Shooting.isFritionRealOn = SET;
+        }
+        else
+        {
+            Shooting.isFritionRealOn = RESET;
+        }
+
+        
     }
 }
 
@@ -238,7 +253,7 @@ void SelfAdaptInitSpeed(void)
             }
             else if (Controller.FrictionOn && Referee.ShootData.InitialSpeed < MYSETINITLOWESTSPEED)
             {
-                FRICTIONSETSPEED += 50;
+                FRICTIONSETSPEED += 35;
             }
         }
 
@@ -250,7 +265,7 @@ void SelfAdaptInitSpeed(void)
             }
             else if (Controller.FrictionOn && Shooting.DeployModeOn && Referee.ShootData.InitialSpeed < MYSETINITLOWESTSPEED)
             {
-                FRICTIONDEPLOYSETSPEED += 50;
+                FRICTIONDEPLOYSETSPEED += 35;
             }
         }
 

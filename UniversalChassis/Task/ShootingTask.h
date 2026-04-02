@@ -84,6 +84,8 @@ typedef struct
     // 错误标志
     uint8_t Errflag;
 
+    int isFritionRealOn;
+
 } ChassisShooting_t;
 
 void Feeding_Once(void);

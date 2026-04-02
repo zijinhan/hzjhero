@@ -315,6 +315,11 @@
           <WinNumber>1</WinNumber>
           <ItemText>line2_x,0x0A</ItemText>
         </Ww>
+        <Ww>
+          <count>32</count>
+          <WinNumber>1</WinNumber>
+          <ItemText>\\UniversalChassis\../Task/InertialTask.c\Inertial.IMU-&gt;Gyro</ItemText>
+        </Ww>
       </WatchWindow1>
       <Tracepoint>
         <THDelay>0</THDelay>

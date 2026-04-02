@@ -137,7 +137,7 @@ void InertialTask(void const *argument)
 {
     uint32_t PreviousWakeTime = osKernelSysTick();
 
-    const float Gravity[3] = {0, 0, 9.81f};
+    const float Gravity[3] = {0, 0, 9.7986f};
     const float xb[3] = {1, 0, 0};
     const float yb[3] = {0, 1, 0};
     const float zb[3] = {0, 0, 1};
@@ -175,7 +175,7 @@ void InertialTask(void const *argument)
     static float pitch_blend_start = 0.0f;
     static float pitch_blend_target = 0.0f;
 
-    uint32_t lastuisenttick;
+    uint32_t lastuisenttick = 0;
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, INERTIAL_TASK_UPDATE_TICK);
