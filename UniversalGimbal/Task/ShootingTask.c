@@ -253,7 +253,7 @@ void SelfAdaptInitSpeed(void)
             }
             else if (Controller.FrictionOn && Referee.ShootData.InitialSpeed < MYSETINITLOWESTSPEED)
             {
-                FRICTIONSETSPEED += 35;
+                FRICTIONSETSPEED += 20;
             }
         }
 
