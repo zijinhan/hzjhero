@@ -42,7 +42,7 @@ void UiStateUpdate(void)
     UiState.LastState.ShootingState = UiState.State.ShootingState;
     UiState.LastState.AimingLocked = UiState.State.AimingLocked;
 
-    UiState.State.FrictionOn = Gimbal.FrictionOn;
+    UiState.State.FrictionOn = Gimbal.FrictionOn + ChassisShooting.isFritionRealOn;
     UiState.State.SpinMode = Controller.isSpinMode;
     UiState.State.AimingOn = Gimbal.AimingOn;
     UiState.State.ShootingState = ChassisShooting.State;

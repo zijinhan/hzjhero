@@ -228,10 +228,14 @@ void InertialTask(void const *argument)
 
         for (int i = 0; i < 3; i++)
         {
-            float GypoLpfPrev = Inertial.GyroLPF[i].Output;
             LPF_1stOrderIIR_Update(&Inertial.GyroLPF[i], Inertial.Gyro[i]);
-            Inertial.dGyro[i] = (Inertial.GyroLPF[i].Output - GypoLpfPrev) / DeltaTime;
-            LPF_1stOrderIIR_Update(&Inertial.dGyroLPF[i], Inertial.dGyro[i]);
+
+            static float GypoRawPrev[3] = { 0 };
+            //LPF_1stOrderIIR_Update(&Inertial.GyroLPF[i], Inertial.Gyro[i]);
+            float raw_accel = (Inertial.Gyro[i] - GypoRawPrev[i]) / DeltaTime;
+            GypoRawPrev[i] = Inertial.Gyro[i];
+
+            LPF_1stOrderIIR_Update(&Inertial.dGyroLPF[i], raw_accel);
         }
 
         // 获取最终数据

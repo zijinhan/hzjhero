@@ -35,7 +35,7 @@ void GimbalTask(void const *argument)
 
     GM6020_Init(&Gimbal.Pitch.Motor, 2);
 
-    PID_InitParam.kP = 0.21f;
+    PID_InitParam.kP = 0.21f;//0.6
     PID_InitParam.kI = 0;
     PID_InitParam.kD = 0;
     PID_InitParam.CircleResolution = 360;
@@ -46,8 +46,8 @@ void GimbalTask(void const *argument)
     PID_InitParam.IntegralBand = FLOAT_MAX_VAL;
     PID_Init(&Gimbal.Yaw.PositionPID, &PID_InitParam);
 
-    PID_InitParam.kP = 10000;
-    PID_InitParam.kI = 4000;
+    PID_InitParam.kP = 10000;//10000
+    PID_InitParam.kI = 4000;// 4000
     PID_InitParam.kD = 10;
     PID_InitParam.MaxError = 36;
     PID_InitParam.MaxOutput = 20000;
@@ -94,7 +94,7 @@ void GimbalTask(void const *argument)
         Gimbal_YawPID_Calc();
         Gimbal_PitchPID_CalcWithConstrain();
 
-        ChassisBoard_SendYawOutput(Gimbal.Yaw.SpeedPID.Output);
+        ChassisBoard_SendYawOutput(Gimbal.Yaw.Motor.Current.Set);
         //DjiMotor_CanID_0x1FF_Output();
         DjiMotor_CanID_0x1FE_Output();
     }
@@ -104,24 +104,43 @@ void GimbalTask(void const *argument)
 /// @param
 void Gimbal_YawPID_Calc(void)
 {
-    // float yawdegree = Motor_GetPositionDegree(&Gimbal.Yaw);
-    // PID_AngleCalc(&Gimbal.Yaw.PositionPID, yawdegree, Controller.View.Yaw);
+    static float LastViewYaw = 0;
+    float DeltaYaw = AngleDiffF(Controller.View.Yaw, Gimbal.Yaw.LastviewYaw, Gimbal.Yaw.PositionPID.CircleResolution);
+    float TargetSpeed = DeltaYaw / (GIMBAL_TASK_UPDATE_TICK / 1000.f);
+    Gimbal.Yaw.LastViewYaw = Controller.View.Yaw;
 
-    float raw_speed;
-    if (Gimbal.Yaw.UseEncoderFeedback)
-    {
-        raw_speed = Gimbal.Yaw.Motor.Speed.Real;
-    }
-    else
-    {
-        raw_speed = Inertial.Gyro[AZ];
-    }
-    LPF_1stOrderIIR_Update(&YawSpeedFilter, raw_speed);
-    float smooth_speed = YawSpeedFilter.Output;
+    float kFF_Speed = 0.f;
+
+    // float raw_speed;
+    // raw_speed = Inertial.Gyro[AZ];
+    // LPF_1stOrderIIR_Update(&YawSpeedFilter, raw_speed);
+    // float smooth_speed = YawSpeedFilter.Output;
 
     PID_AngleCalc(&Gimbal.Yaw.PositionPID, Inertial.Yaw, Controller.View.Yaw);
-    // float SpeedSet = Gimbal.Yaw.PositionPID.Output;
-    PID_Calc(&Gimbal.Yaw.SpeedPID, smooth_speed, Gimbal.Yaw.PositionPID.Output);
+    
+    // PID_Calc(&Gimbal.Yaw.SpeedPID, smooth_speed, Gimbal.Yaw.PositionPID.Output);
+
+    // Gimbal.Yaw.Motor.Current.Set = Gimbal.Yaw.PositionPID.Output;
+
+    float SpeedSet = Gimbal.Yaw.PositionPID.Output + TargetSpeed * kFF_Speed;
+    //float SpeedSet = Gimbal.Yaw.PositionPID.Output;
+    PID_Calc(&Gimbal.Yaw.SpeedPID, Inertial.Gyro[AZ], SpeedSet);
+
+    //float kDamp_Accel = 0.05f;
+    float kDamp_Accel = 0.f;
+    //float AccelFeedback = Inertial.dGyroLPF[AZ].Output;
+    Gimbal.Yaw.FinalOutput = Gimbal.Yaw.SpeedPID.Output - kDamp_Accel * Inertial.dGyroLPF[AZ].Output;
+
+    if (Gimbal.Yaw.FinalOutput > Gimbal.Yaw.SpeedPID.MaxOut)
+    {
+        Gimbal.Yaw.FinalOutput = Gimbal.Yaw.SpeedPID.MaxOut;
+    }
+    else if (Gimbal.Yaw.FinalOutput < -Gimbal.Yaw.SpeedPID.MaxOut)
+    {
+        Gimbal.Yaw.FinalOutput = -Gimbal.Yaw.SpeedPID.MaxOut;
+    }
+
+    Gimbal.Yaw.Motor.Current.Set = Gimbal.Yaw.FinalOutput;
 }
 
 /// @brief 计算Pitch轴PID 根据Pitch轴电机编码器 计算超出限幅的角度大小 并检测云台目标角度是否会超出限幅

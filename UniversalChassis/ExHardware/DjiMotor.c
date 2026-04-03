@@ -15,6 +15,8 @@
 DjiMotor_t *DjiMotor_CanID_0x1FF_List[4] = {NULL};
 DjiMotor_t *DjiMotor_CanID_0x200_List[4] = {NULL};
 DjiMotor_t *DjiMotor_CanID_0x2FF_List[3] = {NULL};
+DjiMotor_t* DjiMotor_CanID_0x1FE_List[4] = { NULL };
+DjiMotor_t* DjiMotor_CanID_0x2FE_List[3] = { NULL };
 
 void M3508_Init(M3508_t *motor, int ID)
 {
