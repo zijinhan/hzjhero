@@ -269,7 +269,7 @@ void Controller_MouseKeyboard(void)
     Controller.Move.FB.Set = MoveFB;
     Controller.Move.LR.Set = MoveLR;
 
-    if (Key_Update(&Keyboard.Q) == KEY_PRESSED)
+    if (Key_Update(&Keyboard.Q) == KEY_LONG_PRESS)
     {
         if (!Controller.AimingOn)
         {

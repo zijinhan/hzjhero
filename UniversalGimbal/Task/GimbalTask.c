@@ -105,7 +105,7 @@ void GimbalTask(void const *argument)
 void Gimbal_YawPID_Calc(void)
 {
     static float LastViewYaw = 0;
-    float DeltaYaw = AngleDiffF(Controller.View.Yaw, Gimbal.Yaw.LastviewYaw, Gimbal.Yaw.PositionPID.CircleResolution);
+    float DeltaYaw = AngleDiffF(Controller.View.Yaw, Gimbal.Yaw.LastViewYaw, Gimbal.Yaw.PositionPID.CircleResolution);
     float TargetSpeed = DeltaYaw / (GIMBAL_TASK_UPDATE_TICK / 1000.f);
     Gimbal.Yaw.LastViewYaw = Controller.View.Yaw;
 
