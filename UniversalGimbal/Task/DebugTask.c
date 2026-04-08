@@ -11,7 +11,7 @@
 
 #include "header.h"
 
-#define DEBUG_TASK_UPDATE_TICK 1
+#define DEBUG_TASK_UPDATE_TICK 2
 
 volatile DebugData_t DebugData;
 
@@ -64,13 +64,13 @@ void DebugTask(void const *argument)
         uint32_t NowTick = HAL_GetTick();
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
 
-        //DebugData.Value[0] = Gimbal.Pitch.SpeedPID.P;     //Shooting.Friction_Synchronize.SpeedPID.P //Shooting.Friction[0].Motor.Speed.Real
-        DebugData.Value[0] = Gimbal.Yaw.SpeedPID.P;     //Shooting.Friction_Synchronize.SpeedPID.P //Shooting.Friction[0].Motor.Speed.Real
-        DebugData.Value[1] = Gimbal.Yaw.SpeedPID.I;    //Shooting.Friction_Synchronize.SpeedPID.D
-        DebugData.Value[2] = Gimbal.Yaw.SpeedPID.D;
-        DebugData.Value[3] = Gimbal.Yaw.SpeedPID.Output;
-        DebugData.Value[4] = Gimbal.Yaw.FinalOutput;
-        DebugData.Value[5] = Inertial.Yaw;
+        //DebugData.Value[0] = Gimbal.Pitch.SpeedPID.P;             //Shooting.Friction_Synchronize.SpeedPID.P //Shooting.Friction[0].Motor.Speed.Real
+        DebugData.Value[0] = Gimbal.Pitch.SpeedPID.P;       //Shooting.Friction_Synchronize.SpeedPID.P //Shooting.Friction[0].Motor.Speed.Real
+        DebugData.Value[1] = Gimbal.Pitch.SpeedPID.I;               //Shooting.Friction_Synchronize.SpeedPID.D
+        DebugData.Value[2] = Gimbal.Pitch.SpeedPID.Output;  
+        DebugData.Value[3] = Gimbal.Pitch.FinalOutput;
+        DebugData.Value[4] = Gimbal.Pitch.Motor.Current.Set;
+        DebugData.Value[5] = Gimbal.Pitch.Motor.Current.Real;
     
         //DebugData.Value[6] = Shooting.Friction[0].Motor.Speed.Real;
         // DebugData.Value[0] = Referee.ShootData.InitialSpeed; //-Shooting.Friction[1].Motor.Speed.Real

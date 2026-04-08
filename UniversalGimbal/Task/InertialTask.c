@@ -164,7 +164,7 @@ void InertialTask(void const *argument)
         LPF_1stOrderIIR_Init(&Inertial.dGyroLPF[i], INERTIAL_TASK_UPDATE_TICK / 1000.f, 50);
     }
 
-    IMU_QuaternionEKF_Init(10, 0.3f, 3000000, 0.9996, 0);
+    IMU_QuaternionEKF_Init(10, 0.001, 3000000, 0.9996, 0);
 
     static uint8_t pitch_switch_pending = 0;
     static uint16_t pitch_pending_ms = 0;
@@ -224,6 +224,7 @@ void InertialTask(void const *argument)
             LPF_1stOrderIIR_Update(&Inertial.AccelLPF[i], Inertial.Accel[i] - gravity_b[i]);
             Inertial.MotionAccel_b[i] = Inertial.AccelLPF[i].Output;
         }
+
         BodyFrameToEarthFrame(Inertial.MotionAccel_b, Inertial.MotionAccel_n, Inertial.Q); // 转换回导航系n
 
         for (int i = 0; i < 3; i++)

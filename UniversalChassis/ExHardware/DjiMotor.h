@@ -21,6 +21,8 @@ void DjiMotor_Update(DjiMotor_t *motor, uint8_t data[8]);
 void DjiMotor_CanID_0x1FF_Output(void);
 void DjiMotor_CanID_0x200_Output(void);
 void DjiMotor_CanID_0x2FF_Output(void);
+void DjiMotor_CanID_0x1FE_Output(void);
+void DjiMotor_CanID_0x2FE_Output(void);
 void DjiMotor_OfflineDetect(DjiMotor_t *motor);
 float DjiMotor_Current_Command2Real(DjiMotor_t *motor, int32_t raw);
 float DjiMotor_PowerEstimate(Motor_t *motor, float param0, float param1, float param2);
@@ -29,5 +31,7 @@ void DjiMotor_PowerControl_Calc(Motor_t *motor, float PowerTarget, float param0,
 extern Motor_t *DjiMotor_CanID_0x1FF_List[4];
 extern Motor_t *DjiMotor_CanID_0x200_List[4];
 extern Motor_t *DjiMotor_CanID_0x2FF_List[3];
+extern Motor_t *DjiMotor_CanID_0x1FE_List[4];
+extern Motor_t *DjiMotor_CanID_0x2FE_List[3];
 
 #endif

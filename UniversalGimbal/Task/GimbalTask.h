@@ -30,6 +30,8 @@ typedef struct
 
         float EncoderOffset;
         int UseEncoderFeedback;
+
+        float FinalOutput;
     } Pitch;
 
     struct

@@ -323,5 +323,6 @@ void GimbalBoard_SendReferee(const uint8_t *RefereeRxBuf)
 
 void Gimbal_Output(void)
 {
-    DjiMotor_CanID_0x1FF_Output();
+    //DjiMotor_CanID_0x1FF_Output();
+    DjiMotor_CanID_0x1FE_Output();
 }

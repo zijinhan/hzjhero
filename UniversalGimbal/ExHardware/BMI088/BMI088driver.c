@@ -167,7 +167,7 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
             break;
         }
 
-        HAL_Delay(5);
+        osDelay(5);
         bmi088->gNorm = 0;
         bmi088->GyroOffset[0] = 0;
         bmi088->GyroOffset[1] = 0;
@@ -236,7 +236,7 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
                 gyroDiff[1] > 0.15f ||
                 gyroDiff[2] > 0.15f)
                 break;
-            HAL_Delay(1);
+            osDelay(1);
         }
 
         // 取平均值得到标定结果

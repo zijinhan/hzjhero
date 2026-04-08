@@ -288,14 +288,16 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
     case 0x206:
     case 0x207:
     case 0x208:
-      if (DjiMotor_CanID_0x1FF_List[RxMessage.StdId - 0x205] != NULL) // ID5-8的M3508/M2006 ID1-4的GM6020
+      if (DjiMotor_CanID_0x1FF_List[RxMessage.StdId - 0x205] != NULL) //ID5-8的M3508/M2006
         DjiMotor_Update(DjiMotor_CanID_0x1FF_List[RxMessage.StdId - 0x205], Data);
+      if (DjiMotor_CanID_0x1FE_List[RxMessage.StdId - 0x205] != NULL) //ID1-4的GM6020
+        DjiMotor_Update(DjiMotor_CanID_0x1FE_List[RxMessage.StdId - 0x205], Data);
       break;
     case 0x209:
     case 0x20A:
     case 0x20B:
-      if (DjiMotor_CanID_0x2FF_List[RxMessage.StdId - 0x209] != NULL) // ID5-7的GM6020
-        DjiMotor_Update(DjiMotor_CanID_0x2FF_List[RxMessage.StdId - 0x209], Data);
+      if (DjiMotor_CanID_0x2FE_List[RxMessage.StdId - 0x209] != NULL) //ID5-7的GM6020
+        DjiMotor_Update(DjiMotor_CanID_0x2FE_List[RxMessage.StdId - 0x209], Data);
       break;
     case 0x051:
       SuperCap_RxCallback(Data);
