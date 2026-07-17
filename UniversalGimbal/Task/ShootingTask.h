@@ -68,8 +68,6 @@ typedef struct
 
     int DeployModeOn;
 
-    int isFritionRealOn;
-
     uint8_t Errflag;
 
     uint32_t LastFeedingTick;

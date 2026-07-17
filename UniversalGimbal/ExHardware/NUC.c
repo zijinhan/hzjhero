@@ -86,7 +86,7 @@ void NUC_SendConfig(float Yaw, float Pitch, float Roll)
     NucTxBuf[39] = 0x55;
 
     NucTxBuf[4] = Vision.VisionMode;
-    NucTxBuf[5] = Controller.AimingOn? Vision.DecisionMode:0xff;
+    NucTxBuf[5] = Vision.DecisionMode;
     NucTxBuf[6] = Referee.RobotStatus.RobotId < 100 ? 0xA8 : 0xB0;
 
     AddData2NucTx(&NucTxBuf[8], Yaw);

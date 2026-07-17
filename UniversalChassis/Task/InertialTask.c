@@ -144,7 +144,7 @@ void InertialTask(void const *argument)
 {
     uint32_t PreviousWakeTime = osKernelSysTick();
 
-    const float Gravity[3] = {0, 0, 9.7986f};
+    const float Gravity[3] = {0, 0, 9.81f};
     const float xb[3] = {1, 0, 0};
     const float yb[3] = {0, 1, 0};
     const float zb[3] = {0, 0, 1};

@@ -56,7 +56,7 @@ void Keyboard_Init(void)
     Key_Init(&Keyboard.D, 0);   //右移
     Key_Init(&Keyboard.Shift, 0);   //加速
     Key_Init(&Keyboard.Ctrl, 0);    //小陀螺
-    Key_Init(&Keyboard.Q, 200);   //自瞄
+    Key_Init(&Keyboard.Q, 0);   //自瞄
     Key_Init(&Keyboard.E, 1500);    //UI
     Key_Init(&Keyboard.R, 500); //摩擦轮开关
     Key_Init(&Keyboard.F, 500); //自定义部署模式

@@ -22,7 +22,6 @@ void DjiMotor_CanID_0x200_Output(void);
 void DjiMotor_CanID_0x2FF_Output(void);
 void DjiMotor_CanID_0x1FE_Output(void);
 void DjiMotor_CanID_0x2FE_Output(void);
-void DjiMotor_OfflineDetect(DjiMotor_t *motor);
 
 extern Motor_t* DjiMotor_CanID_0x1FF_List[4];
 extern Motor_t* DjiMotor_CanID_0x200_List[4];

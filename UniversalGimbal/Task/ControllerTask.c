@@ -141,10 +141,10 @@ void Controller_Pad_DBUS(void)
         {
             Controller.View.Yaw += -(RC_DBUS.Pad.CH2 - 1024) / 660.f * YAW_SENSITY_PAD * (CONTROLLER_TASK_UPDATE_TICK / 1000.f);
         }
-        // // Controller.View.Pitch =
-        // //     PITCH_INIT_DEGREE +
-        // //     (((RC_DBUS.Pad.CH3 - 1024) > 0) ? ((RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MAX_DEGREE) : (-(RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MIN_DEGREE));
-        Controller.View.Pitch = 20.f;
+        Controller.View.Pitch =
+            PITCH_INIT_DEGREE +
+            (((RC_DBUS.Pad.CH3 - 1024) > 0) ? ((RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MAX_DEGREE) : (-(RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MIN_DEGREE));
+        // Controller.View.Pitch = 12.f;
     }
 
     Controller.AimingOn = ((int)RC_DBUS.Pad.CH4 - 1024) < -500;
@@ -173,7 +173,7 @@ void Controller_Pad_VTM(void)
         Controller.View.Pitch =
             PITCH_INIT_DEGREE + 
             (((RC_VTM.Pad.CH2 - 1024) > 0) ? ((RC_VTM.Pad.CH2 - 1024) / 660.f * PITCH_MAX_DEGREE) : (-(RC_VTM.Pad.CH2 - 1024) / 660.f * PITCH_MIN_DEGREE));
-        // Controller.View.Pitch = 20.f;
+        //Controller.View.Pitch = 5.f;
     }
 
     tempAimon.Value = RC_VTM.Pad.S2 == 1;
@@ -200,19 +200,24 @@ void Controller_MouseKeyboard(void)
     {
         if (!Controller.isGimbalLockOn)
         {
-            if (!Controller.AimingOn)
+            if (!Controller.AimingOn )
             {
                 Controller.View.Yaw += -Mouse.X * YAW_SENSITY_MOUSE;
                 Controller.View.Pitch += -Mouse.Y * PITCH_SENSITY_MOUSE;
-                Controller.View.YawVisionOffset = 0;
+                  Controller.View.YawVisionOffset = 0;
                 Controller.View.PitchVisionOffset = 0;
             }
-        
+            else
+            // else if (Key_Update(&Keyboard.Q) == KEY_PRESSED && Vision.isDetected)
+            {
+                Controller.View.YawVisionOffset += -Mouse.X * YAW_SENSITY_MOUSE * 0.1f;
+                Controller.View.PitchVisionOffset += -Mouse.Y * PITCH_SENSITY_MOUSE * 0.1f;
+            }
         }
     }
     else if (Controller.ComputerDataSource == RC_COMPUTERDATA_FROM_PC)
     {
-        if (!Controller.AimingOn)
+        if (!Controller.AimingOn )
         {
             if (NUC.Pitch_ControlMode == ANGLE_CONTROL)
             {
@@ -264,34 +269,32 @@ void Controller_MouseKeyboard(void)
     Controller.Move.FB.Set = MoveFB;
     Controller.Move.LR.Set = MoveLR;
 
-    // if (Key_Update(&Keyboard.Q) == keylo)
-    // {
-        
-    // }
-    
-    if (Key_Update(&Mouse.R) == KEY_PRESSED)
+    if (Key_Update(&Keyboard.Q) == KEY_PRESSED)
     {
-        // Shooting.Sight.PreSightYaw = Shooting.Sight.SightYawOn;
-        // Shooting.Sight.SightYawOn = !Shooting.Sight.SightYawOn;
         if (!Controller.AimingOn)
         {
             Controller.View.YawVisionOffset = 0;
             Controller.View.PitchVisionOffset = 0;
-            
         }
-        Controller.AimingOn = SET;
-        //Controller.AimingOn = !Controller.AimingOn;
+        //Controller.AimingOn = SET;
+        Controller.AimingOn = !Controller.AimingOn;
     }
-    else
+    // else
+    // {
+    //     Controller.AimingOn = RESET;
+    // }
+
+    if (Key_Update(&Mouse.R) == KEY_PRESSED)
     {
-        Controller.AimingOn = RESET;
+        // Shooting.Sight.PreSightYaw = Shooting.Sight.SightYawOn;
+        Shooting.Sight.SightYawOn = !Shooting.Sight.SightYawOn;
     }
 
     if (Key_Update(&Keyboard.F) == KEY_LONG_PRESS)
     {
-        // Shooting.DeployModeOn = !Shooting.DeployModeOn;
-        // // Shooting.Sight.PreSightPitch = Shooting.Sight.SightPitchOn;
-        // Shooting.Sight.SightPitchOn = !Shooting.Sight.SightPitchOn;
+        Shooting.DeployModeOn = !Shooting.DeployModeOn;
+        // Shooting.Sight.PreSightPitch = Shooting.Sight.SightPitchOn;
+        Shooting.Sight.SightPitchOn = !Shooting.Sight.SightPitchOn;
     }
 
     if (Key_Update(&Keyboard.R) == KEY_LONG_PRESS)

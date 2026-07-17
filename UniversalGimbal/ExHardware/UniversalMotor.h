@@ -69,8 +69,6 @@ typedef struct
     } MIT_Data;
 
     uint32_t LastOnlineTick;
-
-    int isOffline;
 } Motor_t;
 
 void Motor_UpdateUnwrap(Motor_t *motor);

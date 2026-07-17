@@ -111,6 +111,16 @@ void ShootingTask(void const *argument)
         {
             Motor_UnwrapedAfterGearPositionPID_Calc(&ChassisShooting.Motor, &ChassisShooting.PositionPID, &ChassisShooting.SpeedPID);
         }
+
+        // if (Controller.isGimbalLockOn)
+        // {
+        //     uint8_t Timeout = (Nowtick - LastYawSendTick >= 50);
+        //     if (Timeout)
+        //     {
+        //         GimbalBoard_SendYawPosition();
+        //         LastYawSendTick = Nowtick;
+        //     }
+        // }
         
         Shooting_MotorOutput();
     }
@@ -164,7 +174,7 @@ static void Shooting_StateActions(void)
             // 保证反转
             if (target_degree >= ChassisShooting.StuckPosition)
             {
-                target_degree += per_degree;
+                target_degree -= per_degree;
             }
             ChassisShooting.Motor.Position.UnwrapedAfterGear.Set = target_degree;
         }

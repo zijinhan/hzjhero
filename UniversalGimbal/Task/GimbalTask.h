@@ -30,8 +30,6 @@ typedef struct
 
         float EncoderOffset;
         int UseEncoderFeedback;
-
-        float FinalOutput;
     } Pitch;
 
     struct
@@ -42,10 +40,6 @@ typedef struct
 
         float EncoderOffset;
         int UseEncoderFeedback;
-    
-        float LastViewYaw;
-
-        float FinalOutput;
     } Yaw;
 } Gimbal_t;
 

@@ -19,7 +19,7 @@ void VisionTask(void const *argument)
     Vision.NUC = &NUC;
 
     Vision.VisionMode = VISION_MODE_ARMOR;
-    Vision.DecisionMode = DECISION_MODE_SCREEN;
+    Vision.DecisionMode = DECISION_MODE_AOTU;
 
     while (1)
     {
@@ -30,12 +30,12 @@ void VisionTask(void const *argument)
 
         if (NUC.Pitch_ControlMode == ANGLE_CONTROL)
         {
-            Controller.View.Pitch = Vision.NUC->PitchDataRecieve;
+            Controller.View.Pitch = Vision.NUC->PitchDataRecieve + Controller.View.PitchVisionOffset;
         }
 
         if (NUC.Yaw_ControlMode == ANGLE_CONTROL)
         {
-            Controller.View.Yaw = Vision.NUC->YawDataRecieve;
+            Controller.View.Yaw = Vision.NUC->YawDataRecieve + Controller.View.YawVisionOffset;
         }
 
         if (NUC.Pitch_ControlMode == ANGLE_INCRESEMENT_CONTROL)
@@ -47,5 +47,8 @@ void VisionTask(void const *argument)
         {
             Controller.View.Yaw = Vision.NUC->YawDataRecieve + Inertial.Yaw;
         }
-  }
+
+        // Controller.View.Yaw += Controller.View.YawVisionOffset;
+        // Controller.View.Pitch += Controller.View.PitchVisionOffset;
+    }
 }

@@ -6,18 +6,15 @@
  * @date        2024-10-14
  * @details     M3508 M2006 GM6020等电机的通用维护函数
  *              采用注册机制维护了一个索引表 进而统一了不同电机
- *              注意GM6020现采用电流环控制 如未刷固件需刷新固件并在上位机中手动打开电流环控制开关
  */
 
 #include "header.h"
 
 // 大疆电机的列表 对应三个CANID 用于统一发送 在各电机子类的初始化函数中被注册进入列表
 // 修改电调ID后只需修改电机初始化时的ID 理论上无需维护本文件
-DjiMotor_t *DjiMotor_CanID_0x1FF_List[4] = { NULL };
-DjiMotor_t *DjiMotor_CanID_0x200_List[4] = { NULL };
-DjiMotor_t *DjiMotor_CanID_0x2FF_List[3] = { NULL };
-DjiMotor_t* DjiMotor_CanID_0x1FE_List[4] = { NULL };
-DjiMotor_t* DjiMotor_CanID_0x2FE_List[3] = { NULL };
+DjiMotor_t *DjiMotor_CanID_0x1FF_List[4] = {NULL};
+DjiMotor_t *DjiMotor_CanID_0x200_List[4] = {NULL};
+DjiMotor_t *DjiMotor_CanID_0x2FF_List[3] = {NULL};
 
 void M3508_Init(M3508_t *motor, int ID)
 {
@@ -160,9 +157,9 @@ void GM6020_Init(GM6020_t *motor, int ID)
     motor->LastOnlineTick = 0;
 
     if (ID >= 1 && ID <= 4)
-        DjiMotor_CanID_0x1FE_List[ID - 1] = motor;
+        DjiMotor_CanID_0x1FF_List[ID - 1] = motor;
     else if (ID >= 5 && ID <= 7)
-        DjiMotor_CanID_0x2FE_List[ID - 5] = motor;
+        DjiMotor_CanID_0x2FF_List[ID - 5] = motor;
 }
 
 /// @brief 将DJI电机的电调电流值转换为实际电流值
@@ -319,45 +316,3 @@ void DjiMotor_CanID_0x2FF_Output(void)
     uint32_t TxFifoUsed;
     HAL_CAN_AddTxMessage(&hcan1, &TxMessage, Data, &TxFifoUsed);
 }
-
-void DjiMotor_CanID_0x1FE_Output(void)
-{
-    CAN_TxHeaderTypeDef TxMessage = { 0 };
-    uint8_t Data[8] = { 0 };
-
-    TxMessage.StdId = 0x1FE;
-    TxMessage.DLC = 8;
-
-    for (int i = 0; i < 4; i++)
-    {
-        if (DjiMotor_CanID_0x1FE_List[i] != NULL)
-        {
-            Data[i * 2] = (uint8_t)(DjiMotor_CanID_0x1FE_List[i]->Current.Set >> 8);
-            Data[i * 2 + 1] = (uint8_t)(DjiMotor_CanID_0x1FE_List[i]->Current.Set);
-        }
-    }
-    uint32_t TxFifoUsed;
-    HAL_CAN_AddTxMessage(&hcan1, &TxMessage, Data, &TxFifoUsed);
-}
-
-void DjiMotor_CanID_0x2FE_Output(void)
-{
-    CAN_TxHeaderTypeDef TxMessage = { 0 };
-    uint8_t Data[8] = { 0 };
-
-    TxMessage.StdId = 0x2FE;
-    TxMessage.DLC = 8;
-
-    for (int i = 0; i < 3; i++)
-    {
-        if (DjiMotor_CanID_0x2FE_List[i] != NULL)
-        {
-            Data[i * 2] = (uint8_t)(DjiMotor_CanID_0x2FE_List[i]->Current.Set >> 8);
-            Data[i * 2 + 1] = (uint8_t)(DjiMotor_CanID_0x2FE_List[i]->Current.Set);
-        }
-    }
-
-    uint32_t TxFifoUsed;
-    HAL_CAN_AddTxMessage(&hcan1, &TxMessage, Data, &TxFifoUsed);
-}
-
