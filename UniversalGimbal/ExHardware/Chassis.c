@@ -215,6 +215,53 @@ void ChassisBoard_SendDBUS(void)
     }
 }
 
+/// @brief 每当云台接收到SBUS数据的时候 将其转发至底盘
+void ChassisBoard_SendSBUS(void)
+{
+    extern uint8_t SbusBuf[SBUS_FRAME_LENGTH];
+    extern uint8_t SbusForwardBuf[SBUS_FRAME_LENGTH - 2];
+
+    static const uint16_t CanId[3] =
+    {
+        BOARD_COMM_SBUS_RAW1_CANID,
+        BOARD_COMM_SBUS_RAW2_CANID,
+        BOARD_COMM_SBUS_RAW3_CANID,
+    };
+
+    static const uint8_t Offset[3] = {1, 9, 17};
+    static const uint8_t Length[3] = {8, 8, 7};
+
+    BoardCommCanMail_t *Mail[3] = {NULL, NULL, NULL};
+
+    for (uint8_t i = 0; i < 3; ++i)
+    {
+        Mail[i] = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
+
+        if (Mail[i] == NULL)
+        {
+            while (i > 0)
+            {
+                --i;
+                osMailFree(BoardCommTxMailQueue, Mail[i]);
+            }
+
+            return;
+        }
+    }
+
+    for (uint8_t i = 0; i < 3; ++i)
+    {
+        Mail[i]->ID = CanId[i];
+        Mail[i]->DLC = Length[i];
+        memcpy(Mail[i]->Data, &SbusForwardBuf[Offset[i] - 1], Length[i]);
+
+        if (osMailPut(BoardCommTxMailQueue, Mail[i]) != osOK)
+        {
+            osMailFree(BoardCommTxMailQueue, Mail[i]);
+        }
+    }
+}
+
 void ChassisBoard_SendVTM(void)
 {
     BoardCommCanMail_t *MouseMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);

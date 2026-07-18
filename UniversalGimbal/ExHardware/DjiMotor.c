@@ -6,6 +6,7 @@
  * @date        2024-10-14
  * @details     M3508 M2006 GM6020等电机的通用维护函数
  *              采用注册机制维护了一个索引表 进而统一了不同电机
+ *              注意GM6020现采用电流环控制 如未刷固件需刷新固件并在上位机中手动打开电流环控制开关
  */
 
 #include "header.h"
@@ -234,4 +235,19 @@ void DjiMotor_CanID_0x2FE_Output(void)
 
     uint32_t TxFifoUsed;
     HAL_CAN_AddTxMessage(&hcan1, &TxMessage, Data, &TxFifoUsed);
+}
+
+void DjiMotor_OfflineDetect(DjiMotor_t *motor)
+{
+    uint32_t Timelag = 0;
+
+    Timelag = HAL_GetTick() - motor->LastOnlineTick;
+    if (Timelag > 2000)
+    {
+        motor->isOffline = SET;
+    }
+    else
+    {
+        motor->isOffline = RESET;
+    }
 }

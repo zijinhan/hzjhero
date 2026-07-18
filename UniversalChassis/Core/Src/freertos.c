@@ -66,10 +66,10 @@ osThreadId DebugHandle;
 uint32_t DebugTaskBuffer[ 256 ];
 osStaticThreadDef_t DebugTaskControlBlock;
 osThreadId ControllerHandle;
-uint32_t ControllerBuffer[ 128 ];
+uint32_t ControllerBuffer[ 512 ];
 osStaticThreadDef_t ControllerControlBlock;
 osThreadId BoardCommHandle;
-uint32_t BoardCommBuffer[ 128 ];
+uint32_t BoardCommBuffer[ 256 ];
 osStaticThreadDef_t BoardCommControlBlock;
 osThreadId PowerControlHandle;
 uint32_t SuperCapBuffer[ 128 ];
@@ -169,11 +169,11 @@ void MX_FREERTOS_Init(void) {
   DebugHandle = osThreadCreate(osThread(Debug), NULL);
 
   /* definition and creation of Controller */
-  osThreadStaticDef(Controller, ControllerTask, osPriorityHigh, 0, 128, ControllerBuffer, &ControllerControlBlock);
+  osThreadStaticDef(Controller, ControllerTask, osPriorityHigh, 0, 512, ControllerBuffer, &ControllerControlBlock);
   ControllerHandle = osThreadCreate(osThread(Controller), NULL);
 
   /* definition and creation of BoardComm */
-  osThreadStaticDef(BoardComm, BoardCommTask, osPriorityAboveNormal, 0, 128, BoardCommBuffer, &BoardCommControlBlock);
+  osThreadStaticDef(BoardComm, BoardCommTask, osPriorityAboveNormal, 0, 256, BoardCommBuffer, &BoardCommControlBlock);
   BoardCommHandle = osThreadCreate(osThread(BoardComm), NULL);
 
   /* definition and creation of PowerControl */

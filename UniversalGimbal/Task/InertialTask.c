@@ -8,8 +8,6 @@
  *              实现了陀螺仪校准
  *              实现了陀螺仪校准数据在Flash中的保存和读取(通过修改header.h中的校准时间戳来触发校准)
  *              目前只实现了EKF扩展卡尔曼姿态解算(玺佬的开源)
- *              新增开启摩擦轮后 pitch位置环由编码器控制 解决共振漂移问题
- *              新增对Gryo[AZ]的角速度补偿，解决yaw轴零飘问题
  * @cite        韭菜的菜(王洪玺) - 四元数&向量外积补偿IMU姿态解算: https://bbs.robomaster.com/article/7419
  * @todo        C板上有磁力计 但是咱们一直没用过 玺佬后来的这篇开源里有9轴融合算法: https://bbs.robomaster.com/wiki/4574/7420
  */
@@ -137,7 +135,7 @@ void InertialTask(void const *argument)
 {
     uint32_t PreviousWakeTime = osKernelSysTick();
 
-    const float Gravity[3] = {0, 0, 9.81f};
+    const float Gravity[3] = {0, 0, 9.7986f};   //手动修改为当地g值
     const float xb[3] = {1, 0, 0};
     const float yb[3] = {0, 1, 0};
     const float zb[3] = {0, 0, 1};
@@ -164,7 +162,7 @@ void InertialTask(void const *argument)
         LPF_1stOrderIIR_Init(&Inertial.dGyroLPF[i], INERTIAL_TASK_UPDATE_TICK / 1000.f, 50);
     }
 
-    IMU_QuaternionEKF_Init(10, 0.3f, 3000000, 0.9996, 0);
+    IMU_QuaternionEKF_Init(10, 0.001, 3000000, 0.9996, 0);
 
     static uint8_t pitch_switch_pending = 0;
     static uint16_t pitch_pending_ms = 0;
@@ -175,7 +173,7 @@ void InertialTask(void const *argument)
     static float pitch_blend_start = 0.0f;
     static float pitch_blend_target = 0.0f;
 
-    uint32_t lastuisenttick;
+    uint32_t lastuisenttick = 0;
     while (1)
     {
         osDelayUntil(&PreviousWakeTime, INERTIAL_TASK_UPDATE_TICK);
@@ -224,14 +222,19 @@ void InertialTask(void const *argument)
             LPF_1stOrderIIR_Update(&Inertial.AccelLPF[i], Inertial.Accel[i] - gravity_b[i]);
             Inertial.MotionAccel_b[i] = Inertial.AccelLPF[i].Output;
         }
+
         BodyFrameToEarthFrame(Inertial.MotionAccel_b, Inertial.MotionAccel_n, Inertial.Q); // 转换回导航系n
 
         for (int i = 0; i < 3; i++)
         {
-            float GypoLpfPrev = Inertial.GyroLPF[i].Output;
             LPF_1stOrderIIR_Update(&Inertial.GyroLPF[i], Inertial.Gyro[i]);
-            Inertial.dGyro[i] = (Inertial.GyroLPF[i].Output - GypoLpfPrev) / DeltaTime;
-            LPF_1stOrderIIR_Update(&Inertial.dGyroLPF[i], Inertial.dGyro[i]);
+
+            static float GypoRawPrev[3] = { 0 };
+            //LPF_1stOrderIIR_Update(&Inertial.GyroLPF[i], Inertial.Gyro[i]);
+            float raw_accel = (Inertial.Gyro[i] - GypoRawPrev[i]) / DeltaTime;
+            GypoRawPrev[i] = Inertial.Gyro[i];
+
+            LPF_1stOrderIIR_Update(&Inertial.dGyroLPF[i], raw_accel);
         }
 
         // 获取最终数据

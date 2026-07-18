@@ -12,6 +12,10 @@
 osMailQId BoardCommTxMailQueue = NULL;
 osMailQDef(BoardCommTx, 32, BoardCommCanMail_t);
 
+volatile uint32_t BoardCommCanTxErrorCount = 0;
+volatile uint32_t BoardCommCanBusyDropCount = 0;
+volatile uint32_t BoardCommLastCanError = 0;
+
 /// @brief CAN的发送邮箱只有三个缓冲 在这个任务中通过消息队列的方式增加一个外部缓冲
 ///        COMM. -> communication
 /// @param argument 
@@ -26,20 +30,42 @@ void BoardCommTask(void const* argument)
         osEvent MailEvent;
         BoardCommCanMail_t* TxMail;
 
-        MailEvent = osMailGet(BoardCommTxMailQueue, osWaitForever);    //如果队列为空 则调用此函数的任务将被挂起 直到队列中有消息可用
-        TxMail = (BoardCommCanMail_t*)MailEvent.value.p;
+        MailEvent = osMailGet(BoardCommTxMailQueue, osWaitForever);
 
-        CAN_TxHeaderTypeDef TxMessage = { 0 };
+        if (MailEvent.status != osEventMail)
+        {
+            continue;
+        }
+
+        TxMail = (BoardCommCanMail_t *)MailEvent.value.p;
+
+        CAN_TxHeaderTypeDef TxMessage = {0};
         TxMessage.StdId = TxMail->ID;
         TxMessage.DLC = TxMail->DLC;
-        if (HAL_CAN_GetTxMailboxesFreeLevel(&hcan2) == 0)
+
+        uint8_t Retry = 2;
+        while (HAL_CAN_GetTxMailboxesFreeLevel(&hcan2) == 0 && Retry-- > 0)
         {
-            osThreadSetPriority(osThreadGetId(), osPriorityLow);
-            while (HAL_CAN_GetTxMailboxesFreeLevel(&hcan2) == 0);   //设置为低优先级后直接忙等
-            osThreadSetPriority(osThreadGetId(), Priority);
+            osDelay(1);
         }
-        uint32_t TxFifoUsed;
-        HAL_CAN_AddTxMessage(&hcan2, &TxMessage, TxMail->Data, &TxFifoUsed);
+
+        if (HAL_CAN_GetTxMailboxesFreeLevel(&hcan2) > 0)
+        {
+            uint32_t Mailbox;
+            HAL_StatusTypeDef Status =
+                HAL_CAN_AddTxMessage(&hcan2, &TxMessage, TxMail->Data, &Mailbox);
+
+            if (Status != HAL_OK)
+            {
+                BoardCommCanTxErrorCount++;
+                BoardCommLastCanError = HAL_CAN_GetError(&hcan2);
+            }
+        }
+        else
+        {
+            BoardCommCanBusyDropCount++;
+            BoardCommLastCanError = HAL_CAN_GetError(&hcan2);
+        }
 
         osMailFree(BoardCommTxMailQueue, TxMail);
     }

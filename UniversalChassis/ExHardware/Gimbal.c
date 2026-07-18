@@ -51,7 +51,57 @@ void GimbalBoard_ReceiveDBUS(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
     }
 }
 
-/// @brief 接收云台转发的DBUS数据 将其重组成完整数据包后 交由DBUS模块进行解析
+/// @brief 接收云台转发的SBUS数据 将其重组成完整数据包后 交由SBUS模块进行解析
+/// @param canHeader    CAN报文头
+/// @param data         数据
+void GimbalBoard_ReceiveSBUS(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
+{
+    static unsigned SbusCanMessageFlag = 0;
+    static uint32_t SbusAssemblyStartTick = 0;
+
+    extern uint8_t SbusBuf[25]; 
+
+    switch (canHeader->StdId)
+    {
+    case BOARD_COMM_SBUS_RAW1_CANID:
+        SbusCanMessageFlag = 0;
+        SbusAssemblyStartTick = HAL_GetTick();
+        memcpy(&SbusBuf[1], data, 8);
+        SbusCanMessageFlag = 1U << 0;
+        break;
+    case BOARD_COMM_SBUS_RAW2_CANID:
+        if (SbusCanMessageFlag != 0 &&
+            HAL_GetTick() - SbusAssemblyStartTick <= 10)
+        {
+            memcpy(&SbusBuf[9], data, 8);
+            SbusCanMessageFlag |= 1U << 1;
+        }
+        break;
+    case BOARD_COMM_SBUS_RAW3_CANID:
+        if (SbusCanMessageFlag != 0 &&
+            HAL_GetTick() - SbusAssemblyStartTick <= 10)
+        {
+            memcpy(&SbusBuf[17], data, 7);
+            SbusCanMessageFlag |= 1U << 2;
+        }
+        break;
+    default:
+        break;
+    }
+
+    if (SbusCanMessageFlag == 0x7)
+    {
+        SbusCanMessageFlag = 0;
+
+        SbusBuf[0] = 0x0F; 
+        SbusBuf[24] = 0x00;
+        
+        RC_SBUS_RxCallback();
+    }
+    
+}
+
+/// @brief 接收云台转发的VTM数据 将其重组成完整数据包后 交由DBUS模块进行解析
 /// @param canHeader    CAN报文头
 /// @param data         数据
 void GimbalBoard_ReceiveVTM(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
@@ -152,6 +202,7 @@ void GimbalBoard_ReceiveState(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
         Gimbal.VisionMode = (VisionMode_t)data[1];
         Gimbal.VisionTargetID = data[2] - 10;
         Gimbal.ShootingPremision = data[3];
+        ChassisShooting.isFritionRealOn = data[4];
         break;
     default:
         break;
@@ -322,5 +373,6 @@ void GimbalBoard_SendReferee(const uint8_t *RefereeRxBuf)
 
 void Gimbal_Output(void)
 {
-    DjiMotor_CanID_0x1FF_Output();
+    //DjiMotor_CanID_0x1FF_Output();
+    DjiMotor_CanID_0x1FE_Output();
 }

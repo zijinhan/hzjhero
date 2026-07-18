@@ -17,6 +17,7 @@
 Controller_t Controller = {0};
 
 void Controller_Pad_DBUS(void);
+void Controller_Pad_SBUS(void);
 void Controller_MouseKeyboard(void);
 void Controller_Pad_VTM(void);
 Key_t tempSpin;
@@ -30,6 +31,7 @@ void ControllerTask(void const *argument)
     Mouse_Init();
     Keyboard_Init();
     RC_DBUS_Init();
+    RC_SBUS_Init();
     RC_VTM_Init();
     RC_Vision_Init();
 
@@ -51,21 +53,24 @@ void ControllerTask(void const *argument)
 
         uint32_t NowTick = HAL_GetTick();
 
-        if ((NowTick - RC_DBUS.LastOnlineTick < 100 && (RC_DBUS.Pad.S2 == 1 || RC_DBUS.Pad.S2 == 2)) ||                                              // 当DBUS在线 并且S2拨杆不在中位
-            (NowTick - RC_DBUS.LastOnlineTick >= 100 && NowTick - RC_VTM.LastOnlineTick < 100 && (RC_VTM.Pad.Switch == 0 || RC_VTM.Pad.Switch == 2)) //  或者 当DBUS掉线VTM在线 并且Switchwitch不在中位
-                && !Daemon.ErrorFlag)
+        if ( ( (NowTick - RC_DBUS.LastOnlineTick < 100 && (RC_DBUS.Pad.S2 == 1 || RC_DBUS.Pad.S2 == 2)) ||      // 当DBUS在线 并且S2拨杆不在中位
+               (NowTick - RC_SBUS.LastOnlineTick < 100 && (RC_SBUS.Pad.SC == 1 || RC_SBUS.Pad.SC == 3)) ||      // 当SBUS在线 并且SC拨杆不在中位
+               ((NowTick - RC_DBUS.LastOnlineTick >= 100 && NowTick - RC_SBUS.LastOnlineTick >= 100) &&         // DBUS和SBUS均掉线
+                NowTick - RC_VTM.LastOnlineTick < 100 && (RC_VTM.Pad.Switch == 0 || RC_VTM.Pad.Switch == 2))    // VTM在线 并且Switchwitch不在中位
+            ) 
+            && !Daemon.ErrorFlag )
             Controller.isEnable = SET;
         else
             Controller.isEnable = RESET;
 
-        if (NowTick - RC_DBUS.LastOnlineTick < 100) // 如果DBUS在线 采用DBUS控制
+
+        if (NowTick - RC_DBUS.LastOnlineTick < 100) // DBUS在线 采用DBUS控制
         {
             switch (RC_DBUS.Pad.S2)
             {
             case RC_DBUS_S2_PAD_CTRL: // 上
                 Controller_Pad_DBUS();
                 break;
-                ;
             case RC_DBUS_S2_COMPUTER_CTRL: // 中
                 Controller_MouseKeyboard();
                 break;
@@ -80,7 +85,28 @@ void ControllerTask(void const *argument)
                 break;
             }
         }
-        else // 如果DBUS掉线 VTM在线 采用VTM控制
+        else if (NowTick - RC_SBUS.LastOnlineTick < 100) // SBUS在线 使用SBUS控制
+        {
+            switch (RC_SBUS.Pad.SC)
+            {
+            case RC_SBUS_ET08A_SC_PAD_CTRL:
+                Controller_Pad_SBUS();
+                break;
+            case RC_SBUS_ET08A_SC_COMPUTER_CTRL:
+                Controller_MouseKeyboard();
+                break;
+            case RC_SBUS_ET08A_SC_DISABLE_CTRL:
+            default:
+                isComputerMode.Value = 0;
+                Controller.Move.FB.Set.Raw = 0;
+                Controller.Move.LR.Set.Raw = 0;
+                Controller.Move.FB.Set.Limited = 0;
+                Controller.Move.LR.Set.Limited = 0;
+                Controller.isSpinMode = RESET;
+                break;
+            }
+        }
+        else // 如果DUBS、SBUS均掉线 VTM在线 采用VTM控制
         {
             switch (RC_VTM.Pad.Switch)
             {
@@ -122,6 +148,18 @@ void Controller_Pad_DBUS(void)
 
     // Controller.isSpinMode = RC_DBUS.Pad.S1 == 2;
     Controller.isSpinMode = (RC_DBUS.Pad.CH4 - 1024) > 600 ? SET : RESET;
+}
+
+void Controller_Pad_SBUS(void)
+{
+    isComputerMode.Value = 0;
+    Controller.Move.FB.Set.Raw = (RC_SBUS.Pad.CH2 - 1024) / 660.f * CHASSIS_SPEED; // m/s
+    Controller.Move.LR.Set.Raw = -(RC_SBUS.Pad.CH0 - 1024) / 660.f * CHASSIS_SPEED;
+
+    if (RC_SBUS.Pad.SA == 1)
+        Controller.isSpinMode = SET;
+    else
+        Controller.isSpinMode = RESET;
 }
 
 void Controller_Pad_VTM(void)

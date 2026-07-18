@@ -110,13 +110,13 @@ static uint8_t write_BMI088_gyro_reg_data_error[BMI088_WRITE_GYRO_REG_NUM][3] =
 
 static void Calibrate_MPU_Offset(IMU_Data_t *bmi088);
 
-//void BMI088_Init(SPI_HandleTypeDef *bmi088_SPI, uint8_t calibrate)
-//{
-//    while (BMI088_init(bmi088_SPI, calibrate))
-//    {
-//        ;
-//    }
-//}
+void BMI088_Init(SPI_HandleTypeDef *bmi088_SPI, uint8_t calibrate)
+{
+   while (BMI088_init(bmi088_SPI, calibrate))
+   {
+       ;
+   }
+}
 
 uint8_t BMI088_init(SPI_HandleTypeDef *bmi088_SPI, uint8_t calibrate)
 {
@@ -136,8 +136,8 @@ uint8_t BMI088_init(SPI_HandleTypeDef *bmi088_SPI, uint8_t calibrate)
 //        BMI088.GyroOffset[1] = imu_comp[1];
 //        BMI088.GyroOffset[2] = imu_comp[2];
         BMI088.gNorm = gNORM;
-        BMI088.AccelScale = 9.81f / BMI088.gNorm;
-        BMI088.TempWhenCali = 42;
+        BMI088.AccelScale = 9.7986f / BMI088.gNorm;
+        BMI088.TempWhenCali = 50;
     }
 
     return error;
@@ -163,11 +163,11 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
             bmi088->GyroOffset[1] = GyOFFSET;
             bmi088->GyroOffset[2] = GzOFFSET;
             bmi088->gNorm = gNORM;
-            bmi088->TempWhenCali = 42;
+            bmi088->TempWhenCali = 50;
             break;
         }
 
-        HAL_Delay(5);
+        osDelay(5);
         bmi088->gNorm = 0;
         bmi088->GyroOffset[0] = 0;
         bmi088->GyroOffset[1] = 0;
@@ -236,7 +236,7 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
                 gyroDiff[1] > 0.15f ||
                 gyroDiff[2] > 0.15f)
                 break;
-            HAL_Delay(1);
+            osDelay(1);
         }
 
         // 取平均值得到标定结果
@@ -245,11 +245,11 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
             bmi088->GyroOffset[i] /= (float)CaliTimes;
 
         // 记录标定时IMU温度
-        BMI088_accel_read_muli_reg(BMI088_TEMP_M, buf, 2);
-        bmi088_raw_temp = (int16_t)((buf[0] << 3) | (buf[1] >> 5));
-        if (bmi088_raw_temp > 1023)
-            bmi088_raw_temp -= 2048;
-        bmi088->TempWhenCali = bmi088_raw_temp * BMI088_TEMP_FACTOR + BMI088_TEMP_OFFSET;
+        // BMI088_accel_read_muli_reg(BMI088_TEMP_M, buf, 2);
+        // bmi088_raw_temp = (int16_t)((buf[0] << 3) | (buf[1] >> 5));
+        // if (bmi088_raw_temp > 1023)
+        //     bmi088_raw_temp -= 2048;
+        // bmi088->TempWhenCali = bmi088_raw_temp * BMI088_TEMP_FACTOR + BMI088_TEMP_OFFSET;
 
         caliCount++;
     } while (gNormDiff > 0.5f ||
@@ -262,7 +262,7 @@ void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
              fabsf(bmi088->GyroOffset[2]) > 0.01f);
 
     // 根据标定结果校准加速度计标度因数
-    bmi088->AccelScale = 9.81f / bmi088->gNorm;
+    bmi088->AccelScale = 9.7986f / bmi088->gNorm;
 }
 
 uint8_t bmi088_accel_init(void)
@@ -370,24 +370,38 @@ void BMI088_Read(IMU_Data_t *bmi088)
     BMI088_gyro_read_muli_reg(BMI088_GYRO_CHIP_ID, buf, 8);
     if (buf[0] == BMI088_GYRO_CHIP_ID_VALUE)
     {
+        bmi088_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
         if (caliOffset)
         {
-            bmi088_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
             bmi088->Gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[0];
-            bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
-            bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[1];
-            bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
-            bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[2];
         }
         else
         {
-            bmi088_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
             bmi088->Gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN;
-            bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
-            bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN;
-            bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
-            bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
         }
+        
+        bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+        if (caliOffset)
+        {
+            bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[1];
+        }
+        else
+        {
+            bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN;
+        }
+
+        bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
+        if (bmi088_raw_temp != -32768)
+        {
+            if (caliOffset)
+            {
+                bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[2];
+            }
+            else
+            {   
+                bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
+            }
+        } 
     }
     BMI088_accel_read_muli_reg(BMI088_TEMP_M, buf, 2);
 

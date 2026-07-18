@@ -57,11 +57,15 @@ void DaemonTask(void const *argument)
         ChassisBoard_SendState();
 
         // 遥控器掉线超过1秒 且未处于电脑控制模式或图传链路也掉线时 重启程序
-        if (NowTick - RC_DBUS.LastOnlineTick > 1000 && NowTick - RC_VTM.LastOnlineTick > 1000)
-            if (RC_VTM.Pad.Switch != RC_VTM_Switch_COMPUTER_CTRL && RC_DBUS.Pad.S2 != RC_DBUS_S2_COMPUTER_CTRL)
+        if (NowTick - RC_DBUS.LastOnlineTick > 1000 && NowTick - RC_SBUS.LastOnlineTick > 1000 && NowTick - RC_VTM.LastOnlineTick > 1000)
+            if (RC_VTM.Pad.Switch != RC_VTM_Switch_COMPUTER_CTRL && RC_DBUS.Pad.S2 != RC_DBUS_S2_COMPUTER_CTRL && RC_SBUS.Pad.SC != RC_SBUS_ET08A_SC_COMPUTER_CTRL)
                 HAL_NVIC_SystemReset();
 
-        if (RC_DBUS.Pad.CH0 < 364 || RC_DBUS.Pad.CH0 > 1684 || RC_DBUS.Pad.CH1 < 364 || RC_DBUS.Pad.CH1 > 1684)
+        if (NowTick - RC_DBUS.LastOnlineTick < 100 &&
+            (RC_DBUS.Pad.CH0 < 364 || RC_DBUS.Pad.CH0 > 1684 ||
+            RC_DBUS.Pad.CH1 < 364 || RC_DBUS.Pad.CH1 > 1684))
+        {
             HAL_NVIC_SystemReset();
+        }
     }
 }

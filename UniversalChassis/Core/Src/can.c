@@ -288,14 +288,16 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
     case 0x206:
     case 0x207:
     case 0x208:
-      if (DjiMotor_CanID_0x1FF_List[RxMessage.StdId - 0x205] != NULL) // ID5-8的M3508/M2006 ID1-4的GM6020
+      if (DjiMotor_CanID_0x1FF_List[RxMessage.StdId - 0x205] != NULL) //ID5-8的M3508/M2006
         DjiMotor_Update(DjiMotor_CanID_0x1FF_List[RxMessage.StdId - 0x205], Data);
+      if (DjiMotor_CanID_0x1FE_List[RxMessage.StdId - 0x205] != NULL) //ID1-4的GM6020
+        DjiMotor_Update(DjiMotor_CanID_0x1FE_List[RxMessage.StdId - 0x205], Data);
       break;
     case 0x209:
     case 0x20A:
     case 0x20B:
-      if (DjiMotor_CanID_0x2FF_List[RxMessage.StdId - 0x209] != NULL) // ID5-7的GM6020
-        DjiMotor_Update(DjiMotor_CanID_0x2FF_List[RxMessage.StdId - 0x209], Data);
+      if (DjiMotor_CanID_0x2FE_List[RxMessage.StdId - 0x209] != NULL) //ID5-7的GM6020
+        DjiMotor_Update(DjiMotor_CanID_0x2FE_List[RxMessage.StdId - 0x209], Data);
       break;
     case 0x051:
       SuperCap_RxCallback(Data);
@@ -321,6 +323,11 @@ void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef *hcan)
     case BOARD_COMM_DBUS_KEY_CANID:
       GimbalBoard_ReceiveDBUS(&RxMessage, Data);
       break;
+    case BOARD_COMM_SBUS_RAW1_CANID:
+    case BOARD_COMM_SBUS_RAW2_CANID:
+    case BOARD_COMM_SBUS_RAW3_CANID:
+      GimbalBoard_ReceiveSBUS(&RxMessage, Data);
+      break;
     case BOARD_COMM_VTM_MOUSE_CANID:
     case BOARD_COMM_VTM_KEY_CANID:
     case BOARD_COMM_VTM_Pad_CANID:
@@ -337,6 +344,7 @@ void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef *hcan)
       GimbalBoard_ReceiveError(&RxMessage, Data);
       break;
     case BOARD_COMM_GIMBAL_STATE_CANID:
+      Gimbal.LastOnlineTick = HAL_GetTick();
       GimbalBoard_ReceiveState(&RxMessage, Data);
       break;
     case BOARD_COMM_GIMBAL_SHOOTING_CANID:
@@ -347,6 +355,7 @@ void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef *hcan)
       break;
     case BOARD_COMM_GIMBAL_DEBUGDATA_CANID:
       GimbalBoard_ReceiveDebugData(&RxMessage, Data);
+      break;
     case BOARF_COMM_GIMBAL_UIDATA_CANID:
       GimbalBoarf_ReceiveUIData(&RxMessage, Data);
       break;

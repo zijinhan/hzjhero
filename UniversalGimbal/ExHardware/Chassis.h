@@ -24,6 +24,7 @@ void ChassisBoard_ReceiveSpeed(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]);
 void GimbalBoard_ReceiveRefereeBuf1(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]);
 void GimbalBoard_ReceiveRefereeBuf2(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8]);
 void ChassisBoard_SendDBUS(void);
+void ChassisBoard_SendSBUS(void);
 void ChassisBoard_SendVTM(void);
 void ChassisBoard_SendRcVision(void);
 void ChassisBoard_SendYawOutput(float YawCurrentSet);

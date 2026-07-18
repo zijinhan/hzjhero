@@ -35,6 +35,7 @@ void ChassisShootingErrors(void);
 void Shooting_MotorOutput(void);
 void Shooting_Disable(void);
 void SelfAdaptInitSpeed(void);
+void DetectAllowance42mm(void);
 
 uint16_t ShooterBarrelHeat = 0;
 uint16_t Heatdiff = 0;
@@ -92,6 +93,8 @@ void ShootingTask(void const *argument)
     HXJservo_Init(&HXJservoPitch, NULL, 1, HXJSERVO_PITCH_ANGLE_INIT);
 
     int PrevEnableState = SET;
+    Shooting.isFritionRealOn = RESET;
+
     uint32_t lastshootcmdtick = 0;
 
     ChassisBoard_SendShooting(GIMBAL_CMD_ENABLE);
@@ -191,8 +194,11 @@ void ShootingTask(void const *argument)
             }
         }
 
+        SelfAdaptInitSpeed();
+        DetectAllowance42mm();
+
         // 摩擦轮控制
-        if (Controller.FrictionOn == SET && isFatalError != 0 && Controller.isEnable == SET)
+        if (Controller.FrictionOn == SET && isFatalError != 0 && Controller.isEnable == SET && isFeederReady != 0)
         {
             if (Shooting.DeployModeOn)
             {
@@ -211,16 +217,25 @@ void ShootingTask(void const *argument)
             Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Set = 0;
         }
 
-        if (Referee.GameStatus.GameProgress != 4)
-        {
-            SelfAdaptInitSpeed();
-        }
-
+        // if (Referee.GameStatus.GameProgress != 4)
+        // {
+        //     SelfAdaptInitSpeed();
+        // }
+        
         Shooting_FrictionSpeedPID_Calc(SHOOTING_FRI_L);
         Shooting_FrictionSpeedPID_Calc(SHOOTING_FRI_R);
         Shooting_FrictionSynchronizedPID_Calc();
-
+        
         Shooting_MotorOutput();
+
+        if (Shooting.Friction[0].Motor.Speed.Real > 1000 && Shooting.Friction[1].Motor.Speed.Real < -1000)
+        {
+            Shooting.isFritionRealOn = SET;
+        }
+        else
+        {
+            Shooting.isFritionRealOn = RESET;
+        }        
     }
 }
 
@@ -228,33 +243,68 @@ void ShootingTask(void const *argument)
 /// @param  
 void SelfAdaptInitSpeed(void)
 {
-    if (Referee.ShootData.InitialSpeed != 0 && isNewShoot != 0)
+    if (Referee.GameStatus.GameProgress != 4)
     {
-        if (isNewShoot == 1)
+        if (Referee.ShootData.InitialSpeed != 0 && isNewShoot != 0)
         {
-            if (Controller.FrictionOn && Referee.ShootData.InitialSpeed > RULESETSINITPEED)
+            if (isNewShoot == 1)
             {
-                FRICTIONSETSPEED -= 50;
+                if (Controller.FrictionOn && Referee.ShootData.InitialSpeed > RULESETSINITPEED)
+                {
+                    FRICTIONSETSPEED -= 50;
+                }
+                else if (Controller.FrictionOn && Referee.ShootData.InitialSpeed < MYSETINITLOWESTSPEED)
+                {
+                    FRICTIONSETSPEED += 20;
+                }
             }
-            else if (Controller.FrictionOn && Referee.ShootData.InitialSpeed < MYSETINITLOWESTSPEED)
+            if (isNewShoot == 2)
             {
-                FRICTIONSETSPEED += 50;
+                if (Controller.FrictionOn && Shooting.DeployModeOn && Referee.ShootData.InitialSpeed > RULESETSINITPEED)
+                {
+                    FRICTIONDEPLOYSETSPEED -= 50;
+                }
+                else if (Controller.FrictionOn && Shooting.DeployModeOn && Referee.ShootData.InitialSpeed < MYSETINITLOWESTSPEED)
+                {
+                    FRICTIONDEPLOYSETSPEED += 35;
+                }
             }
+            isNewShoot = 0;
         }
-
-        if (isNewShoot == 2)
+    }
+    else
+    {
+        if (Referee.ShootData.InitialSpeed != 0 && isNewShoot != 0)
         {
-            if (Controller.FrictionOn && Shooting.DeployModeOn && Referee.ShootData.InitialSpeed > RULESETSINITPEED)
+            if (isNewShoot == 1)
             {
-                FRICTIONDEPLOYSETSPEED -= 50;
+                if (Controller.FrictionOn && Referee.ShootData.InitialSpeed > RULESETSINITPEED)
+                {
+                    FRICTIONSETSPEED -= 50;
+                }
             }
-            else if (Controller.FrictionOn && Shooting.DeployModeOn && Referee.ShootData.InitialSpeed < MYSETINITLOWESTSPEED)
+            if (isNewShoot == 2)
             {
-                FRICTIONDEPLOYSETSPEED += 50;
+                if (Controller.FrictionOn && Shooting.DeployModeOn && Referee.ShootData.InitialSpeed > RULESETSINITPEED)
+                {
+                    FRICTIONDEPLOYSETSPEED -= 50;
+                }
             }
+            isNewShoot = 0;
         }
+    }
+}
 
-        isNewShoot = 0;
+/// @brief 剩余允许发弹量检测 比赛时段若无发弹量则自动关闭摩擦轮
+/// @param  
+void DetectAllowance42mm(void)
+{
+    if (Referee.GameStatus.GameProgress == 4)
+    {
+        if (Referee.ProjectileAllowance.ProjectileAllowance42mm <= 0)
+        {
+            Controller.FrictionOn = RESET;
+        }
     }
 }
 
@@ -278,7 +328,17 @@ void ChassisShootingErrors(void)
         }
         else
         {
-            isFeederReady = 1;
+            DjiMotor_OfflineDetect(&Shooting.Friction[0].Motor);
+            DjiMotor_OfflineDetect(&Shooting.Friction[1].Motor);
+
+            if (Shooting.Friction[0].Motor.isOffline == SET || Shooting.Friction[1].Motor.isOffline == SET)
+            {
+                isFeederReady = 0;
+            }
+            else
+            {
+                isFeederReady = 1;
+            }
         }
     }
 }
