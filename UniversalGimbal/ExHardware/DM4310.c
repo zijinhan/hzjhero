@@ -197,26 +197,26 @@ void DM4310_SetZero(DM4310_t* motor)
     HAL_CAN_AddTxMessage(&hcan1, &TxMessage, Data, &TxFifoUsed);
 }
 
-static uint16_t float_to_uint(float x, float x_min, float x_max, int bits)
-{
-    float span = x_max - x_min;
-    float offset = x_min;
-    if (x > x_max)
-    {
-        x = x_max;
-    }
+// static uint16_t float_to_uint(float x, float x_min, float x_max, int bits)
+// {
+//     float span = x_max - x_min;
+//     float offset = x_min;
+//     if (x > x_max)
+//     {
+//         x = x_max;
+//     }
 
-    if (x < x_min)
-    {
-        x = x_min;
-    }
+//     if (x < x_min)
+//     {
+//         x = x_min;
+//     }
 
-    return (uint16_t)( (x - offset) * ( (float)( (1 << bits) - 1 ) ) / span );
-}
+//     return (uint16_t)( (x - offset) * ( (float)( (1 << bits) - 1 ) ) / span );
+// }
 
-static float uint_to_float(int x_int, float x_min, float x_max, int bits)
-{
-    float span = x_max - x_min;
-    float offset = x_min;
-    return ((float)x_int * span / (float)((1 << bits) - 1)) + offset;
-}
+// static float uint_to_float(int x_int, float x_min, float x_max, int bits)
+// {
+//     float span = x_max - x_min;
+//     float offset = x_min;
+//     return ((float)x_int * span / (float)((1 << bits) - 1)) + offset;
+// }

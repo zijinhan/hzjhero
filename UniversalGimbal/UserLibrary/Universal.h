@@ -42,5 +42,7 @@ float AngleDiffF(float a, float b, float max);
 void HanningWindow_Init(float* out, int n);
 void AngleUnwrap_Init(AngleUnwrap_t* angleUnwrap, float value, float circle);
 float AngleUnwrap_Update(AngleUnwrap_t* angleUnwrap, float value);
+uint16_t float_to_uint(float x, float x_min, float x_max, int bits);
+float uint_to_float(int x_int, float x_min, float x_max, int bits);
 
 #endif
