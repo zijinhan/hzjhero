@@ -296,3 +296,4 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
     Referee_RxCallback(RefereeRxBuf, Size);
 }
 /* USER CODE END 1 */
+

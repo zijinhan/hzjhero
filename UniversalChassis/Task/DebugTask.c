@@ -25,17 +25,16 @@ void DebugTask(void const *argument)
     {
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
         
-        DebugData.Value[0] = SuperCap.Rx.chassisPower; //ChassisShooting.PositionPID.Error[0];
-        DebugData.Value[1] = Referee.PowerHeatData.BufferEnergy; //ChassisShooting.PositionPID.P;
-        DebugData.Value[2] = PowerControl.Cap->Rx.capEnergy; //ChassisShooting.Motor.Position.UnwrapedAfterGear.Set;
-        DebugData.Value[3] = Chassis.Move.CCW_CW.Real; //ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;	
-        DebugData.Value[4] = Chassis.Move.CCW_CW.Set;
-        DebugData.Value[5] = Gimbal.MotorYaw.Position.Real;
+        
+        DebugData.Value[0] = (float)Chassis.Wheel[WHEEL_FL].Motor.Speed.Real / Chassis.Wheel[WHEEL_FL].Motor.GearRatio; // 前左轮 实际轮速(rpm)
+        DebugData.Value[1] = (float)Chassis.Wheel[WHEEL_FR].Motor.Speed.Real / Chassis.Wheel[WHEEL_FR].Motor.GearRatio; // 前右轮 实际轮速(rpm)
+        DebugData.Value[2] = (float)Chassis.Wheel[WHEEL_RL].Motor.Speed.Real / Chassis.Wheel[WHEEL_RL].Motor.GearRatio; // 后左轮 实际轮速(rpm)
+        DebugData.Value[3] = (float)Chassis.Wheel[WHEEL_RR].Motor.Speed.Real / Chassis.Wheel[WHEEL_RR].Motor.GearRatio; // 后右轮 实际轮速(rpm)
 
-        //        for (int i = 0; i < 4; i++)
-        //        {
-        //            DebugData.Value[i+4] = DebugData.TempValue[i];
-        //        }
+        
+        //DebugData.Value[4] = (float)Controller.isSpinMode;                                               
+        DebugData.Value[5] = (float)Chassis.Move.CCW_CW.Set / Chassis.Wheel[WHEEL_FL].Motor.GearRatio; // 设定旋转轮速(rpm)
+
         HAL_UART_Transmit_DMA(&huart1, (uint8_t *)&DebugData, 40);
 
         //CDC_Transmit_FS((uint8_t *)&DebugData, sizeof(DebugData));

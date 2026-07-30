@@ -1,12 +1,13 @@
 /**
  * @attention   采用UTF-8字符集编码
  * @brief       射击火控任务
- * @authors     北工大PIP战队 樊郡捷(1.0) 李岢锦（2.1）
+ * @authors     北工大PIP战队 樊郡捷(1.0) 李岢锦（2.1） 段淇文 (2.2)
  * @version     v2.0
  * @date        2025-11-18
  * @details     v1.0：实现了定频射击 卡弹检测
  *              v2.0：使用状态机对状态进行维护 增加致命错误处理 通过daemontask将错误标志上传云台板
  *              v2.1：优化卡弹恢复逻辑 新增接口专门用于上下板火控通信
+ *              v2.2：优化切换执行逻辑
  */
 
 #include "header.h"
@@ -119,7 +120,9 @@ void ShootingTask(void const *argument)
 /// @brief 执行相应状态行为
 /// @param
 static void Shooting_StateActions(void)
+
 {
+    uint32_t NowTick = HAL_GetTick();
     switch (ChassisShooting.State)
     {
     case FEEDER_STATE_DISABLED:
@@ -128,7 +131,8 @@ static void Shooting_StateActions(void)
         break;
     }
     case FEEDER_STATE_CALIBRATING:
-    {
+    {   
+        Shooting_Calibrating();
         LEDStateChange(LED_B);
         break;
     }
@@ -211,6 +215,7 @@ static void Shooting_StateTrans(void)
         if (ChassisShooting.isEnable)
         {
             ChassisShooting.State = FEEDER_STATE_CALIBRATING;
+            ChassisShooting.StateChangeTick = NowTick; // 立即记录进入校准的时间，防止下帧 StateActions 读到旧值
         }
         break;
     }
@@ -222,13 +227,12 @@ static void Shooting_StateTrans(void)
             ChassisShooting.Calibrating_Phase = 0;
             break;
         }
-        
-        if (NowTick - ChassisShooting.StateChangeTick < 200)
+
+        if (ChassisShooting.Calibrating_Phase == 2)
         {
-            break;
+            ChassisShooting.State = FEEDER_STATE_IDLE;
+            ChassisShooting.Calibrating_Phase = 0;
         }
-        
-        Shooting_Calibrating();
         break;
     }
     case FEEDER_STATE_IDLE:
@@ -446,6 +450,11 @@ static void Shooting_Calibrating(void)
 
     if (ChassisShooting.Calibrating_Phase == 0)
     {
+        if (NowTick - ChassisShooting.StateChangeTick < 500)
+        {
+            return;
+        }
+
         if (fabsf(ChassisShooting.Motor.Current.Real) > CALIBRATING_CURRENT || NowTick - ChassisShooting.StateChangeTick >= 5000)
         {
             float current_degree = ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
@@ -462,10 +471,7 @@ static void Shooting_Calibrating(void)
         {
             FeederZeroOffset = ChassisShooting.Motor.Position.UnwrapedAfterGear.Real;
 
-            ChassisShooting.Calibrating_Phase = 0;
-
-            ChassisShooting.State = FEEDER_STATE_IDLE;
-            Shooting_Idle();
+            ChassisShooting.Calibrating_Phase = 2;
         }
     }
 }

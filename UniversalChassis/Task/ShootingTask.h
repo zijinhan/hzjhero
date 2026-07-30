@@ -12,7 +12,7 @@
 #include "UniversalPID.h"
 
 #define CALIBRATING_SPEED        1000.f
-#define CALIBRATING_CURRENT      2000
+#define CALIBRATING_CURRENT      3000
 #define CALIBRATING_TIMEOUT      5000
 #define CALIBRATING_OFFSET_ANGLE 52.0f
 
@@ -86,6 +86,7 @@ typedef struct
 
     int isFritionRealOn;
 
+    
 } ChassisShooting_t;
 
 void Feeding_Once(void);
