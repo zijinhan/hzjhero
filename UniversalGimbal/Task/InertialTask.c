@@ -335,7 +335,7 @@ void InertialTask(void const *argument)
         //     Inertial.Yaw = ImuYawAngle;
         // }
 
-        NUC_SendConfig(Inertial.Yaw, Inertial.Pitch, Inertial.Roll);
+        
         if(NowTick - lastuisenttick >= 10){
             lastuisenttick = NowTick;
             ChassisBoard_SendUIData();

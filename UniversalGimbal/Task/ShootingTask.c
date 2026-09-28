@@ -110,19 +110,19 @@ void ShootingTask(void const *argument)
         ChassisShootingErrors();
 
         // 使能失能控制
-        if (Controller.isEnable != PrevEnableState)
+        if (Controller.isMaster != PrevEnableState)
         {
-            if (Controller.isEnable == RESET)
+            if (Controller.isMaster == RESET)
             {
                 ChassisBoard_SendShooting(GIMBAL_CMD_DISABLE);
             }
 
-            if (Controller.isEnable == SET && PrevEnableState == RESET)
+            if (Controller.isMaster == SET && PrevEnableState == RESET)
             {
                 ChassisBoard_SendShooting(GIMBAL_CMD_ENABLE);
             }
 
-            PrevEnableState = Controller.isEnable;
+            PrevEnableState = Controller.isMaster;
         }
 
         // Yaw轴舵机（瞄具）控制
@@ -198,7 +198,7 @@ void ShootingTask(void const *argument)
         DetectAllowance42mm();
 
         // 摩擦轮控制
-        if (Controller.FrictionOn == SET && isFatalError != 0 && Controller.isEnable == SET && isFeederReady != 0)
+        if (Controller.FrictionOn == SET && isFatalError != 0 && Controller.isMaster == SET && isFeederReady != 0)
         {
             if (Shooting.DeployModeOn)
             {

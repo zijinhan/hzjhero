@@ -6,9 +6,7 @@
  * @date        2025-10-28
  */
 
-#include "smc.h"
-#include "math.h"
-#include <string.h>
+
 #include "header.h"
 
 /* 私有宏定义 */
@@ -16,23 +14,27 @@
 #define SAT(x, phi) ((x) > (phi) ? 1 : ((x) < -(phi) ? -1 : (x) / (phi)))
 
 /* 数值保护 */
-#define RLS_DENOM_EPS (1e-2f)
+#define RLS_DENOM_EPS (1e-6f)
 #define RLS_P_MAX (1e12f)
 #define RLS_P_MIN (1e-9f)
+#define RLS_FORGETTING_MIN (0.9f)
+#define RLS_FORGETTING_MAX (1.0f)
+#define RLS_EXCITATION_MIN (1e-4f)
+#define YAW_COULOMB_SMOOTH_SPEED (0.1f)
+#define YAW_IDENTIFY_MIN_SPEED (0.05f)
 /* 小的门限：当目标速度较小时使用 static 近似（位置控制场景） */
 #define TARGET_VEL_EPS (1e-6f)
 
 float Jm, u_eq_acc, u_rob_acc, b_es, B, G;
 
-static inline float vec_norm3(const float v[3])
-{
-    return sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
-}
 
 /* 辅助函数原型（文件内） */
 static float clampf_fast(float v, float lo, float hi);
-static void rls_update(SMC_Controller_t *smc, const float phi_vec[3], float y);
-static void symmetrize_and_limit_P(float P[3][3]);
+static uint8_t is_valid_float(float value);
+static void rls_update(SMC_Controller_t *smc,
+                       const float phi_vec[SMC_RLS_MAX_PARAMS], float y);
+static void symmetrize_and_limit_P(
+    float P[SMC_RLS_MAX_PARAMS][SMC_RLS_MAX_PARAMS], uint8_t parameter_count);
 
 void SMC_Init(SMC_Controller_t *smc, uint8_t axis, const SMC_Params_t *params)
 {
@@ -53,10 +55,13 @@ void SMC_Init(SMC_Controller_t *smc, uint8_t axis, const SMC_Params_t *params)
     smc->state.torque_valid = 0;
     smc->state.measured_accel = 0.0f;
     smc->state.accel_valid = 0;
+    smc->inertia_identification_enabled = 1;
+    smc->gravity_identification_enabled = 1;
+    smc->rls.parameter_count = 3U;
 
     /* 初始化 RLS：初始 theta 取中间值（theta_min/theta_max）或小值 */
-    float theta0[3];
-    for (int i = 0; i < 3; ++i)
+    float theta0[SMC_RLS_MAX_PARAMS];
+    for (int i = 0; i < SMC_RLS_MAX_PARAMS; ++i)
     {
         /* 若用户未设边界（theta_min >= theta_max），则使用 0/小正数初值 */
         if (smc->params.theta_min[i] < smc->params.theta_max[i])
@@ -117,13 +122,27 @@ float SMC_ComputeOutput(SMC_Controller_t *smc, float target_pos, float target_ve
     /* 如果上层喂入测得力矩，则用 RLS 更新参数 */
     if (smc->state.torque_valid)
     {
-        /* 为了在 RLS 中忽略摩擦项 (b)，我们把速度项置 0，仅估计 J 和 G
-         * phi = [accel, 0, sin(pos)] -> theta = [J, b_unused, G]
-         * 注意：theta[1] 保持为 0，rls_update 将不会改变其值。
-         */
-        float phi_vec[3] = {accel_meas, 0.0f, sinf(smc->state.position)};
-        float phi_norm = vec_norm3(phi_vec);
-        if (phi_norm > 0.01f)
+        float phi_vec[SMC_RLS_MAX_PARAMS] = {
+            smc->inertia_identification_enabled ? accel_meas : 0.0f,
+            0.0f, 0.0f};
+        if (smc->axis == AXIS_PITCH && smc->gravity_identification_enabled)
+        {
+            phi_vec[1] = sinf(smc->state.position);
+            phi_vec[2] = cosf(smc->state.position);
+        }
+        else if (smc->axis == AXIS_YAW && smc->inertia_identification_enabled)
+        {
+            phi_vec[1] = smc->state.velocity;
+            phi_vec[2] =
+                tanhf(smc->state.velocity / YAW_COULOMB_SMOOTH_SPEED);
+        }
+        float regressor_norm = 0.0f;
+        for (uint8_t i = 0; i < smc->rls.parameter_count; ++i)
+            regressor_norm += phi_vec[i] * phi_vec[i];
+        if (smc->axis == AXIS_YAW &&
+            fabsf(smc->state.velocity) < YAW_IDENTIFY_MIN_SPEED)
+            regressor_norm = 0.0f;
+        if (regressor_norm >= RLS_EXCITATION_MIN)
             rls_update(smc, phi_vec, smc->state.measured_torque);
         /* 清除标志，等待下次测量 */
         smc->state.torque_valid = 0;
@@ -133,12 +152,13 @@ float SMC_ComputeOutput(SMC_Controller_t *smc, float target_pos, float target_ve
     Jm = smc->state.mass_estimate;
     if (!(Jm > 0))
         Jm = smc->params.mass_min;
-    /* 不使用摩擦估计，b=0 */
-    float G_est = smc->rls.theta[2];
-    G = G_est * sinf(smc->state.position);
+    /* 重力力矩包含安装零位偏差：G = Gs*sin(pos) + Gc*cos(pos)。 */
+    G = 0.0f;
+    if (smc->axis == AXIS_PITCH)
+        G = smc->rls.theta[1] * sinf(smc->state.position) +
+            smc->rls.theta[2] * cosf(smc->state.position);
 
-    /* 最终力矩输出： tau = J*(u_eq_acc + u_rob_acc) + G*sin(pos) */
-    float tau = Jm * (u_eq_acc + u_rob_acc) + G_est * sinf(smc->state.position);
+    float tau = Jm * (u_eq_acc + u_rob_acc) + G;
     smc->state.control_output = tau;
     return smc->state.control_output;
 }
@@ -166,32 +186,92 @@ void SMC_SetMeasuredAccel(SMC_Controller_t *smc, float ang_accel)
     smc->state.accel_valid = 1;
 }
 
-void SMC_GetEstimatedParams(const SMC_Controller_t *smc, float out_theta[3])
+void SMC_Identify(SMC_Controller_t *smc, float position, float velocity,
+                  float accel, float torque)
 {
-    for (int i = 0; i < 3; ++i)
+    if (smc == NULL || !is_valid_float(position) || !is_valid_float(velocity) ||
+        !is_valid_float(accel) || !is_valid_float(torque))
+        return;
+
+    if (smc->axis == AXIS_YAW &&
+        fabsf(velocity) < YAW_IDENTIFY_MIN_SPEED)
+        return;
+
+    /* 线性参数模型 y=phi^T*theta：
+     * Pitch: tau=J*alpha+Gs*sin(theta)+Gc*cos(theta)
+     * Yaw:   tau=J*alpha+B*omega+Fc*tanh(omega/omega_s)
+     * tanh 将库仑摩擦的 sign(omega) 在零速附近平滑化，避免不连续回归量。 */
+    float phi_vec[SMC_RLS_MAX_PARAMS] = {accel, 0.0f, 0.0f};
+    if (!smc->inertia_identification_enabled)
+        phi_vec[0] = 0.0f;
+    if (smc->axis == AXIS_PITCH && smc->gravity_identification_enabled)
+    {
+        phi_vec[1] = sinf(position);
+        phi_vec[2] = cosf(position);
+    }
+    else if (smc->axis == AXIS_YAW && smc->inertia_identification_enabled)
+    {
+        phi_vec[1] = velocity;
+        phi_vec[2] = tanhf(velocity / YAW_COULOMB_SMOOTH_SPEED);
+    }
+
+    /* 回归向量能量不足时不更新，避免无激励样本放大参数漂移。 */
+    float regressor_norm = 0.0f;
+    for (uint8_t i = 0; i < smc->rls.parameter_count; ++i)
+        regressor_norm += phi_vec[i] * phi_vec[i];
+    if (regressor_norm < RLS_EXCITATION_MIN)
+        return;
+
+    smc->state.position = position;
+    smc->state.velocity = velocity;
+    smc->state.measured_accel = accel;
+    smc->state.measured_torque = torque;
+    rls_update(smc, phi_vec, torque);
+}
+
+void SMC_SetInertiaIdentificationEnabled(SMC_Controller_t *smc, uint8_t enabled)
+{
+    if (smc != NULL)
+        smc->inertia_identification_enabled = enabled ? 1U : 0U;
+}
+
+void SMC_SetGravityIdentificationEnabled(SMC_Controller_t *smc, uint8_t enabled)
+{
+    if (smc != NULL)
+        smc->gravity_identification_enabled = enabled ? 1U : 0U;
+}
+
+void SMC_GetEstimatedParams(
+    const SMC_Controller_t *smc, float out_theta[SMC_RLS_MAX_PARAMS])
+{
+    if (smc == NULL || out_theta == NULL)
+        return;
+
+    for (int i = 0; i < SMC_RLS_MAX_PARAMS; ++i)
         out_theta[i] = smc->rls.theta[i];
 }
 
-void SMC_ResetRLS(SMC_Controller_t *smc, const float theta0[3])
+void SMC_ResetRLS(
+    SMC_Controller_t *smc, const float theta0[SMC_RLS_MAX_PARAMS])
 {
     /* 初始化 theta 和 P */
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < SMC_RLS_MAX_PARAMS; ++i)
     {
         smc->rls.theta[i] = theta0 ? theta0[i] : 0.0f;
-        for (int j = 0; j < 3; ++j)
+        for (int j = 0; j < SMC_RLS_MAX_PARAMS; ++j)
             smc->rls.P[i][j] = 0.0f;
-        smc->rls.P[i][i] = smc->params.rls_P0 > 0 ? smc->params.rls_P0 : 1e3f;
+        if (i < smc->rls.parameter_count)
+            smc->rls.P[i][i] =
+                smc->params.rls_P0 > 0 ? smc->params.rls_P0 : 1e3f;
     }
-    /* 明确禁止估计摩擦项 theta[1]，将其固定为 0 并把对应 P 行/列清零以减少耦合 */
-    smc->rls.theta[1] = 0.0f;
-    for (int k = 0; k < 3; ++k)
-    {
-        smc->rls.P[1][k] = 0.0f;
-        smc->rls.P[k][1] = 0.0f;
-    }
-    /* 给 theta[1] 的对角一个小正数以避免数值奇异 */
-    smc->rls.P[1][1] = RLS_P_MIN;
+    /* 仅有效参数维度设置初始协方差，未使用的维度保持为零。 */
     smc->rls.initialized = 1;
+    if (theta0 != NULL && theta0[0] > 0.0f)
+    {
+        smc->state.mass_estimate =
+            clampf_fast(theta0[0], smc->params.mass_min,
+                        smc->params.mass_max);
+    }
 }
 
 /* ---------- 辅助实现：简单工具与 RLS 更新 ---------- */
@@ -204,19 +284,31 @@ static float clampf_fast(float v, float lo, float hi)
     return v;
 }
 
-static void symmetrize_and_limit_P(float P[3][3])
+static uint8_t is_valid_float(float value)
 {
-    for (int i = 0; i < 3; ++i)
+    return (uint8_t)((value == value) && (value < 3.4028235e38f) &&
+                     (value > -3.4028235e38f));
+}
+
+/**
+ * @brief 消除浮点运算导致的协方差非对称，并限制其数值范围。
+ * @note 对角线保留最小幅值，防止后续增益计算完全失去可更新性。
+ */
+static void symmetrize_and_limit_P(
+    float P[SMC_RLS_MAX_PARAMS][SMC_RLS_MAX_PARAMS],
+    uint8_t parameter_count)
+{
+    for (uint8_t i = 0; i < parameter_count; ++i)
     {
-        for (int j = i + 1; j < 3; ++j)
+        for (uint8_t j = i + 1; j < parameter_count; ++j)
         {
             float s = 0.5f * (P[i][j] + P[j][i]);
             P[i][j] = P[j][i] = s;
         }
     }
-    for (int i = 0; i < 3; ++i)
+    for (uint8_t i = 0; i < parameter_count; ++i)
     {
-        for (int j = 0; j < 3; ++j)
+        for (uint8_t j = 0; j < parameter_count; ++j)
         {
             if (P[i][j] > RLS_P_MAX)
                 P[i][j] = RLS_P_MAX;
@@ -228,67 +320,78 @@ static void symmetrize_and_limit_P(float P[3][3])
     }
 }
 
-static void rls_update(SMC_Controller_t *smc, const float phi_vec[3], float y)
+/**
+ * @brief 使用遗忘因子递归最小二乘法更新一次参数与协方差。
+ * @param phi_vec 当前样本的回归向量 phi。
+ * @param y 当前样本的实测力矩 tau。
+ *
+ * 核心递推：
+ *   K = P*phi / (lambda_f + phi^T*P*phi)
+ *   theta = theta + K*(y - phi^T*theta)
+ *   P = (P - K*phi^T*P) / lambda_f
+ */
+static void rls_update(
+    SMC_Controller_t *smc,
+    const float phi_vec[SMC_RLS_MAX_PARAMS], float y)
 {
-    /* P * phi */
-    float Pphi[3] = {0};
-    for (int i = 0; i < 3; ++i)
-        for (int j = 0; j < 3; ++j)
+    uint8_t parameter_count = smc->rls.parameter_count;
+    float forgetting = smc->params.rls_forgetting;
+    if (!is_valid_float(forgetting))
+        forgetting = RLS_FORGETTING_MIN;
+    forgetting = clampf_fast(forgetting, RLS_FORGETTING_MIN, RLS_FORGETTING_MAX);
+
+    /* 先缓存 P*phi，供归一化分母和增益 K 共同使用。 */
+    float Pphi[SMC_RLS_MAX_PARAMS] = {0};
+    for (uint8_t i = 0; i < parameter_count; ++i)
+        for (uint8_t j = 0; j < parameter_count; ++j)
             Pphi[i] += smc->rls.P[i][j] * phi_vec[j];
 
-    /* denom = lambda_f + phi^T * P * phi */
+    /* 归一化分母过小或非有限时拒绝本次更新，避免数值发散。 */
     float phiPphi = 0;
-    for (int i = 0; i < 3; ++i)
+    for (uint8_t i = 0; i < parameter_count; ++i)
         phiPphi += phi_vec[i] * Pphi[i];
-    float denom = smc->params.rls_forgetting + phiPphi;
-    if (denom < RLS_DENOM_EPS)
-        denom = RLS_DENOM_EPS;
+    float denom = forgetting + phiPphi;
+    if (!is_valid_float(denom) || denom < RLS_DENOM_EPS)
+        return;
 
-    /* K = Pphi / denom */
-    float K[3];
-    for (int i = 0; i < 3; ++i)
+    /* RLS 增益：当前不确定度越高、激励越强，样本权重越大。 */
+    float K[SMC_RLS_MAX_PARAMS] = {0};
+    for (uint8_t i = 0; i < parameter_count; ++i)
         K[i] = Pphi[i] / denom;
 
-    /* e = y - phi^T theta */
+    /* 力矩预测残差 e = y - phi^T*theta。 */
     float phi_theta = 0;
-    for (int i = 0; i < 3; ++i)
+    for (uint8_t i = 0; i < parameter_count; ++i)
         phi_theta += phi_vec[i] * smc->rls.theta[i];
     float e = y - phi_theta;
 
-    /* theta = theta + K * e */
-    for (int i = 0; i < 3; ++i)
+    /* 用预测残差修正参数估计。 */
+    for (uint8_t i = 0; i < parameter_count; ++i)
         smc->rls.theta[i] += K[i] * e;
-    /* 强制固定摩擦项 theta[1] = 0（不估计摩擦）以避免对摩擦的在线调整 */
-    smc->rls.theta[1] = 0.0f;
 
-    /* P = (P - K * phi^T * P) / lambda_f */
-    float newP[3][3];
-    for (int i = 0; i < 3; ++i)
+    /* 更新协方差；lambda_f<1 时逐步降低旧样本的权重。 */
+    float newP[SMC_RLS_MAX_PARAMS][SMC_RLS_MAX_PARAMS] = {{0}};
+    for (uint8_t i = 0; i < parameter_count; ++i)
     {
-        for (int j = 0; j < 3; ++j)
+        for (uint8_t j = 0; j < parameter_count; ++j)
         {
-            /* phi^T * P column j = sum_k phi[k] * P[k][j] */
-            float phT_P_j = phi_vec[0] * smc->rls.P[0][j] + phi_vec[1] * smc->rls.P[1][j] + phi_vec[2] * smc->rls.P[2][j];
+            /* phi^T*P 的第 j 个分量。 */
+            float phT_P_j = 0.0f;
+            for (uint8_t k = 0; k < parameter_count; ++k)
+                phT_P_j += phi_vec[k] * smc->rls.P[k][j];
             newP[i][j] = smc->rls.P[i][j] - K[i] * phT_P_j;
         }
     }
-    for (int i = 0; i < 3; ++i)
-        for (int j = 0; j < 3; ++j)
-            smc->rls.P[i][j] = newP[i][j] / smc->params.rls_forgetting;
+    for (uint8_t i = 0; i < parameter_count; ++i)
+        for (uint8_t j = 0; j < parameter_count; ++j)
+            smc->rls.P[i][j] = newP[i][j] / forgetting;
 
-    /* 对称化并限制 */
-    symmetrize_and_limit_P(smc->rls.P);
+    /* 抑制长期递推中的舍入误差和协方差异常增长。 */
+    symmetrize_and_limit_P(smc->rls.P, parameter_count);
 
-    /* 为防止 P 在更新中对第1列/行产生耦合，显式清零第1行/列并给对角一个小值 */
-    for (int k = 0; k < 3; ++k)
-    {
-        smc->rls.P[1][k] = 0.0f;
-        smc->rls.P[k][1] = 0.0f;
-    }
-    smc->rls.P[1][1] = RLS_P_MIN;
 
-    /* 参数投影（theta bounds） */
-    for (int i = 0; i < 3; ++i)
+    /* 参数投影到预设物理范围，避免瞬态异常样本产生不可用结果。 */
+    for (uint8_t i = 0; i < parameter_count; ++i)
     {
         if (smc->params.theta_min[i] < smc->params.theta_max[i])
         {
@@ -296,7 +399,7 @@ static void rls_update(SMC_Controller_t *smc, const float phi_vec[3], float y)
         }
     }
 
-    /* 更新质量估计字段并裁剪 */
+    /* theta[0] 始终代表 J，同步到控制器使用的惯量估计字段。 */
     float J_est = smc->rls.theta[0];
     J_est = clampf_fast(J_est, smc->params.mass_min, smc->params.mass_max);
     smc->state.mass_estimate = J_est;

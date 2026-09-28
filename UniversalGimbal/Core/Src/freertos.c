@@ -344,5 +344,12 @@ __weak void FusionInsTask(void const * argument)
 
 /* Private application code --------------------------------------------------*/
 /* USER CODE BEGIN Application */
-
+void NucTimeoutTask(void const * argument)
+{
+    while (1)
+    {
+        NUC_TimeoutCheck();
+        osDelay(10);   // 10ms ??????????
+    }
+}
 /* USER CODE END Application */

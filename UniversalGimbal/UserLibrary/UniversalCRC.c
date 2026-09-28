@@ -284,6 +284,9 @@ uint16_t CRC16_Modbus_Calculate(const uint8_t *data, uint16_t len)
  */ 
 uint16_t CRC16_Calculate(const uint8_t *data, uint16_t len, CRC16_Type_t crc_type) 
 { 
+    if (data == NULL || len == 0)
+        return 0;
+
     switch (crc_type) { 
         case CRC16_CCITT: 
             return CRC16_CCITT_Calculate(data, len); 

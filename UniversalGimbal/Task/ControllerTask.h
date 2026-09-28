@@ -11,13 +11,25 @@
 #include "MouseKeyboard.h"
 #include "VisionTask.h"
 
+#define RC_DBUS_S2_PAD_CTRL 1
+#define RC_DBUS_S2_COMPUTER_CTRL 2
+#define RC_DBUS_S2_DISABLE_CTRL 3
+
+#define RC_SBUS_ET08A_SC_PAD_CTRL 1
+#define RC_SBUS_ET08A_SC_COMPUTER_CTRL 3
+#define RC_SBUS_ET08A_SC_DISABLE_CTRL 2
+
+#define RC_VTM_Switch_PAD_CTRL 0
+#define RC_VTM_Switch_COMPUTER_CTRL 2
+#define RC_VTM_Switch_DISABLE_CTRL 1
+
 #define RC_COMPUTERDATA_FROM_VTM 1
 #define RC_COMPUTERDATA_FROM_PC 2
 
 typedef struct
 {
-    int isEnable;
-
+    int isEnable;   //仅映射使能拨杆
+    int isMaster;   //总开关 不失能且无严重错误
     int isSpinMode;
 
     struct
@@ -63,6 +75,7 @@ typedef struct
 } Controller_t;
 
 void ControllerTask(void const *argument);
+uint8_t Controller_IsNormalControlEnabled(void);
 
 extern Controller_t Controller;
 

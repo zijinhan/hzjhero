@@ -114,7 +114,7 @@ void GM6020_Init(GM6020_t* motor, int ID)
     motor->Position.UnwrapedAfterGear.Set = 0;
     motor->Position.UnwrapedAfterGear.Real = 0;
     motor->Temperature = 0;
-    
+    motor->Torque.Percount = GM6020_TORQUE_PER_COUNT;
     motor->LastOnlineTick = 0;
 
     if (ID >= 1 && ID <= 4)
@@ -131,6 +131,7 @@ void DjiMotor_Update(DjiMotor_t* motor, uint8_t data[8])
     if (motor->Type != MOTOR_TYPE_M2006)
         motor->Temperature = data[6];
 
+    motor->Torque.Real = motor->Current.Real * motor->Torque.Percount;
     motor->LastOnlineTick = HAL_GetTick();
 }
 

@@ -17,7 +17,7 @@
         <TargetCommonOption>
           <Device>STM32F407IGHx</Device>
           <Vendor>STMicroelectronics</Vendor>
-          <PackID>Keil.STM32F4xx_DFP.3.1.1</PackID>
+          <PackID>Keil.STM32F4xx_DFP.3.0.0</PackID>
           <PackURL>https://www.keil.com/pack/</PackURL>
           <Cpu>IRAM(0x20000000-0x2001BFFF) IRAM2(0x2001C000-0x2001FFFF) IROM(0x8000000-0x80FFFFF) CLOCK(25000000) FPU2 CPUTYPE("Cortex-M4") TZ</Cpu>
           <FlashUtilSpec></FlashUtilSpec>
@@ -278,7 +278,7 @@
               <OCR_RVCT4>
                 <Type>1</Type>
                 <StartAddress>0x8000000</StartAddress>
-                <Size>0x100000</Size>
+                <Size>0xc0000</Size>
               </OCR_RVCT4>
               <OCR_RVCT5>
                 <Type>1</Type>
@@ -715,6 +715,11 @@
               <FileType>1</FileType>
               <FilePath>..\ExHardware\RC_SBUS.c</FilePath>
             </File>
+            <File>
+              <FileName>Dwt_Timer.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\ExHardware\Dwt_Timer.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -859,6 +864,11 @@
               <FileName>Smc.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\UserLibrary\Smc.c</FilePath>
+            </File>
+            <File>
+              <FileName>CalibrationUtils.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\UserLibrary\CalibrationUtils.c</FilePath>
             </File>
           </Files>
         </Group>

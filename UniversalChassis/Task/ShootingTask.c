@@ -95,6 +95,14 @@ void ShootingTask(void const *argument)
 
         Motor_UpdateUnwrap(&ChassisShooting.Motor); // 更新拨弹盘的累计角度->解卷绕 注意采样定理
 
+        if (!Controller_IsNormalControlEnabled())
+        {
+            Shooting_Disable();
+            Shooting_StateSend();
+            Shooting_MotorOutput();
+            continue;
+        }
+
         Shooting_StateActions(); // 执行状态行为
 
         Shooting_StateTrans(); // 更新状态

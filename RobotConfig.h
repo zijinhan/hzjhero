@@ -80,7 +80,8 @@ enum RobotNumber
 
 // 0x2:
 // YAW电流转发
-#define BOARD_COMM_YAW_OUTPUT_CANID 0x020
+#define BOARD_COMM_GIMBAL_YAW_OUTPUT_CANID 0x020
+#define BOARD_COMM_CHASSIS_YAWDATA_CANID 0X021
 // 0x3:
 // 状态机、错误标志
 #define BOARD_COMM_CHASSIS_ERROR_CANID      0x030
@@ -94,7 +95,7 @@ enum RobotNumber
 #define BOARD_COMM_CHASSIS_ODOMETER_SPEED_CANID     0x40
 #define BOARD_COMM_GIMBAL_FUSION_INS_SPEED_CANID    0x41
 #define BOARD_COMM_GIMBAL_DEBUGDATA_CANID           0x43
-//#define BOARD_COMM_CHASSIS_YAWPOSITION_CANID 0X44
+
 #define BOARF_COMM_GIMBAL_UIDATA_CANID              0X45
 
 #define REFEREE_CAN_MAX_LEN 192
@@ -105,6 +106,7 @@ enum RobotNumber
 #define ERR_CHASSIS_INERTIAL_INIT (1 << 0)
 #define ERR_CHASSIS_OTHER (1 << 15)
 #define ERR_GIMBAL_INERTIAL_INIT (1 << 0 << 16)
+#define ERR_GIMBAL_INERTIACALI_INIT (1 << 1 << 16)  //云台惯量初始化
 #define ERR_GIMBAL_OTHER (1 << 15 << 16)
 
 // 新增错误标志 与Daemon.Errorflag传的不一样
