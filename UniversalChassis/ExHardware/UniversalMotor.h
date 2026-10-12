@@ -10,6 +10,8 @@
 
 #include "UniversalPID.h"
 
+#define MOTOR_FEEDBACK_TIMEOUT_MS 500  //超时500ms则判断为离线
+
 typedef enum
 {
     MOTOR_TYPE_M3508,
@@ -55,6 +57,13 @@ typedef struct
             float Real;      // 真实值
         } UnwrapedAfterGear; // 经过减速箱后的输出轴总旋转角度 单位:度
     } Position;
+
+    struct 
+    {
+        float Set;
+        float Real;
+        float Percount;
+    } Torque;
 
     int Temperature; // 实际温度值
 

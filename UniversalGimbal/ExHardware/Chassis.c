@@ -168,18 +168,39 @@ void GimbalBoard_ReceiveRefereeBuf2(CAN_RxHeaderTypeDef *canHeader, uint8_t data
     }
 }
 
-// void ChassisBoard_ReceiveYawPosition(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
-// {
-//     switch (canHeader->StdId)
-//     {
-//     case BOARD_COMM_CHASSIS_YAWPOSITION_CANID:
-//         memcpy(&Gimbal.Yaw.Motor.Position.Real, &data[0], 4);
-//         memcpy(&Gimbal.Yaw.Motor.Speed.Real, &data[4], 4);
-//         break;
-//     default:
-//         break;
-//     }
-// }
+/**
+ * @brief 接收底盘板转发的 Yaw 电机反馈，供控制及参数辨识使用。
+ * @note 8 字节布局：[0..1]编码器，[2..3]转速，[4..5]电流，
+ *       [6]温度，[7]底盘侧原始电机反馈有效标志。
+ */
+void ChassisBoard_ReceiveYawData(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8])
+{
+    switch (canHeader->StdId)
+    {
+    case BOARD_COMM_CHASSIS_YAWDATA_CANID:
+        memcpy(&Gimbal.Yaw.Motor.Position.Real, &data[0], 2);
+        memcpy(&Gimbal.Yaw.Motor.Speed.Real, &data[2], 2);
+        memcpy(&Gimbal.Yaw.Motor.Current.Real, &data[4], 2);
+        Gimbal.Yaw.Motor.Temperature = data[6];
+        /* 只有原始反馈有效时才刷新在线时间，避免板间帧制造“假在线”。 */
+        if (data[7])
+        {
+            Gimbal.Yaw.Motor.Torque.Real =
+                Gimbal.Yaw.Motor.Current.Real *
+                GM6020_TORQUE_PER_COUNT;
+            Gimbal.Yaw.Motor.LastOnlineTick = HAL_GetTick();
+        }
+        else
+        {
+            Gimbal.Yaw.Motor.Current.Real = 0;
+            Gimbal.Yaw.Motor.Torque.Real = 0.0f;
+            Gimbal.Yaw.Motor.LastOnlineTick = 0U;
+        }
+        break;
+    default:
+        break;
+    }
+}
 
 /*  以下为发送数据函数  */
 
@@ -318,7 +339,7 @@ void ChassisBoard_SendYawOutput(float YawCurrentSet)
     BoardCommCanMail_t *YawOutputMail = (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
     if (YawOutputMail != NULL)
     {
-        YawOutputMail->ID = BOARD_COMM_YAW_OUTPUT_CANID;
+        YawOutputMail->ID = BOARD_COMM_GIMBAL_YAW_OUTPUT_CANID;
         YawOutputMail->DLC = 2;
         int16_t YawCurrentSet_int16 = (int16_t)YawCurrentSet;
         YawOutputMail->Data[0] = (uint8_t)(YawCurrentSet_int16 >> 8);

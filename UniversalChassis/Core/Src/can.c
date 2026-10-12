@@ -337,7 +337,7 @@ void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef *hcan)
     case BOARD_COMM_RC_VISION_KEY_CANID:
       GimbalBoard_ReceiveRcVision(&RxMessage, Data);
       break;
-    case BOARD_COMM_YAW_OUTPUT_CANID:
+    case BOARD_COMM_GIMBAL_YAW_OUTPUT_CANID:
       GimbalBoard_ReceiveYawOutput(&RxMessage, Data);
       break;
     case BOARD_COMM_GIMBAL_ERROR_CANID:

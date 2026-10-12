@@ -65,3 +65,14 @@ void Motor_UnwrapedAfterGearPositionPID_Calc(Motor_t* motor, PID_t* positionPID,
     PID_Calc(speedPID, motor->Speed.Real, motor->Speed.Set);
     motor->Current.Set = speedPID->Output;
 }
+
+void Motor_OfflineDetect(Motor_t *motor)
+{
+    uint32_t NowTick = HAL_GetTick();
+    if ((NowTick - motor->LastOnlineTick) >= MOTOR_FEEDBACK_TIMEOUT_MS ||
+            motor->LastOnlineTick == 0)
+        motor->isOffline = SET;
+    else
+        motor->isOffline = RESET;
+
+}

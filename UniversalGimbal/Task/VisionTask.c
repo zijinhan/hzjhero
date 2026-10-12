@@ -23,29 +23,15 @@ void VisionTask(void const *argument)
 
     while (1)
     {
-        osThreadSuspend(osThreadGetId());
+        osSignalWait(0x0001, osWaitForever);
 
-        if (Controller.isEnable == RESET || Controller.AimingOn == RESET)
-            continue;
-
-        if (NUC.Pitch_ControlMode == ANGLE_CONTROL)
+        if (Controller.AimingOn && NUC.Pitch_ControlMode == ANGLE_CONTROL)
         {
             Controller.View.Pitch = Vision.NUC->PitchDataRecieve;
         }
-
-        if (NUC.Yaw_ControlMode == ANGLE_CONTROL)
+        if (Controller.AimingOn && NUC.Yaw_ControlMode == ANGLE_CONTROL)
         {
             Controller.View.Yaw = Vision.NUC->YawDataRecieve;
         }
-
-        if (NUC.Pitch_ControlMode == ANGLE_INCRESEMENT_CONTROL)
-        {
-            Controller.View.Pitch = Vision.NUC->PitchDataRecieve + Inertial.Pitch;
-        }
-
-        if (NUC.Yaw_ControlMode == ANGLE_INCRESEMENT_CONTROL)
-        {
-            Controller.View.Yaw = Vision.NUC->YawDataRecieve + Inertial.Yaw;
-        }
-  }
+    }
 }

@@ -57,8 +57,8 @@ void GimbalBoard_SendError(void);
 void GimbalBoard_SendShootingState(void);
 void GimbalBoard_SendState(void);
 void GimbalBoard_SendSpeed(void);
+void GimbalBoard_SendYawData(void);
 void GimbalBoard_SendReferee(const uint8_t *RefereeRxBuf);
-//void GimbalBoard_SendYawPosition(void);
 void Gimbal_Output(void);
 
 extern Gimbal_t Gimbal;

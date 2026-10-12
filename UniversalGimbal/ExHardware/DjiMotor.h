@@ -7,6 +7,15 @@
 
 #include "UniversalMotor.h"
 
+/* GM6020 转矩/电流换算 */
+#define GM6020_TORQUE_CONSTANT          (0.741f)
+#define GM6020_CURRENT_FULL_SCALE       (3.0f)
+#define GM6020_CURRENT_COUNT_FULL_SCALE (16384.0f)
+
+#define GM6020_TORQUE_PER_COUNT \
+    (GM6020_TORQUE_CONSTANT * GM6020_CURRENT_FULL_SCALE / \
+     GM6020_CURRENT_COUNT_FULL_SCALE)
+     
 typedef Motor_t DjiMotor_t;
 typedef DjiMotor_t M3508_t;
 typedef DjiMotor_t M2006_t;

@@ -124,9 +124,10 @@ void ChassisTask(void const *argument)
         Controller.Move.FB.Real = FB / 60.f / Chassis.Wheel->Motor.GearRatio * (2 * PI * WHEEL_RADIUS) * arm_cos_f32(DEG2RAD(Inertial.Pitch));
         Controller.Move.LR.Real = LR / 60.f / Chassis.Wheel->Motor.GearRatio * (2 * PI * WHEEL_RADIUS) * arm_cos_f32(DEG2RAD(Inertial.Roll));
         GimbalBoard_SendSpeed();
+        GimbalBoard_SendYawData();
 
         // 使能控制
-        if (Controller.isEnable == RESET)
+        if (!Controller_IsNormalControlEnabled())
         {
             Chassis_Disable();
             continue;

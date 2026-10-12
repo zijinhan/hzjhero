@@ -80,6 +80,6 @@ uint8_t RingBuffer_IsFull(RingBufferTypeDef_t *ringBuf);
 uint16_t RingBuffer_GetByteUsed(RingBufferTypeDef_t *ringBuf);
 uint8_t RingBuffer_GetChecksum(RingBufferTypeDef_t *ringBuf);
 
-void DWT_Init(void);
+//void DWT_Init(void);
 void Soft_UART_SendByte(uint8_t data);
 #endif 

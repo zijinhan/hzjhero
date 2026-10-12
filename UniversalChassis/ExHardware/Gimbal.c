@@ -164,10 +164,24 @@ void GimbalBoard_ReceiveYawOutput(CAN_RxHeaderTypeDef *canHeader, uint8_t data[8
 {
     switch (canHeader->StdId)
     {
-    case BOARD_COMM_YAW_OUTPUT_CANID:
-        Gimbal.MotorYaw.Current.Set = (int16_t)((data[0] << 8) | data[1]);
+    case BOARD_COMM_GIMBAL_YAW_OUTPUT_CANID:
+    {
+        uint32_t OtherErrors =
+            Daemon.ErrorFlag & ~ERR_GIMBAL_INERTIACALI_INIT;
+        uint8_t InertiaCalibrationActive =
+            (uint8_t)(READ_BIT(Daemon.ErrorFlag,
+                               ERR_GIMBAL_INERTIACALI_INIT) &&
+                      (OtherErrors == 0U));
+
+        if (Controller_IsNormalControlEnabled() ||
+            InertiaCalibrationActive)
+            Gimbal.MotorYaw.Current.Set =
+                (int16_t)((data[0] << 8) | data[1]);
+        else
+            Gimbal.MotorYaw.Current.Set = 0;
         Gimbal_Output();
         break;
+    }
     default:
         break;
     }
@@ -358,18 +372,33 @@ void GimbalBoard_SendReferee(const uint8_t *RefereeRxBuf)
     }
 }
 
-// void GimbalBoard_SendYawPosition(void)
-// {
-//     BoardCommCanMail_t *YawPositionMail = (BoardCommCanMail_t *)osMailAlloc(BoardCommTxMailQueue, 0);
-//     if (YawPositionMail != NULL)
-//     {
-//         YawPositionMail->ID = BOARD_COMM_CHASSIS_YAWPOSITION_CANID;
-//         YawPositionMail->DLC = 8;
-//         memcpy(&YawPositionMail->Data[0], (uint8_t *)&Gimbal.MotorYaw.Position.Real, 4);
-//         memcpy(&YawPositionMail->Data[4], (uint8_t *)&Gimbal.MotorYaw.Speed.Real, 4);
-//         osMailPut(BoardCommTxMailQueue, YawPositionMail);
-//     }
-// }
+/**
+ * @brief 将底盘板直连的 Yaw 电机反馈转发给云台板。
+ * @note 8 字节布局：[0..1]编码器，[2..3]转速，[4..5]电流，
+ *       [6]温度，[7]原始电机反馈有效标志。
+ */
+void GimbalBoard_SendYawData(void)
+{
+    BoardCommCanMail_t *YawDataMail =
+        (BoardCommCanMail_t *)osMailCAlloc(BoardCommTxMailQueue, 0);
+    if (YawDataMail != NULL)
+    {
+        YawDataMail->ID = BOARD_COMM_CHASSIS_YAWDATA_CANID;
+        YawDataMail->DLC = 8;
+        memcpy(&YawDataMail->Data[0], (uint8_t *)&Gimbal.MotorYaw.Position.Real, 2);
+        memcpy(&YawDataMail->Data[2], (uint8_t *)&Gimbal.MotorYaw.Speed.Real, 2);
+        memcpy(&YawDataMail->Data[4], (uint8_t *)&Gimbal.MotorYaw.Current.Real, 2);
+        YawDataMail->Data[6] = (uint8_t)Gimbal.MotorYaw.Temperature;
+        /* 显式转发在线状态，防止持续发送的板间帧掩盖电机反馈超时。 */
+        YawDataMail->Data[7] =
+            (uint8_t)((Gimbal.MotorYaw.LastOnlineTick != 0U) &&
+                      ((HAL_GetTick() -
+                        Gimbal.MotorYaw.LastOnlineTick) <=
+                       MOTOR_FEEDBACK_TIMEOUT_MS));
+        if (osMailPut(BoardCommTxMailQueue, YawDataMail) != osOK)
+            osMailFree(BoardCommTxMailQueue, YawDataMail);
+    }
+}
 
 void Gimbal_Output(void)
 {

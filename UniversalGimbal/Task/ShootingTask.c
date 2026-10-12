@@ -96,19 +96,29 @@ void ShootingTask(void const *argument)
         // 检查底盘拨弹盘状态
         ChassisShootingErrors();
 
+<<<<<<< HEAD
         // 底盘使能命令：边沿检测
          if (Controller.isEnable != PrevEnableState)
+=======
+        // 使能失能控制
+        if (Controller.isMaster != PrevEnableState)
+>>>>>>> 6daed2cbb10a4a15aaff49533f64a8f776621375
         {
-            if (Controller.isEnable == RESET)
+            if (Controller.isMaster == RESET)
             {
                 ChassisBoard_SendShooting(GIMBAL_CMD_DISABLE);
             }
+<<<<<<< HEAD
             else            
+=======
+
+            if (Controller.isMaster == SET && PrevEnableState == RESET)
+>>>>>>> 6daed2cbb10a4a15aaff49533f64a8f776621375
             {
                 ChassisBoard_SendShooting(GIMBAL_CMD_ENABLE);
             }
 
-            PrevEnableState = Controller.isEnable;
+            PrevEnableState = Controller.isMaster;
         }
 
         // 当前处于失能状态：电平处理
@@ -130,8 +140,16 @@ void ShootingTask(void const *argument)
                 Shooting.LastFeedingTick = HAL_GetTick();
         }
 
+<<<<<<< HEAD
         // 摩擦轮速度控制
         if (Controller.FrictionOn == SET && isFatalError != 0 && Controller.isEnable == SET && isFeederReady != 0)
+=======
+        SelfAdaptInitSpeed();
+        DetectAllowance42mm();
+
+        // 摩擦轮控制
+        if (Controller.FrictionOn == SET && isFatalError != 0 && Controller.isMaster == SET && isFeederReady != 0)
+>>>>>>> 6daed2cbb10a4a15aaff49533f64a8f776621375
         {
                 Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Set = FRICTIONSETSPEED;
                 Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Set = -FRICTIONSETSPEED;

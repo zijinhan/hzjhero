@@ -13,10 +13,6 @@
 #define SBUS_FRAME_LENGTH   25
 #define SBUS_CHANNEL_NUM    16
 
-#define RC_SBUS_ET08A_SC_PAD_CTRL 1
-#define RC_SBUS_ET08A_SC_COMPUTER_CTRL 3
-#define RC_SBUS_ET08A_SC_DISABLE_CTRL 2
-
 typedef struct 
 {
     // 纯接收 与实际手柄映射无关

@@ -20,6 +20,11 @@ Key_t isComputerMode;
 
 static uint32_t LastSbusFrameSequence = 0;
 
+uint8_t Controller_IsNormalControlEnabled(void)
+{
+    return (uint8_t)(Controller.isMaster == SET);
+}
+
 void Controller_Pad_DBUS(void);
 void Controller_Pad_SBUS(void);
 void Controller_Pad_VTM(void);
@@ -45,7 +50,7 @@ void ControllerTask(void const *argument)
     RC_VTM_Init();
 
     Controller.isEnable = RESET;
-    Daemon.ErrorFlag = 0;
+    Controller.isMaster = RESET;
     Shooting.DeployModeOn = RESET;
     Shooting.Sight.SightYawOn = RESET;
     Shooting.Sight.SightPitchOn = RESET;
@@ -83,22 +88,30 @@ void ControllerTask(void const *argument)
                (NowTick - RC_SBUS.LastOnlineTick < 100 && (RC_SBUS.Pad.SC == 1 || RC_SBUS.Pad.SC == 3)) ||      // 当SBUS在线 并且SC拨杆不在中位
                ((NowTick - RC_DBUS.LastOnlineTick >= 100 && NowTick - RC_SBUS.LastOnlineTick >= 100) &&         // DBUS和SBUS均掉线
                 NowTick - RC_VTM.LastOnlineTick < 100 && (RC_VTM.Pad.Switch == 0 || RC_VTM.Pad.Switch == 2))    // VTM在线 并且Switchwitch不在中位
-            ) 
-            && !Daemon.ErrorFlag)
+            ))
             Controller.isEnable = SET;
         else
             Controller.isEnable = RESET;
 
-        // if (RC_SBUS.NewFrameFlag)
-        // {
-        //     ChassisBoard_SendSBUS();
-        //     RC_SBUS.NewFrameFlag = 0;
-        // }
+        if ((Controller.isEnable) && (!Daemon.ErrorFlag))
+            Controller.isMaster = SET;
+        else
+            Controller.isMaster = RESET;
 
         if (LastSbusFrameSequence != RC_SBUS_FrameSequence)
         {
             LastSbusFrameSequence = RC_SBUS_FrameSequence;
             ChassisBoard_SendSBUS();
+        }
+
+        if (!Controller.isMaster)
+        {
+            Controller.Move.FB.Set = 0.0f;
+            Controller.Move.LR.Set = 0.0f;
+            Controller.FrictionOn = RESET;
+            Controller.ShootingOn = RESET;
+            Controller.AimingOn = RESET;
+            continue;
         }
 
         if (NowTick - RC_DBUS.LastOnlineTick < 100) // 如果DBUS在线 采用DBUS控制
@@ -308,15 +321,6 @@ void Controller_MouseKeyboard(void)
             if (NUC.Yaw_ControlMode == ANGLE_CONTROL)
             {
                 Controller.View.Yaw = Vision.NUC->YawDataRecieve;
-            }
-
-            if (NUC.Pitch_ControlMode == ANGLE_INCRESEMENT_CONTROL)
-            {
-                Controller.View.Pitch = Vision.NUC->PitchDataRecieve + Inertial.Pitch;
-            }
-            if (NUC.Yaw_ControlMode == ANGLE_INCRESEMENT_CONTROL)
-            {
-                Controller.View.Yaw = Vision.NUC->YawDataRecieve + Inertial.Yaw;
             }
         }
     }

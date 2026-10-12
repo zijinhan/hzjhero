@@ -16,6 +16,12 @@
 
 Controller_t Controller = {0};
 
+uint8_t Controller_IsNormalControlEnabled(void)
+{
+    return (uint8_t)((Controller.isEnable == SET) &&
+                     (Daemon.ErrorFlag == 0U));
+}
+
 void Controller_Pad_DBUS(void);
 void Controller_Pad_SBUS(void);
 void Controller_MouseKeyboard(void);
@@ -36,7 +42,6 @@ void ControllerTask(void const *argument)
     RC_Vision_Init();
 
     Controller.isEnable = RESET;
-    Daemon.ErrorFlag = 0;
     Controller.isSpinMode = RESET;
     Controller.Move.FB.Set.Raw = 0;
     Controller.Move.LR.Set.Raw = 0;
@@ -57,8 +62,7 @@ void ControllerTask(void const *argument)
                (NowTick - RC_SBUS.LastOnlineTick < 100 && (RC_SBUS.Pad.SC == 1 || RC_SBUS.Pad.SC == 3)) ||      // 当SBUS在线 并且SC拨杆不在中位
                ((NowTick - RC_DBUS.LastOnlineTick >= 100 && NowTick - RC_SBUS.LastOnlineTick >= 100) &&         // DBUS和SBUS均掉线
                 NowTick - RC_VTM.LastOnlineTick < 100 && (RC_VTM.Pad.Switch == 0 || RC_VTM.Pad.Switch == 2))    // VTM在线 并且Switchwitch不在中位
-            ) 
-            && !Daemon.ErrorFlag )
+            ))
             Controller.isEnable = SET;
         else
             Controller.isEnable = RESET;

@@ -32,6 +32,7 @@ uint32_t CRC16_VerifyChecksum(uint8_t* pchMessage, uint32_t dwLength);
 void CRC16_AppendChecksum(uint8_t* pchMessage, uint32_t dwLength);
 
 
-HAL_StatusTypeDef CRC16_Verify(const uint8_t *data, uint16_t len, CRC16_Type_t );
+uint16_t CRC16_Calculate(const uint8_t *data, uint16_t len, CRC16_Type_t crc_type);
+HAL_StatusTypeDef CRC16_Verify(const uint8_t *data, uint16_t len, CRC16_Type_t crc_type);
 uint16_t CRC16_Append(uint8_t *data, uint16_t data_len, CRC16_Type_t crc_type);
 #endif
