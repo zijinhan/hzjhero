@@ -24,6 +24,6 @@ void DM4310_Enable(DM4310_t* motor);
 void DM4310_Disable(DM4310_t* motor);
 void DM4310_SetZero(DM4310_t* motor);
 
-static uint16_t float_to_uint(float x, float x_min, float x_max, int bits);
-static float uint_to_float(int x_int, float x_min, float x_max, int bits);
+//static uint16_t float_to_uint(float x, float x_min, float x_max, int bits);
+//static float uint_to_float(int x_int, float x_min, float x_max, int bits);
 #endif

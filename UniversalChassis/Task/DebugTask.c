@@ -26,10 +26,11 @@ void DebugTask(void const *argument)
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
         
         
-        DebugData.Value[0] = (float)Chassis.Wheel[WHEEL_FL].Motor.Speed.Real / Chassis.Wheel[WHEEL_FL].Motor.GearRatio; // 前左轮 实际轮速(rpm)
-        DebugData.Value[1] = (float)Chassis.Wheel[WHEEL_FR].Motor.Speed.Real / Chassis.Wheel[WHEEL_FR].Motor.GearRatio; // 前右轮 实际轮速(rpm)
-        DebugData.Value[2] = (float)Chassis.Wheel[WHEEL_RL].Motor.Speed.Real / Chassis.Wheel[WHEEL_RL].Motor.GearRatio; // 后左轮 实际轮速(rpm)
-        DebugData.Value[3] = (float)Chassis.Wheel[WHEEL_RR].Motor.Speed.Real / Chassis.Wheel[WHEEL_RR].Motor.GearRatio; // 后右轮 实际轮速(rpm)
+        
+        DebugData.Value[0] = Gimbal.MotorYaw.Current.Real; 
+        DebugData.Value[1] = 0;
+        DebugData.Value[2] = 0;
+        DebugData.Value[3] = 0;
 
         
         //DebugData.Value[4] = (float)Controller.isSpinMode;                                               

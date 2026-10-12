@@ -65,13 +65,13 @@ void DebugTask(void const *argument)
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
 
         //DebugData.Value[0] = Gimbal.Pitch.SpeedPID.P;             //Shooting.Friction_Synchronize.SpeedPID.P //Shooting.Friction[0].Motor.Speed.Real
-        DebugData.Value[0] = Gimbal.Pitch.SpeedPID.P;       //Shooting.Friction_Synchronize.SpeedPID.P //Shooting.Friction[0].Motor.Speed.Real
-        DebugData.Value[1] = Gimbal.Pitch.SpeedPID.I;               //Shooting.Friction_Synchronize.SpeedPID.D
-        DebugData.Value[2] = Gimbal.Pitch.SpeedPID.Output;  
-        DebugData.Value[3] = Gimbal.Pitch.FinalOutput;
-        DebugData.Value[4] = Gimbal.Pitch.Motor.Current.Set;
-        DebugData.Value[5] = Gimbal.Pitch.Motor.Current.Real;
-    
+        DebugData.Value[0] = Gimbal.Pitch.Motor.Current.Real;     //Shooting.Friction_Synchronize.SpeedPID.P //Shooting.Friction[0].Motor.Speed.Real
+        DebugData.Value[1] = Shooting.Friction[SHOOTING_FRI_R].Motor.Current.Real;               //Shooting.Friction_Synchronize.SpeedPID.D
+        DebugData.Value[2] = Shooting.Friction[SHOOTING_FRI_L].Motor.Current.Real;  
+        DebugData.Value[3] = 0;
+        DebugData.Value[4] = 0;
+        DebugData.Value[5] = 0;
+
         //DebugData.Value[6] = Shooting.Friction[0].Motor.Speed.Real;
         // DebugData.Value[0] = Referee.ShootData.InitialSpeed; //-Shooting.Friction[1].Motor.Speed.Real
 
