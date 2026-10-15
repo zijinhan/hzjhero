@@ -61,7 +61,6 @@ float tempp = 1.2f;
 extern osThreadId VisionHandle;
 void NUC_Fixed_frame_processing(void);
 
-
 void Float32ToUint8Array(float data, uint8_t *buf)
 {
     memcpy(buf, &data, sizeof(float));
@@ -87,7 +86,7 @@ void NUC_Init(void)
 	DWT_Init(SystemCoreClock / 1000000);
 	
     /* 状态机初始化 */
-    NUC.State = NUC_STATE_UNSYNC;
+    NUC.NUC_State = NUC_STATE_UNSYNC;
     NUC.LastRxTimeUs = 0;
 	
 		NUC.NUC_RXNUM=0;
@@ -126,7 +125,7 @@ static void NUC_SyncPacketHandler(void)
 //下位机发送业务包
 void NUC_SendConfig(float Q[4])
 {
-    if (NUC.State != NUC_STATE_RUNNING)//只在这一状态下循环基础业务
+    if (NUC.NUC_State != NUC_STATE_RUNNING)//只在这一状态下循环基础业务
         return;
 
     memset(NucTxBuf, 0, 88);
@@ -265,7 +264,7 @@ void NUC_RxCallback(uint8_t *rxBuf, int rxSize)
 		    && rxBuf[51] == 0x55 
 				&& CRC16_Verify(rxBuf, NUC_PACKAGE_LENGTH, CRC16_CCITT) == HAL_OK)
 	{
-			NUC.State = NUC_STATE_RUNNING;
+			NUC.NUC_State = NUC_STATE_RUNNING;
 			NUC_SendConfig(Inertial.Q);
 			memcpy(NucRxBuf, rxBuf, NUC_PACKAGE_LENGTH);
 			NUC_Fixed_frame_processing();
@@ -276,7 +275,7 @@ void NUC_RxCallback(uint8_t *rxBuf, int rxSize)
 	else if(rxBuf[0] == 0xAA && rxBuf[1] == 0xAA 
 				&& CRC16_Verify(rxBuf, NUC_SYNC_PACKAGE_LENGTH, CRC16_CCITT) == HAL_OK)
 	{
-			NUC.State = NUC_STATE_RUNNING;
+			NUC.NUC_State = NUC_STATE_RUNNING;
 		
 			memcpy(NucSyncRxBuf, rxBuf, NUC_SYNC_PACKAGE_LENGTH);
 			NUC_SyncPacketHandler();   //回包
@@ -307,7 +306,7 @@ void NUC_Fixed_frame_processing()
 	
     if (diff_us >= 50000)
     {
-        NUC.State = NUC_STATE_UNSYNC;
+        NUC.NUC_State = NUC_STATE_UNSYNC;
         NUC.ErrorCount++;
         return;
     }
@@ -315,9 +314,11 @@ void NUC_Fixed_frame_processing()
 		NUC.LastRxTimeUs = local_us;
 
     NUC.Yaw_ControlMode = NucRxBuf[12];
+    //Controller.GimbalCtrlMode.YawCtrlMode = NUC.Yaw_ControlMode;
     Uint8ArrayToFloat32(&NUC.YawDataRecieve, &NucRxBuf[13]);
 
     NUC.Pitch_ControlMode = NucRxBuf[18];
+    //Controller.GimbalCtrlMode.PitchCtrlMode = NUC.Pitch_ControlMode;
     Uint8ArrayToFloat32(&NUC.PitchDataRecieve, &NucRxBuf[19]);
 
     NUC.VisonResult = NucRxBuf[24];
@@ -343,13 +344,13 @@ void NUC_Fixed_frame_processing()
 
 void NUC_TimeoutCheck(void)
 {
-    if (NUC.State == NUC_STATE_UNSYNC)
+    if (NUC.NUC_State == NUC_STATE_UNSYNC)
         return;
 
     uint64_t now_us = DWT_GetTimeline_us();
     if (now_us - NUC.LastRxTimeUs >= 100000)
     {
-        NUC.State = NUC_STATE_UNSYNC;
+        NUC.NUC_State = NUC_STATE_UNSYNC;
     }
 }
 

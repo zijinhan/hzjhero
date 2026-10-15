@@ -69,6 +69,13 @@ typedef struct
         float PitchVisionOffset_LittlePowerRune;
     } View; // degree
 
+    struct 
+    {
+        uint8_t isUseNUC;
+        uint8_t YawCtrlMode;
+        uint8_t PitchCtrlMode;
+    } GimbalCtrlMode;
+    
     uint8_t ComputerDataSource;
 
     int isGimbalLockOn;

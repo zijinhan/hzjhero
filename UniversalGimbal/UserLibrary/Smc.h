@@ -9,6 +9,22 @@
 
 #define SMC_RLS_MAX_PARAMS 3U
 
+/* 私有宏定义 */
+#define SIGN(x) ((x) > 0 ? 1 : ((x) < 0 ? -1 : 0))
+#define SAT(x, phi) ((x) > (phi) ? 1 : ((x) < -(phi) ? -1 : (x) / (phi)))
+
+/* 数值保护 */
+#define RLS_DENOM_EPS (1e-6f)
+#define RLS_P_MAX (1e12f)
+#define RLS_P_MIN (1e-9f)
+#define RLS_FORGETTING_MIN (0.9f)
+#define RLS_FORGETTING_MAX (1.0f)
+#define RLS_EXCITATION_MIN (1e-4f)
+#define YAW_COULOMB_SMOOTH_SPEED (0.1f)
+#define YAW_IDENTIFY_MIN_SPEED (0.05f)
+/* 小的门限：当目标速度较小时使用 static 近似（位置控制场景） */
+#define TARGET_VEL_EPS (1e-6f)
+
 /* ---------- SMC 参数（用户可配置） ----------
  * 说明（单位）：
  *  - lambda:    1/s        （滑模面系数，lambda*e 的单位为 rad/s）

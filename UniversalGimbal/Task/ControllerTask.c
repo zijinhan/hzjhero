@@ -51,7 +51,7 @@ void ControllerTask(void const *argument)
 
     Controller.isEnable = RESET;
     Controller.isMaster = RESET;
-    Shooting.DeployModeOn = RESET;
+    //Shooting.DeployModeOn = RESET;
     Shooting.Sight.SightYawOn = RESET;
     Shooting.Sight.SightPitchOn = RESET;
     Controller.FrictionOn = RESET;
@@ -72,6 +72,9 @@ void ControllerTask(void const *argument)
     Controller.ComputerDataSource = RC_COMPUTERDATA_FROM_VTM;
     Controller.View.YawVisionOffset_LittlePowerRune = 0.969999552;
     Controller.View.PitchVisionOffset_LittlePowerRune = 1.51999843 - 0.00499986345;
+    Controller.GimbalCtrlMode.isUseNUC = RESET;
+    Controller.GimbalCtrlMode.YawCtrlMode = ANGLE_CONTROL;
+    Controller.GimbalCtrlMode.PitchCtrlMode = ANGLE_CONTROL;
 
     Key_Init(&Controller.PadS1.Up, 0);
     Key_Init(&Controller.PadS1.Down, 0);
@@ -114,6 +117,21 @@ void ControllerTask(void const *argument)
             continue;
         }
 
+        Controller.GimbalCtrlMode.isUseNUC = Controller.AimingOn || (isComputerMode.Value && Controller.ComputerDataSource == RC_COMPUTERDATA_FROM_PC);
+        if (!Controller.GimbalCtrlMode.isUseNUC)
+        {
+            Controller.GimbalCtrlMode.YawCtrlMode = ANGLE_CONTROL;
+            Controller.GimbalCtrlMode.PitchCtrlMode = ANGLE_CONTROL;
+        }
+        else
+        {
+            if (NUC.NUC_State == NUC_STATE_RUNNING && NUC.LastOnlineTick < 100 && NUC.LastOnlineTick != 0)
+            {
+                Controller.GimbalCtrlMode.YawCtrlMode = NUC.Yaw_ControlMode;
+                Controller.GimbalCtrlMode.PitchCtrlMode = NUC.Pitch_ControlMode;
+            }
+        }
+        
         if (NowTick - RC_DBUS.LastOnlineTick < 100) // 如果DBUS在线 采用DBUS控制
         {
             switch (RC_DBUS.Pad.S2)
@@ -138,7 +156,7 @@ void ControllerTask(void const *argument)
                 break;
             }
         }
-        else if (NowTick - RC_SBUS.LastOnlineTick < 100)
+        else if (NowTick - RC_SBUS.LastOnlineTick < 100)    // 如果SBUS在线 采用SBUS控制
         {
             switch (RC_SBUS.Pad.SC)
             {
@@ -162,17 +180,17 @@ void ControllerTask(void const *argument)
                 break;
             }
         }
-        else // 如果DUBS掉线 VTM在线 采用VTM控制
+        else // 如果DUBS\SBUS掉线 VTM在线 采用VTM控制
         {
             switch (RC_VTM.Pad.Switch)
             {
             case RC_VTM_Switch_PAD_CTRL: // 左
                 Controller_Pad_VTM();
                 break;
-            case RC_VTM_Switch_COMPUTER_CTRL: // 中
+            case RC_VTM_Switch_COMPUTER_CTRL: // 右
                 Controller_MouseKeyboard();
                 break;
-            case RC_VTM_Switch_DISABLE_CTRL: // 右
+            case RC_VTM_Switch_DISABLE_CTRL: // 中
             default:
                 isComputerMode.Value = 0;
                 Controller.Move.FB.Set = 0;

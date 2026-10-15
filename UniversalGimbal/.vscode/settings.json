@@ -31,5 +31,6 @@
         "universalmotor.h": "c",
         "universalpid.h": "c",
         "dm4310.h": "c"
-    }
+    },
+    "cmake.sourceDirectory": "F:/BaiduSyncdisk/File express/PIP/Uni-Hero/UniversalGimbal/Drivers/CMSIS/NN"
 }

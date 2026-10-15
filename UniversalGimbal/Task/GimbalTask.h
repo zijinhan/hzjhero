@@ -12,45 +12,14 @@
 #include "DjiMotor.h"
 #include "UniversalPID.h"
 
-/* Pitch 静态辨识：每个角度先等待稳定，再在该角度保持并采样。 */
-#define PITCH_CALI_SETTLE_MS 1000U
-#define PITCH_CALI_HOLD_MS 4000U
-#define PITCH_CALI_MIN_SAMPLES 1000U
-
-/* Pitch 动态辨识：静态重力参数作为初值，通过多频正弦轨迹辨识惯量 J。 */
-#define PITCH_DYNAMIC_SETTLE_MS 1000U
-#define PITCH_DYNAMIC_SEGMENT_MS 8000U
-#define PITCH_DYNAMIC_TOTAL_MS 24000U
-#define PITCH_DYNAMIC_MIN_SAMPLES 5000U
-#define PITCH_DYNAMIC_CURRENT_LIMIT 14900
-#define PITCH_DYNAMIC_MIN_ACCEL 0.10f
-
-/* Yaw 动态辨识：按固定时长切换激励频率，并限制总测试时间和有效样本条件。 */
-#define YAW_CALI_SEGMENT_MS 12000U
-#define YAW_CALI_TOTAL_MS 240000U
-#define YAW_CALI_MIN_SAMPLES 5000U
-#define YAW_CALI_CURRENT_LIMIT 14900
-#define YAW_CALI_MIN_SPEED 0.05f
-
-/** @brief 云台参数辨识状态机；FAILED 会保持锁存，禁止进入正常控制。 */
-typedef enum
-{
-    GIMBAL_InertiaCali_MODE_NONE           = 0,
-    GIMBAL_InertiaCali_MODE_WAITING        = 1,
-    GIMBAL_InertiaCali_MODE_PITCH_STATIC   = 2,
-    GIMBAL_InertiaCali_MODE_PITCH_DYNAMIC  = 3,
-    GIMBAL_InertiaCali_MODE_YAW_DYNAMIC    = 4,
-    GIMBAL_InertiaCali_MODE_SAVING         = 5,
-    GIMBAL_InertiaCali_MODE_FAILED         = 6
-} GimbalInertiaCaliMode_t;
-
-typedef struct
-{
-    uint32_t TimeStamp;  /**< 标定版本标记；修改宏可强制重新辨识。 */
-    float YawTheta[3];   /**< Yaw 三维参数：[J, B, Fc]。 */
-    float PitchTheta[3]; /**< Pitch 三维参数：[J, Gs, Gc]。 */
-    uint32_t Checksum;   /**< 覆盖本字段之前所有字节的校验值。 */
-} Gimbal_InertiaCaliData_t;
+#define PITCH_LIMIT_MARGIN_DEG      2.f   // 相对原编码器边界的预留角度
+#define PITCH_LIMIT_BRAKE_ACCEL     2.f   // 待实测：可保证的制动减速度 rad/s²
+#define PITCH_LIMIT_DELAY           0.05f // 待实测：反馈及控制响应时间 s
+#define PITCH_LIMIT_SPEED_MAX       1.f   // 新模式的相对角速度上限 rad/s
+#define PITCH_LIMIT_RETURN_SPEED    0.2f  // 越过软件边界后的恢复速度上限 rad/s
+#define PITCH_LIMIT_POSITION_KP     4.f   // 距离转换为速度的系数 1/s
+#define PITCH_LIMIT_SPEED_HYST      0.02f // 制动接管退出滞回 rad/s
+#define PITCH_LIMIT_ACCEL_MAX       2.f   // 示例：允许的目标角加速度 rad/s²
 
 typedef struct
 {
@@ -59,6 +28,8 @@ typedef struct
         GM6020_t Motor;
         PID_t PositionPID;
         PID_t SpeedPID;
+
+        float PitchCompensate[3];
 
         float EncoderOffset;
         int UseEncoderFeedback;
@@ -96,42 +67,23 @@ typedef struct
 
 } Gimbal_t;
 
-/* Pitch 动态测试的频率与幅值；轨迹范围为 -20° 到 +30°。 */
-#define PITCH_DYNAMIC_CENTER_DEG 5.0f
+void Gimbal_YawPID_Calc(void);
+void Gimbal_PitchPID_CalcWithConstrain(void);
+void Gimbal_Disable(void);
 
-static const float PitchDynamicFrequenciesHz[] =
-{
-    0.50f, 0.75f, 1.00f
-};
+void Gimbal_Yaw_AngleCtrl(void);
+void Gimbal_Yaw_SpeedCtrl(void);
+void Gimbal_Yaw_ForceCtrl(void);
+void Gimbal_Pitch_AngleCtrl(void);
+void Gimbal_Pitch_SpeedCtrl(void);
+void Gimbal_Pitch_ForceCtrl(void);
 
-static const float PitchDynamicAmplitudesDeg[] =
-{
-    25.0f, 25.0f, 25.0f
-};
-
-/* Yaw 各动态测试段使用的正弦频率与幅值；两数组下标一一对应。 */
-static const float YawDynamicFrequenciesHz[] =
-{
-    0.50f, 0.75f, 1.00f, 1.25f
-};
-
-static const float YawDynamicAmplitudesDeg[] =
-{
-    30.0f, 30.0f, 30.0f, 30.0f
-};
-
-/* Pitch 静态辨识依次停留的目标角度，单位 deg。 */
-static const float PitchStaticAngles[] =
-{
-    -20.0f, -10.0f, 0.0f, 10.0f, 20.0f, 30.0f,
-    20.0f, 10.0f, 0.0f, -10.0f, -20.0f
-};
+void Gimbal_Motor_Output(void);
 
 void GimbalTask(void const *argument);
-uint8_t Gimbal_IsInertiaCalibrationActive(void);
 
+static void Gimbal_ApplyPitchGravityCompensation(const float PitchTheta[SMC_RLS_MAX_PARAMS]);
 extern Gimbal_t Gimbal;
 //extern LPF_1stOrderIIR_t PitchSpeedSet;
-
 
 #endif

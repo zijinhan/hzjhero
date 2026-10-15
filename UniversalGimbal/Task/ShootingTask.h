@@ -66,7 +66,7 @@ typedef struct
         int PreSightPitch;
     } Sight;
 
-    int DeployModeOn;
+    int Feeding_Period_Tick;
 
     int isFritionRealOn;
 

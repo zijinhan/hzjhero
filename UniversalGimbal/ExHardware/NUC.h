@@ -15,26 +15,27 @@ typedef enum
     ANGLE_CONTROL = 0xB4,
     SPEED_CONTROL = 0xF3,
     FORCE_CONTROL = 0xC5
-} Yaw_PITCH_ControlMode_t;
+} Yaw_Pitch_ControlMode_e;
 
 typedef enum
 {
     NO_DETECTED = 0xB4,
     DETECTED_NO_LOCKED = 0xA8,
     DETECTED_AND_LOCKED = 0xB0
-} VisonResult_t;
+} VisonResult_e;
 
 typedef enum
 {
     ENABLE_TO_SHOOT     = 0xA8,
     DISABLE_TO_SHOOT    = 0xB0,
-} ShootingPremision_t;
+} ShootingPremision_e;
 
-typedef enum {
+typedef enum 
+{
     NUC_STATE_UNSYNC = 0,
     NUC_STATE_SYNCING,
     NUC_STATE_RUNNING
-} NUC_State_t;
+} NUC_State_e;
 
 typedef struct
 {
@@ -46,7 +47,6 @@ typedef struct
 
     uint8_t VisonResult;
     uint8_t ShootingPremision;
-
 
     struct
     {
@@ -94,10 +94,10 @@ typedef struct
     int ErrorCount;
     uint32_t LastOnlineTick;
 
-	NUC_State_t State;          // 当前状态
+	NUC_State_e NUC_State;          // 当前状态
     uint64_t LastRxTimeUs;      // 上次收到任意有效包时的本地微秒时间
 	
-	 uint64_t NUC_RXNUM;
+	uint64_t NUC_RXNUM;
 	uint64_t NUC_TXNUM;
 
 	

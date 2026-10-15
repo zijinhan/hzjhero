@@ -185,11 +185,10 @@ static void Shooting_StateActions(void)
     case FEEDER_STATE_FORWARDING_RECOVERY:
     {
         LEDStateChange(LED_B);
+        
         // 仅在刚进入该状态时，设置一次正转恢复的目标
         if (ChassisShooting.PrevState != FEEDER_STATE_FORWARDING_RECOVERY)
-        {
             ChassisShooting.Motor.Position.UnwrapedAfterGear.Set = ChassisShooting.OriginalTarget;
-        }
         break;
     }
     case FEEDER_STATE_FATAL_ERROR:

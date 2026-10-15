@@ -47,17 +47,6 @@ void ShootingTask(void const *argument)
     M3508_Init(&Shooting.Friction[SHOOTING_FRI_R].Motor, 2);
 
     // 摩擦轮采用分段参数 PID参数在计算函数中根据误差大小赋值
-    // PID_InitParam.kP = 7.2;
-    // PID_InitParam.kI = 15;
-    // PID_InitParam.kD = 0.0002;
-    // PID_InitParam.MaxError = FLOAT_MAX_VAL;
-    // PID_InitParam.MaxOutput = 10000;
-    // PID_InitParam.I_Max = 200;
-    // PID_InitParam.DeadBand = 0;
-    // PID_InitParam.IntegralBand = 600;
-    // PID_Init(&Shooting.Friction[SHOOTING_FRI_L].SpeedPID, &PID_InitParam);
-    // LPF_1stOrderIIR_Init(&Shooting.Friction[SHOOTING_FRI_L].SpeedFilter, SHOOTING_TASK_UPDATE_TICK / 1000.f, 12);
-
     PID_InitParam.kP = 7.2;
     PID_InitParam.kI = 10;
     PID_InitParam.kD = 0.00004;
@@ -96,27 +85,14 @@ void ShootingTask(void const *argument)
         // 检查底盘拨弹盘状态
         ChassisShootingErrors();
 
-<<<<<<< HEAD
         // 底盘使能命令：边沿检测
          if (Controller.isEnable != PrevEnableState)
-=======
-        // 使能失能控制
-        if (Controller.isMaster != PrevEnableState)
->>>>>>> 6daed2cbb10a4a15aaff49533f64a8f776621375
         {
             if (Controller.isMaster == RESET)
-            {
                 ChassisBoard_SendShooting(GIMBAL_CMD_DISABLE);
-            }
-<<<<<<< HEAD
-            else            
-=======
 
             if (Controller.isMaster == SET && PrevEnableState == RESET)
->>>>>>> 6daed2cbb10a4a15aaff49533f64a8f776621375
-            {
                 ChassisBoard_SendShooting(GIMBAL_CMD_ENABLE);
-            }
 
             PrevEnableState = Controller.isMaster;
         }
@@ -129,27 +105,22 @@ void ShootingTask(void const *argument)
         }
 
         // 定频射击指令发送控制
-        uint32_t now = HAL_GetTick();
-        uint32_t interval = Controller.AimingOn ? FEEDING_AIMINGON_PERIOD_TICK : FEEDING_PERIOD_TICK;
+        uint32_t NowTick = HAL_GetTick();
+        Shooting.Feeding_Period_Tick = Controller.AimingOn ? FEEDING_AIMINGON_PERIOD_TICK : FEEDING_PERIOD_TICK;
 
         if (Controller.ShootingOn &&Controller.FrictionOn &&isFeederReady &&Referee.PowerHeatData.Shooter42mmBarrelHeat < 105 && 
-            HAL_GetTick() - Shooting.LastFeedingTick > interval &&
+            HAL_GetTick() - Shooting.LastFeedingTick > Shooting.Feeding_Period_Tick &&
             (!Controller.AimingOn ||Controller.AimingOn && Vision.NUC->ShootingPremision == ENABLE_TO_SHOOT))
         {
-                ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
-                Shooting.LastFeedingTick = HAL_GetTick();
+            ChassisBoard_SendShooting(GIMBAL_CMD_SHOOT_ONE);
+            Shooting.LastFeedingTick = HAL_GetTick();
         }
 
-<<<<<<< HEAD
-        // 摩擦轮速度控制
-        if (Controller.FrictionOn == SET && isFatalError != 0 && Controller.isEnable == SET && isFeederReady != 0)
-=======
         SelfAdaptInitSpeed();
-        DetectAllowance42mm();
+        //DetectAllowance42mm();
 
         // 摩擦轮控制
         if (Controller.FrictionOn == SET && isFatalError != 0 && Controller.isMaster == SET && isFeederReady != 0)
->>>>>>> 6daed2cbb10a4a15aaff49533f64a8f776621375
         {
                 Shooting.Friction[SHOOTING_FRI_L].Motor.Speed.Set = FRICTIONSETSPEED;
                 Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Set = -FRICTIONSETSPEED;
@@ -160,11 +131,10 @@ void ShootingTask(void const *argument)
             Shooting.Friction[SHOOTING_FRI_R].Motor.Speed.Set = 0;
         }
 
-        // if (Referee.GameStatus.GameProgress != 4)
-        // {
-        //     SelfAdaptInitSpeed();
-        // }
-        SelfAdaptInitSpeed();
+        if (Referee.GameStatus.GameProgress != 4)
+        {
+            SelfAdaptInitSpeed();
+        }
         
         Shooting_FrictionSpeedPID_Calc(SHOOTING_FRI_L);
         Shooting_FrictionSpeedPID_Calc(SHOOTING_FRI_R);
@@ -173,13 +143,9 @@ void ShootingTask(void const *argument)
         Shooting_MotorOutput();
 
         if (Shooting.Friction[0].Motor.Speed.Real > 1000 && Shooting.Friction[1].Motor.Speed.Real < -1000)
-        {
             Shooting.isFritionRealOn = SET;
-        }
         else
-        {
             Shooting.isFritionRealOn = RESET;
-        }        
     }
 }
 
@@ -189,87 +155,22 @@ void SelfAdaptInitSpeed(void)
 {
     if (Referee.GameStatus.GameProgress != 4)
     {
-        if (Referee.ShootData.InitialSpeed != 0 && isNewShoot != 0)
+        if (Referee.ShootData.InitialSpeed != 0)
         {
             if (Controller.FrictionOn && Referee.ShootData.InitialSpeed > RULESETSINITPEED)
-            {
                 FRICTIONSETSPEED -= 50;
-            }
             else if (Controller.FrictionOn && Referee.ShootData.InitialSpeed < MYSETINITLOWESTSPEED)
-            {
                 FRICTIONSETSPEED += 20;
-            }
+        }    
     }
     else
     {
-        if (Referee.ShootData.InitialSpeed != 0 && isNewShoot != 0)
+        if (Referee.ShootData.InitialSpeed != 0)
         {
             if (Controller.FrictionOn && Referee.ShootData.InitialSpeed > RULESETSINITPEED)
-            {
                 FRICTIONSETSPEED -= 50;
-            }
         }
     }
-    // switch (Referee.GameStatus.GameProgress)
-    // {
-    // case 1:
-    // case 2:
-    // case 3:
-    // case 5:
-    //     if (Referee.ShootData.InitialSpeed != 0 && isNewShoot != 0)
-    //     {
-    //         if (isNewShoot == 1)
-    //         {
-    //             if (Controller.FrictionOn && Referee.ShootData.InitialSpeed > RULESETSINITPEED)
-    //             {
-    //                 FRICTIONSETSPEED -= 50;
-    //             }
-    //             else if (Controller.FrictionOn && Referee.ShootData.InitialSpeed < MYSETINITLOWESTSPEED)
-    //             {
-    //                 FRICTIONSETSPEED += 20;
-    //             }
-    //         }
-
-    //         if (isNewShoot == 2)
-    //         {
-    //             if (Controller.FrictionOn && Shooting.DeployModeOn && Referee.ShootData.InitialSpeed > RULESETSINITPEED)
-    //             {
-    //                 FRICTIONDEPLOYSETSPEED -= 50;
-    //             }
-    //             else if (Controller.FrictionOn && Shooting.DeployModeOn && Referee.ShootData.InitialSpeed < MYSETINITLOWESTSPEED)
-    //             {
-    //                 FRICTIONDEPLOYSETSPEED += 35;
-    //             }
-    //         }
-
-    //         isNewShoot = 0;
-    //     }
-    //     break;
-    // case 4:
-    //     if (Referee.ShootData.InitialSpeed != 0 && isNewShoot != 0)
-    //     {
-    //         if (isNewShoot == 1)
-    //         {
-    //             if (Controller.FrictionOn && Referee.ShootData.InitialSpeed > RULESETSINITPEED)
-    //             {
-    //                 FRICTIONSETSPEED -= 25;
-    //             }
-    //         }
-
-    //         if (isNewShoot == 2)
-    //         {
-    //             if (Controller.FrictionOn && Shooting.DeployModeOn && Referee.ShootData.InitialSpeed > RULESETSINITPEED)
-    //             {
-    //                 FRICTIONDEPLOYSETSPEED -= 50;
-    //             }
-    //         }
-    //         isNewShoot = 0;
-    //     }
-    //     break;
-    // default:
-    //     break;
-    // }
-    
 }
 
 /// @brief 接收底盘发来的错误标志 调整错误标志位
@@ -287,22 +188,16 @@ void ChassisShootingErrors(void)
 
         // 在没有致命错误的前提下，再检查是否有 普通卡弹错误、超热临界
         if (Shooting.Errflag & ERR_FEEDER_STUCK)
-        {
             isFeederReady = 0;
-        }
         else
         {
             DjiMotor_OfflineDetect(&Shooting.Friction[0].Motor);
             DjiMotor_OfflineDetect(&Shooting.Friction[1].Motor);
 
             if (Shooting.Friction[0].Motor.isOffline == SET || Shooting.Friction[1].Motor.isOffline == SET)
-            {
                 isFeederReady = 0;
-            }
             else
-            {
                 isFeederReady = 1;
-            }
         }
     }
 }
@@ -320,8 +215,6 @@ void Shooting_FrictionSynchronizedPID_Calc(void)
 
     Shooting.Friction[SHOOTING_FRI_L].Motor.Current.Set = Shooting.Friction[SHOOTING_FRI_L].SpeedPID.Output + Shooting.Friction_Synchronize[SHOOTING_FRI_L].SpeedPID.Output;
     Shooting.Friction[SHOOTING_FRI_R].Motor.Current.Set = Shooting.Friction[SHOOTING_FRI_R].SpeedPID.Output + Shooting.Friction_Synchronize[SHOOTING_FRI_R].SpeedPID.Output;
-    // Shooting.Friction[SHOOTING_FRI_L].Motor.Current.Set = Shooting.Friction[SHOOTING_FRI_L].SpeedPID.Output;
-    // Shooting.Friction[SHOOTING_FRI_R].Motor.Current.Set = Shooting.Friction[SHOOTING_FRI_R].SpeedPID.Output;
 }
 
 void Shooting_MotorOutput(void)

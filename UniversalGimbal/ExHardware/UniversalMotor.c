@@ -66,6 +66,10 @@ void Motor_UnwrapedAfterGearPositionPID_Calc(Motor_t* motor, PID_t* positionPID,
     motor->Current.Set = speedPID->Output;
 }
 
+/**
+ * @brief 电机离线检测
+ * @param motor 
+ */
 void Motor_OfflineDetect(Motor_t *motor)
 {
     uint32_t NowTick = HAL_GetTick();

@@ -25,6 +25,12 @@ void VisionTask(void const *argument)
     {
         osSignalWait(0x0001, osWaitForever);
 
+        // if (!Controller.AimingOn)
+        // {
+        //     Controller.GimbalCtrlMode.YawCtrlMode = ANGLE_CONTROL;
+        //     Controller.GimbalCtrlMode.PitchCtrlMode = ANGLE_CONTROL;
+        // }
+
         if (Controller.AimingOn && NUC.Pitch_ControlMode == ANGLE_CONTROL)
         {
             Controller.View.Pitch = Vision.NUC->PitchDataRecieve;
