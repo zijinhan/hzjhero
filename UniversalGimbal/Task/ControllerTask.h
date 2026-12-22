@@ -31,6 +31,16 @@ typedef struct
     int isEnable;   //仅映射使能拨杆
     int isMaster;   //总开关 不失能且无严重错误
     int isSpinMode;
+    int RobotState;
+    float PitchStick; /* 归一化遥控 pitch 输入 -1..1 */
+    int BigPitchReady;
+    int SmallPitchReady;
+    int StateAPitchInitDone;
+    uint32_t StateAPitchStableMs;
+    float BigPitchDisableHold;
+    int BigPitchDisableHoldValid;
+    float SmallPitchCenter;
+    float PitchDelta;
 
     struct
     {
@@ -62,7 +72,9 @@ typedef struct
     struct
     {
         float Yaw;
-        float Pitch;
+        float Pitch; /* 保留原接口，degree；双达妙使用下面两个 rad 目标。 */
+        float BigPitch;
+        float SmallPitch;
         float YawVisionOffset;
         float PitchVisionOffset;
         float YawVisionOffset_LittlePowerRune;

@@ -11,6 +11,7 @@
  */
 
 #include "header.h"
+#include "task.h"
 
 #define CONTROLLER_TASK_UPDATE_TICK 10
 
@@ -30,6 +31,190 @@ void Controller_Pad_SBUS(void);
 void Controller_Pad_VTM(void);
 void Controller_MouseKeyboard(void);
 void ChangeControllerComputerDataSource(void);
+
+
+/* 保留原接收机优先级和拨杆定义：原 PAD=A，原 COMPUTER=B。 */
+static int Controller_ReadPitchState(uint32_t now)
+{
+    int mode = ROBOT_STATE_DISABLE;
+    int stick = 1024;
+    if (RC_DBUS.LastOnlineTick != 0U && now - RC_DBUS.LastOnlineTick < 100U)
+    {
+        if (RC_DBUS.Pad.S2 == RC_DBUS_S2_PAD_CTRL) mode = ROBOT_STATE_A;
+        if (RC_DBUS.Pad.S2 == RC_DBUS_S2_COMPUTER_CTRL) mode = ROBOT_STATE_B;
+        stick = RC_DBUS.Pad.CH3;
+    }
+    else if (RC_SBUS.LastOnlineTick != 0U && now - RC_SBUS.LastOnlineTick < 100U)
+    {
+        if (RC_SBUS.Pad.SC == RC_SBUS_ET08A_SC_PAD_CTRL) mode = ROBOT_STATE_A;
+        if (RC_SBUS.Pad.SC == RC_SBUS_ET08A_SC_COMPUTER_CTRL) mode = ROBOT_STATE_B;
+        stick = RC_SBUS.Pad.CH1;
+    }
+    else if (RC_VTM.LastOnlineTick != 0U && now - RC_VTM.LastOnlineTick < 100U)
+    {
+        if (RC_VTM.Pad.Switch == RC_VTM_Switch_PAD_CTRL) mode = ROBOT_STATE_A;
+        if (RC_VTM.Pad.Switch == RC_VTM_Switch_COMPUTER_CTRL) mode = ROBOT_STATE_B;
+        stick = RC_VTM.Pad.CH2;
+    }
+    stick -= 1024;
+    Controller.PitchStick = abs(stick) <= 20 ? 0.0f :
+        ConstrainF(stick / 660.0f, 1.0f, -1.0f);
+    return mode;
+}
+
+/* 只由 ControllerTask 写目标；控制任务按 2 ms 周期读取。 */
+static void Controller_UpdatePitchTargets(void)
+{
+    static int lastState = ROBOT_STATE_DISABLE;
+#if !DEBUG_STATE_B_MANUAL_CTRL
+    static int nucActive = 0;
+#endif
+    PitchImuFeedback_t imu;
+    int state = Controller.isMaster ? Controller.RobotState : ROBOT_STATE_DISABLE;
+    int bigOnline = Gimbal_PitchMotorOnline(&Gimbal.BigPitch.Motor);
+    int smallOnline = Gimbal_PitchMotorOnline(&Gimbal.SmallPitch.Motor);
+    int imuOnline = Gimbal_ReadPitchImu(&imu);
+    float big = Gimbal.BigPitch.Motor.MIT_Data.RealPosRad * BIG_PITCH_DM4310_DIR;
+    float small = Gimbal.SmallPitch.Motor.MIT_Data.RealPosRad * SMALL_PITCH_DM4310_DIR;
+
+    if (state != lastState)
+    {
+        if (state == ROBOT_STATE_DISABLE && bigOnline)
+        {
+            Controller.BigPitchDisableHold = big;
+            Controller.BigPitchDisableHoldValid = 1;
+        }
+        Controller.BigPitchReady = Controller.SmallPitchReady = 0;
+        Controller.StateAPitchInitDone = 0;
+        Controller.StateAPitchStableMs = 0U;
+        Controller.PitchDelta = 0.0f;
+#if !DEBUG_STATE_B_MANUAL_CTRL
+        nucActive = 0;
+#endif
+        lastState = state;
+    }
+    if (state == ROBOT_STATE_DISABLE)
+    {
+        if (!Controller.BigPitchDisableHoldValid && bigOnline)
+        {
+            Controller.BigPitchDisableHold = big;
+            Controller.BigPitchDisableHoldValid = 1;
+        }
+        Controller.BigPitchReady = Controller.SmallPitchReady = 0;
+        return;
+    }
+    if (state == ROBOT_STATE_A)
+    {
+        float bigHome, smallHome;
+        if (!bigOnline || !smallOnline || BIG_PITCH_STATE_A_INIT_ENCODER < 0 ||
+            SMALL_PITCH_STATE_A_INIT_ENCODER < 0)
+        {
+            Controller.BigPitchReady = Controller.SmallPitchReady = 0;
+            Controller.StateAPitchInitDone = 0;
+            Controller.StateAPitchStableMs = 0U;
+            return;
+        }
+        bigHome = uint_to_float(BIG_PITCH_STATE_A_INIT_ENCODER,
+                                DM_P_MIN, DM_P_MAX, 16) * BIG_PITCH_DM4310_DIR;
+        smallHome = uint_to_float(SMALL_PITCH_STATE_A_INIT_ENCODER,
+                                  DM_P_MIN, DM_P_MAX, 16) * SMALL_PITCH_DM4310_DIR;
+        if (!Controller.BigPitchReady || !Controller.SmallPitchReady)
+        {
+            Controller.PitchDelta = 0.0f;
+            Controller.View.BigPitch = bigHome;
+            Controller.View.SmallPitch = smallHome;
+            Controller.BigPitchReady = Controller.SmallPitchReady = 1;
+        }
+        if (!Controller.StateAPitchInitDone)
+        {
+            if (fabsf(AngleDiffF(bigHome, big, 2.0f * PI)) <= STATE_A_PITCH_INIT_ANGLE_TOL_RAD &&
+                fabsf(AngleDiffF(smallHome, small, 2.0f * PI)) <= STATE_A_PITCH_INIT_ANGLE_TOL_RAD &&
+                fabsf(Gimbal.BigPitch.Motor.MIT_Data.RealVelRad) <= STATE_A_PITCH_INIT_SPEED_TOL_RAD &&
+                fabsf(Gimbal.SmallPitch.Motor.MIT_Data.RealVelRad) <= STATE_A_PITCH_INIT_SPEED_TOL_RAD)
+            {
+                Controller.StateAPitchStableMs += CONTROLLER_TASK_UPDATE_TICK;
+                if (Controller.StateAPitchStableMs >= STATE_A_PITCH_INIT_STABLE_MS)
+                    Controller.StateAPitchInitDone = 1;
+            }
+            else
+                Controller.StateAPitchStableMs = 0U;
+            return;
+        }
+        Controller.PitchDelta += Controller.PitchStick * BIG_PITCH_MANUAL_SPEED_RAD *
+                                  (CONTROLLER_TASK_UPDATE_TICK / 1000.0f);
+        Controller.PitchDelta = AngleWrapF(Controller.PitchDelta, 2.0f * PI);
+        Controller.View.BigPitch = bigHome + Controller.PitchDelta;
+        Controller.View.SmallPitch = smallHome + Controller.PitchDelta;
+        return;
+    }
+
+    /* B：大 pitch 保持进入失能瞬间的位置；小 pitch 使用外部 IMU。 */
+    Controller.BigPitchReady = bigOnline;
+    if (bigOnline)
+    {
+        if (!Controller.BigPitchDisableHoldValid)
+        {
+            Controller.BigPitchDisableHold = big;
+            Controller.BigPitchDisableHoldValid = 1;
+        }
+        Controller.View.BigPitch = Controller.BigPitchDisableHold;
+    }
+    if (!smallOnline || !imuOnline)
+    {
+        Controller.SmallPitchReady = 0;
+#if !DEBUG_STATE_B_MANUAL_CTRL
+        nucActive = 0;
+#endif
+        return;
+    }
+    if (!Controller.SmallPitchReady)
+    {
+        Controller.SmallPitchCenter = imu.AngleRad;
+        Controller.View.SmallPitch = imu.AngleRad;
+        Controller.SmallPitchReady = 1;
+    }
+#if DEBUG_STATE_B_MANUAL_CTRL
+    Controller.View.SmallPitch = Controller.SmallPitchCenter +
+        Controller.PitchStick * SMALL_PITCH_MANUAL_RANGE_RAD;
+#else
+    {
+        uint32_t now = HAL_GetTick();
+        int useNuc = Controller.GimbalCtrlMode.isUseNUC;
+        int valid = NUC.NUC_State == NUC_STATE_RUNNING && NUC.LastOnlineTick != 0U &&
+                    now - NUC.LastOnlineTick < 100U && isfinite(NUC.PitchDataRecieve);
+        if (useNuc)
+        {
+#if PITCH_NUC_INPUT_UNIT == 1 || PITCH_NUC_INPUT_UNIT == 2
+            if (valid && (NUC.Pitch_ControlMode == ANGLE_CONTROL || NUC.Pitch_ControlMode == SPEED_CONTROL))
+            {
+                float command = NUC.PitchDataRecieve;
+#if PITCH_NUC_INPUT_UNIT == 1
+                command = DEG2RAD(command);
+#endif
+                if (NUC.Pitch_ControlMode == ANGLE_CONTROL)
+                    Controller.View.SmallPitch = command;
+                else
+                    Controller.View.SmallPitch += command * (CONTROLLER_TASK_UPDATE_TICK / 1000.0f);
+                nucActive = 1;
+            }
+            else
+#endif
+            {
+                Controller.View.SmallPitch = imu.AngleRad;
+                nucActive = 0;
+            }
+        }
+        else
+        {
+            if (nucActive)
+                Controller.View.SmallPitch = imu.AngleRad;
+            nucActive = 0;
+            if (!Controller.isGimbalLockOn)
+                Controller.View.SmallPitch += DEG2RAD(-Mouse.Y * PITCH_SENSITY_MOUSE);
+        }
+    }
+#endif
+}
 
 void ControllerTask(void const *argument)
 {
@@ -87,14 +272,8 @@ void ControllerTask(void const *argument)
 
         uint32_t NowTick = HAL_GetTick();
 
-        if ( ( (NowTick - RC_DBUS.LastOnlineTick < 100 && (RC_DBUS.Pad.S2 == 1 || RC_DBUS.Pad.S2 == 2)) ||      // 当DBUS在线 并且S2拨杆不在中位
-               (NowTick - RC_SBUS.LastOnlineTick < 100 && (RC_SBUS.Pad.SC == 1 || RC_SBUS.Pad.SC == 3)) ||      // 当SBUS在线 并且SC拨杆不在中位
-               ((NowTick - RC_DBUS.LastOnlineTick >= 100 && NowTick - RC_SBUS.LastOnlineTick >= 100) &&         // DBUS和SBUS均掉线
-                NowTick - RC_VTM.LastOnlineTick < 100 && (RC_VTM.Pad.Switch == 0 || RC_VTM.Pad.Switch == 2))    // VTM在线 并且Switchwitch不在中位
-            ))
-            Controller.isEnable = SET;
-        else
-            Controller.isEnable = RESET;
+        Controller.RobotState = Controller_ReadPitchState(NowTick);
+        Controller.isEnable = Controller.RobotState != ROBOT_STATE_DISABLE;
 
         if ((Controller.isEnable) && (!Daemon.ErrorFlag))
             Controller.isMaster = SET;
@@ -114,10 +293,17 @@ void ControllerTask(void const *argument)
             Controller.FrictionOn = RESET;
             Controller.ShootingOn = RESET;
             Controller.AimingOn = RESET;
+            taskENTER_CRITICAL();
+            Controller_UpdatePitchTargets();
+            taskEXIT_CRITICAL();
             continue;
         }
 
-        Controller.GimbalCtrlMode.isUseNUC = Controller.AimingOn || (isComputerMode.Value && Controller.ComputerDataSource == RC_COMPUTERDATA_FROM_PC);
+        Controller.GimbalCtrlMode.isUseNUC = Controller.RobotState == ROBOT_STATE_B &&
+            !DEBUG_STATE_B_MANUAL_CTRL && (Controller.AimingOn ||
+            (isComputerMode.Value && Controller.ComputerDataSource == RC_COMPUTERDATA_FROM_PC));
+        Controller.GimbalCtrlMode.YawCtrlMode = ANGLE_CONTROL;
+        Controller.GimbalCtrlMode.PitchCtrlMode = ANGLE_CONTROL;
         if (!Controller.GimbalCtrlMode.isUseNUC)
         {
             Controller.GimbalCtrlMode.YawCtrlMode = ANGLE_CONTROL;
@@ -125,7 +311,7 @@ void ControllerTask(void const *argument)
         }
         else
         {
-            if (NUC.NUC_State == NUC_STATE_RUNNING && NUC.LastOnlineTick < 100 && NUC.LastOnlineTick != 0)
+            if (NUC.NUC_State == NUC_STATE_RUNNING && (uint32_t)(NowTick - NUC.LastOnlineTick) < 100U && NUC.LastOnlineTick != 0U)
             {
                 Controller.GimbalCtrlMode.YawCtrlMode = NUC.Yaw_ControlMode;
                 Controller.GimbalCtrlMode.PitchCtrlMode = NUC.Pitch_ControlMode;
@@ -140,7 +326,11 @@ void ControllerTask(void const *argument)
                 Controller_Pad_DBUS();
                 break;
             case RC_DBUS_S2_COMPUTER_CTRL: // 中
+#if DEBUG_STATE_B_MANUAL_CTRL
+                Controller_Pad_DBUS();
+#else
                 Controller_MouseKeyboard();
+#endif
                 break;
             case RC_DBUS_S2_DISABLE_CTRL: // 下
             default:
@@ -164,7 +354,11 @@ void ControllerTask(void const *argument)
                 Controller_Pad_SBUS();
                 break;
             case RC_SBUS_ET08A_SC_COMPUTER_CTRL:
+#if DEBUG_STATE_B_MANUAL_CTRL
+                Controller_Pad_SBUS();
+#else
                 Controller_MouseKeyboard();
+#endif
                 break;
             case RC_SBUS_ET08A_SC_DISABLE_CTRL:
             default:
@@ -188,7 +382,11 @@ void ControllerTask(void const *argument)
                 Controller_Pad_VTM();
                 break;
             case RC_VTM_Switch_COMPUTER_CTRL: // 右
+#if DEBUG_STATE_B_MANUAL_CTRL
+                Controller_Pad_VTM();
+#else
                 Controller_MouseKeyboard();
+#endif
                 break;
             case RC_VTM_Switch_DISABLE_CTRL: // 中
             default:
@@ -204,6 +402,10 @@ void ControllerTask(void const *argument)
                 break;
             }
         }
+
+        taskENTER_CRITICAL();
+        Controller_UpdatePitchTargets();
+        taskEXIT_CRITICAL();
 
         if (Key_Update(&isComputerMode) == KEY_LONG_PRESS)
             ChangeControllerComputerDataSource();
@@ -223,9 +425,6 @@ void Controller_Pad_DBUS(void)
         {
             Controller.View.Yaw += -(RC_DBUS.Pad.CH2 - 1024) / 660.f * YAW_SENSITY_PAD * (CONTROLLER_TASK_UPDATE_TICK / 1000.f);
         }
-        Controller.View.Pitch =
-            PITCH_INIT_DEGREE +
-            (((RC_DBUS.Pad.CH3 - 1024) > 0) ? ((RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MAX_DEGREE) : (-(RC_DBUS.Pad.CH3 - 1024) / 660.f * PITCH_MIN_DEGREE));
         // Controller.View.Pitch = 20.f;
     }
 
@@ -255,9 +454,6 @@ void Controller_Pad_SBUS(void)
         // {
             Controller.View.Yaw += -(RC_SBUS.Pad.CH3 - 1024) / 660.f * YAW_SENSITY_PAD * (CONTROLLER_TASK_UPDATE_TICK / 1000.f);
         // }
-        Controller.View.Pitch =
-            PITCH_INIT_DEGREE +
-            (((RC_SBUS.Pad.CH1 - 1024) > 0) ? ((RC_SBUS.Pad.CH1 - 1024) / 660.f * PITCH_MAX_DEGREE) : (-(RC_SBUS.Pad.CH1 - 1024) / 660.f * PITCH_MIN_DEGREE));
         // Controller.View.Pitch = 20.f;
     }
 
@@ -288,9 +484,6 @@ void Controller_Pad_VTM(void)
     if (!Controller.AimingOn)
     {
         Controller.View.Yaw += -(RC_VTM.Pad.CH3 - 1024) / 660.f * YAW_SENSITY_PAD * (CONTROLLER_TASK_UPDATE_TICK / 1000.f);
-        Controller.View.Pitch =
-            PITCH_INIT_DEGREE + 
-            (((RC_VTM.Pad.CH2 - 1024) > 0) ? ((RC_VTM.Pad.CH2 - 1024) / 660.f * PITCH_MAX_DEGREE) : (-(RC_VTM.Pad.CH2 - 1024) / 660.f * PITCH_MIN_DEGREE));
         // Controller.View.Pitch = 20.f;
     }
 
@@ -321,7 +514,6 @@ void Controller_MouseKeyboard(void)
             if (!Controller.AimingOn)
             {
                 Controller.View.Yaw += -Mouse.X * YAW_SENSITY_MOUSE;
-                Controller.View.Pitch += -Mouse.Y * PITCH_SENSITY_MOUSE;
                 Controller.View.YawVisionOffset = 0;
                 Controller.View.PitchVisionOffset = 0;
             }
@@ -332,10 +524,6 @@ void Controller_MouseKeyboard(void)
     {
         if (!Controller.AimingOn)
         {
-            if (NUC.Pitch_ControlMode == ANGLE_CONTROL)
-            {
-                Controller.View.Pitch = Vision.NUC->PitchDataRecieve;
-            }
             if (NUC.Yaw_ControlMode == ANGLE_CONTROL)
             {
                 Controller.View.Yaw = Vision.NUC->YawDataRecieve;

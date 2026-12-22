@@ -328,8 +328,14 @@ void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef* hcan)
     case BOARD_COMM_CHASSIS_ODOMETER_SPEED_CANID:
       ChassisBoard_ReceiveSpeed(&RxMessage, Data);
       break;
+    case BOARD_COMM_SHOOTER_IMU_RATE_CANID:
+    case BOARD_COMM_SHOOTER_IMU_ATT_CANID:
+      if (RxMessage.IDE == CAN_ID_STD && RxMessage.RTR == CAN_RTR_DATA && RxMessage.DLC == 8)
+        Gimbal_ReceivePitchImu(RxMessage.StdId, Data);
+      break;
     case BOARD_COMM_CHASSIS_YAWDATA_CANID:
       ChassisBoard_ReceiveYawData(&RxMessage, Data);
+      break;
     default:
       if (RxMessage.StdId >= REFEREE_CAN_BUF1_BASE_ID && RxMessage.StdId < REFEREE_CAN_BUF1_BASE_ID + REFEREE_CAN_MAX_PACKET)
         GimbalBoard_ReceiveRefereeBuf1(&RxMessage, Data);

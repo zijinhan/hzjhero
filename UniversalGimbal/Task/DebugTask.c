@@ -64,16 +64,12 @@ void DebugTask(void const *argument)
         uint32_t NowTick = HAL_GetTick();
         osDelayUntil(&PreviousWakeTime, DEBUG_TASK_UPDATE_TICK);
 
-        //DebugData.Value[0] = Gimbal.Pitch.SpeedPID.P;             //Shooting.Friction_Synchronize.SpeedPID.P //Shooting.Friction[0].Motor.Speed.Real
-        DebugData.Value[0] = Gimbal.Pitch.Motor.Current.Real;     //Shooting.Friction_Synchronize.SpeedPID.P //Shooting.Friction[0].Motor.Speed.Real
-        DebugData.Value[1] = Shooting.Friction[SHOOTING_FRI_R].Motor.Current.Real;               //Shooting.Friction_Synchronize.SpeedPID.D
-        DebugData.Value[2] = Shooting.Friction[SHOOTING_FRI_L].Motor.Current.Real;  
-        DebugData.Value[3] = 0;
-        DebugData.Value[4] = 0;
-        DebugData.Value[5] = 0;
-
-        //DebugData.Value[6] = Shooting.Friction[0].Motor.Speed.Real;
-        // DebugData.Value[0] = Referee.ShootData.InitialSpeed; //-Shooting.Friction[1].Motor.Speed.Real
+        DebugData.Value[0] = Gimbal.BigPitch.Motor.MIT_Data.RealPosRad;
+        DebugData.Value[1] = Gimbal.SmallPitch.Motor.MIT_Data.RealPosRad;
+        DebugData.Value[2] = Gimbal.BigPitch.Motor.MIT_Data.TorqueFF;
+        DebugData.Value[3] = Gimbal.SmallPitch.Motor.MIT_Data.TorqueFF;
+        DebugData.Value[4] = Gimbal.BigPitch.Motor.MIT_Data.RealVelRad;
+        DebugData.Value[5] = Gimbal.SmallPitch.Motor.MIT_Data.RealVelRad;
 
         // 在非调试情况下最好把下面的转发函数注释掉 以防可能的堵占
         // DebugDataSend();

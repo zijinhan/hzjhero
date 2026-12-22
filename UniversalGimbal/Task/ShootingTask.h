@@ -12,11 +12,7 @@
 #include "UniversalPID.h"
 #include "UniversalFilter.h"
 
-#define SHOOTING_FRI_L 0
-#define SHOOTING_FRI_R 1
 
-// #define FRICTIONSETSPEED 4800
-// #define FRICTIONDEPLOYSETSPEED 7000
 #define RULESETSINITPEED    12.f
 #define MYSETINITLOWESTSPEED 11.f
 
@@ -39,18 +35,6 @@ typedef enum
 
 typedef struct
 {
-    struct
-    {
-        M3508_t Motor;
-        LPF_1stOrderIIR_t SpeedFilter;
-        PID_t SpeedPID;
-    } Friction[2];
-
-    struct
-    {
-        M3508_t Motor;
-        PID_t SpeedPID;
-    } Friction_Synchronize[2];
     
     struct
     {
@@ -73,13 +57,12 @@ typedef struct
     uint8_t Errflag;
 
     uint32_t LastFeedingTick;
+    uint32_t LastFeedbackTick;
 
 } Shooting_t;
 
 void ShootingTask(void const *argument);
 
-extern int FRICTIONDEPLOYSETSPEED;
-extern int FRICTIONSETSPEED;
 
 extern Shooting_t Shooting;
 

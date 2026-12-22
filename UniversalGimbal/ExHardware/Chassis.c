@@ -49,6 +49,7 @@ void ChassisBoard_ReceiveShootingError(CAN_RxHeaderTypeDef *canHeader, uint8_t d
     {
     case BOARD_COMM_CHASSIS_SHOOTING_CANID:
         Shooting.Errflag = data[0];
+        Shooting.LastFeedbackTick = HAL_GetTick();
         Chassis.LastOnlineTick = HAL_GetTick();
         break;
     default:

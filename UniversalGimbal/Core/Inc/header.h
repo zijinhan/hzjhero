@@ -46,7 +46,7 @@
 #include "RC_SBUS.h"
 #include "RC_VTM.h"
 #include "Chassis.h"
-#include "Gimbal_InertialInit.h"
+//#include "Gimbal_InertialInit.h"
 #include "BMI088driver.h"
 #include "UniversalMotor.h"
 #include "DjiMotor.h"

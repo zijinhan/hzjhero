@@ -51,7 +51,7 @@ osThreadId DaemonHandle;
 uint32_t DaemonBuffer[ 128 ];
 osStaticThreadDef_t DaemonControlBlock;
 osThreadId GimbalHandle;
-uint32_t GimbalBuffer[ 128 ];
+uint32_t GimbalBuffer[ 256 ];
 osStaticThreadDef_t GimbalControlBlock;
 osThreadId ShootingHandle;
 uint32_t ShootingBuffer[ 128 ];
@@ -141,7 +141,7 @@ void MX_FREERTOS_Init(void) {
   DaemonHandle = osThreadCreate(osThread(Daemon), NULL);
 
   /* definition and creation of Gimbal */
-  osThreadStaticDef(Gimbal, GimbalTask, osPriorityNormal, 0, 128, GimbalBuffer, &GimbalControlBlock);
+  osThreadStaticDef(Gimbal, GimbalTask, osPriorityNormal, 0, 256, GimbalBuffer, &GimbalControlBlock);
   GimbalHandle = osThreadCreate(osThread(Gimbal), NULL);
 
   /* definition and creation of Shooting */

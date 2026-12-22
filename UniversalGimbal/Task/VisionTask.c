@@ -31,10 +31,6 @@ void VisionTask(void const *argument)
         //     Controller.GimbalCtrlMode.PitchCtrlMode = ANGLE_CONTROL;
         // }
 
-        if (Controller.AimingOn && NUC.Pitch_ControlMode == ANGLE_CONTROL)
-        {
-            Controller.View.Pitch = Vision.NUC->PitchDataRecieve;
-        }
         if (Controller.AimingOn && NUC.Yaw_ControlMode == ANGLE_CONTROL)
         {
             Controller.View.Yaw = Vision.NUC->YawDataRecieve;

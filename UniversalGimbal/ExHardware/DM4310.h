@@ -7,8 +7,10 @@
 
 #include "UniversalMotor.h"
 
-#define DM_P_MIN    -12.5f
-#define DM_P_MAX    12.5f
+//#define DM_P_MIN    -12.5f
+//#define DM_P_MAX    12.5f
+#define DM_P_MIN (-3.14159265f)
+#define DM_P_MAX ( 3.14159265f)
 #define DM_V_MIN    -30.f
 #define DM_V_MAX    30.f
 #define DM_T_MIN    -10.f

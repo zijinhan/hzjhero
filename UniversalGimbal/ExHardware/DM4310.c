@@ -16,9 +16,6 @@ typedef struct
 
     int RxID;
     int TxID;
-    //uint16_t kP_int16;
-    //uint16_t kD_int16;
-
     int isEnable;
     int ErrorFlag;
 } DM4310_Special_t;
@@ -34,9 +31,8 @@ DM4310_Special_t DM4310_List[DM4310_LIST_MAX_LENGTH] = { 0 };
 void DM4310_Init(DM4310_t* motor, int RxID, int TxID, float kP, float kD)
 {
     motor->Type = MOTOR_TYPE_DM4310;
-    motor->EncoderResolution = 65536;   //4310的位置反馈为0-65536对应-12.5rad - 12.5rad (-1.9894 - 1.9894圈) 这个值可以在上位机中调 但调为2π rad后也不对 很奇怪
-    motor->GearRatio = 1 / 1.9894f / 2;     //虽然4310有减速箱 但是编码器读取的是输出轴的角度 通过设置这个值为多圈编码器圈数的导数 恰好可以在解卷绕时实现计算转子当前角度
-
+    motor->EncoderResolution = 65536; /* P_MAX = pi，反馈覆盖一圈。 */
+    motor->GearRatio = 1.0f;
     motor->Current.Set = 0;
     motor->Current.Real = 0;
     motor->Speed.Set = 0;
@@ -56,8 +52,6 @@ void DM4310_Init(DM4310_t* motor, int RxID, int TxID, float kP, float kD)
         DM4310_List[DM4310_ListCounter].Parent = motor;
         DM4310_List[DM4310_ListCounter].RxID = RxID;
         DM4310_List[DM4310_ListCounter].TxID = TxID;
-        //DM4310_List[DM4310_ListCounter].kP_int16 = kP * 4096 / 500;
-        //DM4310_List[DM4310_ListCounter].kD_int16 = kD * 4096 / 5;
         motor->MIT_Data.kp = kP;
         motor->MIT_Data.kd = kD;
         motor->MIT_Data.TargetPos = 0;
@@ -99,13 +93,16 @@ void DM4310_Update(DM4310_t* motor, uint8_t data[8])
     motor->MIT_Data.RealPosRad = uint_to_float(p_int, DM_P_MIN, DM_P_MAX, 16);
     motor->MIT_Data.RealVelRad = uint_to_float(v_int, DM_V_MIN, DM_V_MAX, 12);
 
-    motor->Position.Real = p_int; 
+    motor->Position.Real = p_int;
+    motor->Current.Real = t_int;
+    motor->Speed.Real = (int)(motor->MIT_Data.RealVelRad * 60.0f / (2.0f * PI));
+    motor->Torque.Real = uint_to_float(t_int, DM_T_MIN, DM_T_MAX, 12);
 
     motor->Temperature = data[6] > data[7] ? data[6] : data[7];
     motor->LastOnlineTick = HAL_GetTick();
 }
 
-/// @brief 控制MIT模式的DM4310 直接发送Position.Set
+/// @brief MIT 物理量接口：TargetPos(rad)、TargetVel(rad/s)、TorqueFF(N*m)
 /// @param motor 电机结构体
 void DM4310_MitOutput(DM4310_t* motor)
 {
@@ -114,11 +111,8 @@ void DM4310_MitOutput(DM4310_t* motor)
     if (!DM4310_Special->isEnable)
     {
         DM4310_Enable(motor);
-        //return;
+        return;
     }
-
-    //uint16_t SpeedSet = 0xFFF / 2 + motor->Speed.Set;
-    //uint16_t CurrentSet = 0xFFF / 2 + motor->Current.Set;
 
     float p_des = motor->MIT_Data.TargetPos;
     float v_des = motor->MIT_Data.TargetVel;
@@ -162,9 +156,8 @@ void DM4310_Enable(DM4310_t* motor)
 	TxMessage.DLC = 8;
 
     uint32_t TxFifoUsed;
-    HAL_CAN_AddTxMessage(&hcan1, &TxMessage, Data, &TxFifoUsed);
-
-	DM4310_Special->isEnable = SET;
+    if (HAL_CAN_AddTxMessage(&hcan1, &TxMessage, Data, &TxFifoUsed) == HAL_OK)
+        DM4310_Special->isEnable = SET;
 }
 
 void DM4310_Disable(DM4310_t* motor)
@@ -178,9 +171,8 @@ void DM4310_Disable(DM4310_t* motor)
 	TxMessage.DLC = 8;
 
     uint32_t TxFifoUsed;
-    HAL_CAN_AddTxMessage(&hcan1, &TxMessage, Data, &TxFifoUsed);
-
-	DM4310_Special->isEnable = RESET;
+    if (HAL_CAN_AddTxMessage(&hcan1, &TxMessage, Data, &TxFifoUsed) == HAL_OK)
+        DM4310_Special->isEnable = RESET;
 }
 
 void DM4310_SetZero(DM4310_t* motor)
